@@ -9,6 +9,7 @@ public class ForgeChunkManager {
         default void ticketsLoaded(java.util.List<net.minecraftforge.common.ForgeChunkManager.Ticket> a0, net.minecraft.world.World a1) { }
     }
     public static class Ticket {
+        public net.minecraft.world.World world;
         public net.minecraft.nbt.NBTTagCompound getModData() { return null; }
     }
     public static enum Type {

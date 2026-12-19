@@ -1,11 +1,16 @@
 package p2rcompat.missile;
 
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.World;
+import net.minecraftforge.common.DimensionManager;
+import net.minecraftforge.event.world.WorldEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.PlayerEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
@@ -68,7 +73,27 @@ public final class Threats {
 
     private static void expire(MinecraftServer server) {
         long now = System.currentTimeMillis();
-        if (ACTIVE.values().removeIf(t -> now - t.since > MAX_AGE_MS)) sync(server, null);
+        boolean changed = false;
+        for (Iterator<Map.Entry<String, Threat>> it = ACTIVE.entrySet().iterator(); it.hasNext(); ) {
+            Map.Entry<String, Threat> e = it.next();
+            if (now - e.getValue().since <= MAX_AGE_MS) continue;
+            it.remove();
+            releaseChunks(e.getKey(), e.getValue());
+            changed = true;
+        }
+        if (changed) sync(server, null);
+    }
+
+    /** Lets go of the chunks loaded for a missile nobody ended, unless it is still falling there (it ends by itself). */
+    private static void releaseChunks(String key, Threat threat) {
+        World world = DimensionManager.getWorld(threat.dim);
+        if (world != null) {
+            for (Entity e : world.field_72996_f) {
+                if (e instanceof EntityMissile && key.equals(((EntityMissile) e).threatKey) && !e.field_70128_L) return;
+            }
+            MissileChunks.release(world, threat.x >> 4, threat.z >> 4, key);
+        }
+        Defence.release(key);
     }
 
     public static final class Handler {
@@ -80,6 +105,16 @@ public final class Threats {
             if (ACTIVE.isEmpty() && !Alarm.sounding(event.world)) return;
             if (event.world.field_73011_w.getDimension() == 0) expire(event.world.func_73046_m());
             Alarm.update(event.world);
+        }
+
+        /** Nothing of a closed world may stay: in single player the next world starts in the same process. */
+        @SubscribeEvent
+        public void unload(WorldEvent.Unload event) {
+            World world = event.getWorld();
+            if (world.field_72995_K) return;
+            MissileChunks.forget(world);
+            Defence.forget(world);
+            if (world.field_73011_w.getDimension() == 0) ACTIVE.clear();
         }
 
         @SubscribeEvent

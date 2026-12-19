@@ -719,3 +719,9 @@ team/creative/enhancedvisuals/common/handler/VisualHandlers SLENDER
 team/creative/enhancedvisuals/common/handler/VisualHandlers SPLASH
 team/creative/enhancedvisuals/common/handler/VisualHandlers SAND
 team/creative/enhancedvisuals/common/handler/VisualHandlers POTION
+# MissileChunks, Threats (chunks of lost missiles)
+net/minecraftforge/common/ForgeChunkManager$Ticket world
+net/minecraftforge/common/DimensionManager getWorld
+# Combustion (Galacticraft called directly)
+micdoodle8/mods/galacticraft/core/util/OxygenUtil noAtmosphericCombustion
+micdoodle8/mods/galacticraft/core/util/OxygenUtil checkTorchHasOxygen

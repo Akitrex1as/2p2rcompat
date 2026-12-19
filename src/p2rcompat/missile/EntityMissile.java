@@ -138,7 +138,7 @@ public class EntityMissile extends EntityCargoRocket {
         launchCX = (int) Math.floor(field_70165_t) >> 4;
         launchCZ = (int) Math.floor(field_70161_v) >> 4;
         holdingLaunch = true;
-        MissileChunks.hold(field_70170_p, launchCX, launchCZ);
+        MissileChunks.hold(field_70170_p, launchCX, launchCZ, threatKey);
         int rest = fuelNeeded() - climbFuel();
         if (rest > 0) fuelTank.drain(rest, true);
         setLaunchPhase(EntitySpaceshipBase.EnumLaunchPhase.IGNITED);
@@ -158,7 +158,7 @@ public class EntityMissile extends EntityCargoRocket {
     private void releaseLaunch() {
         if (!holdingLaunch) return;
         holdingLaunch = false;
-        MissileChunks.release(field_70170_p, launchCX, launchCZ);
+        MissileChunks.release(field_70170_p, launchCX, launchCZ, threatKey);
     }
 
     // ------------------------------------------------------------------------------------------- flight
@@ -172,17 +172,17 @@ public class EntityMissile extends EntityCargoRocket {
         }
         releaseLaunch();
         if (!hasTarget) {
-            func_70106_y();
+            lost();
             return;
         }
         WorldProvider provider = WorldUtil.getProviderForDimensionServer(targetDim);
         if (provider == null || !(provider.field_76579_a instanceof WorldServer)) {
             System.out.println("[2P2Rcompat] Ракету втрачено: світ цілі " + targetDim + " недоступний");
-            func_70106_y();
+            lost();
             return;
         }
         WorldServer target = (WorldServer) provider.field_76579_a;
-        MissileChunks.hold(target, targetX >> 4, targetZ >> 4);
+        MissileChunks.hold(target, targetX >> 4, targetZ >> 4, threatKey);
         double y = target.func_175645_m(new BlockPos(targetX, 0, targetZ)).func_177956_o() + DROP_HEIGHT;
         func_70107_b(targetX + 0.5, y, targetZ + 0.5);
         if (targetDim == field_70170_p.field_73011_w.getDimension()) {
@@ -196,8 +196,16 @@ public class EntityMissile extends EntityCargoRocket {
         } else {
             System.out.println("[2P2Rcompat] Ракета не змогла перейти у світ цілі " + targetDim);
             if (moved != null) moved.func_70106_y();
-            func_70106_y();
+            MissileChunks.release(target, targetX >> 4, targetZ >> 4, threatKey);
+            lost();
         }
+    }
+
+    /** Gone without going off: nobody is in danger any more, and the chunks loaded for it are let go. */
+    private void lost() {
+        func_70106_y();
+        Threats.remove(field_70170_p.func_73046_m(), threatKey);
+        Defence.release(threatKey);
     }
 
     /** The copy in the target world: the cargo rocket would steer to a pad here, a missile falls. */
@@ -270,7 +278,8 @@ public class EntityMissile extends EntityCargoRocket {
         releaseLaunch();
         stopRocketSound();
         func_70106_y();
-        MissileChunks.release(field_70170_p, (int) Math.floor(field_70165_t) >> 4, (int) Math.floor(field_70161_v) >> 4);
+        MissileChunks.release(field_70170_p, (int) Math.floor(field_70165_t) >> 4, (int) Math.floor(field_70161_v) >> 4,
+                threatKey);
         Threats.remove(field_70170_p.func_73046_m(), threatKey);
         Defence.release(threatKey);
         return true;

@@ -5,6 +5,8 @@ public class GuiScreenEvent extends net.minecraftforge.fml.common.eventhandler.E
     public static class ActionPerformedEvent extends net.minecraftforge.client.event.GuiScreenEvent {
         public net.minecraft.client.gui.GuiButton getButton() { return null; }
         public static class Post extends net.minecraftforge.client.event.GuiScreenEvent.ActionPerformedEvent {
+            public net.minecraft.client.gui.GuiButton getButton() { return null; }
+            public net.minecraft.client.gui.GuiScreen getGui() { return null; }
         }
     }
     public static class DrawScreenEvent extends net.minecraftforge.client.event.GuiScreenEvent {

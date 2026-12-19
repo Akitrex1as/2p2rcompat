@@ -6,6 +6,7 @@ public abstract class GuiScreen extends net.minecraft.client.gui.Gui implements 
     public int field_146294_l;
     public int field_146295_m;
     public net.minecraft.client.Minecraft field_146297_k;
+    public GuiScreen() {}
     public void func_146276_q_() { }
     public void func_146281_b() { }
     public void func_146283_a(java.util.List<java.lang.String> a0, int a1, int a2) { }

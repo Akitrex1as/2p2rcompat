@@ -110,6 +110,11 @@ public final class Defence {
         if (ticket != null) ForgeChunkManager.releaseTicket(ticket);
     }
 
+    /** The world has closed (leaving a single player game): a missile saved in it takes its defence again as it falls. */
+    static void forget(World world) {
+        HELD.values().removeIf(t -> t.world == world);
+    }
+
     /** Where the defence machines of a world stand, saved with the world. */
     public static final class Sites extends WorldSavedData {
 
