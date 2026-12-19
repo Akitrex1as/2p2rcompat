@@ -28,12 +28,12 @@ public abstract class BiomeFogRangeCalculatorMixin {
    )
    private float p2rcompat$thickenStrongStorm(float var1) {
       float var2 = Weather.getIntensityLevel();
-      if (var2 <= 0.5F) {
+      if (var2 <= p2rcompat$STRONG_FROM) {
          return var1;
       } else {
-         float var3 = Math.min((var2 - 0.5F) / 0.125F, 1.0F);
+         float var3 = Math.min((var2 - p2rcompat$STRONG_FROM) / (p2rcompat$STRONGEST - p2rcompat$STRONG_FROM), 1.0F);
          float var4 = 1.0F - var1 * var2;
-         float var5 = var4 + (0.06F - var4) * var3;
+         float var5 = var4 + (p2rcompat$STORM_SCALE - var4) * var3;
          return (1.0F - var5) / var2;
       }
    }

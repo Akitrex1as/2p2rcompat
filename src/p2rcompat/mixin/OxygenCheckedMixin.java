@@ -17,7 +17,7 @@ public abstract class OxygenCheckedMixin {
       method = {"isInOxygenBlock", "isInOxygenAndThermalBlock", "checkTorchHasOxygen", "testContactWithBreathableAir"},
       at = {@At(
          value = "FIELD",
-         target = "Lmicdoodle8/mods/galacticraft/core/util/OxygenUtil;checked:Ljava/util/HashSet;",
+         target = CHECKED,
          opcode = 178
       )},
       require = 1,
@@ -31,7 +31,7 @@ public abstract class OxygenCheckedMixin {
       method = {"isInOxygenBlock", "isInOxygenAndThermalBlock", "checkTorchHasOxygen"},
       at = {@At(
          value = "FIELD",
-         target = "Lmicdoodle8/mods/galacticraft/core/util/OxygenUtil;checked:Ljava/util/HashSet;",
+         target = CHECKED,
          opcode = 179
       )},
       require = 1,

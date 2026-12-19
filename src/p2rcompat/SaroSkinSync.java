@@ -67,7 +67,7 @@ public final class SaroSkinSync {
 
       @SubscribeEvent
       public void onLogin(PlayerLoggedInEvent var1) {
-         this.due.put(var1.player.func_110124_au(), this.tick + 40);
+         this.due.put(var1.player.func_110124_au(), this.tick + DELAY);
       }
 
       @SubscribeEvent

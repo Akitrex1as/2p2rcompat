@@ -2,7 +2,6 @@ package p2rcompat;
 
 import java.lang.reflect.Method;
 import java.util.ArrayDeque;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.Map;

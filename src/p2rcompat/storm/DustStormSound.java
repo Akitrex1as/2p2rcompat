@@ -36,8 +36,8 @@ public class DustStormSound {
          WorldClient var3 = var2.field_71441_e;
          Entity var4 = var2.func_175606_aa();
          if (var3 != null && var4 != null && !var2.func_147113_T() && Sounds.DUST != null) {
-            if ("planet.mars".equals(var3.field_73011_w.func_186058_p().func_186065_b())) {
-               float var5 = Math.min(DustStormSaveData.get(var3, "mars").getStormStrength(1.0F), 1.0F);
+            if (MARS_DIMENSION.equals(var3.field_73011_w.func_186058_p().func_186065_b())) {
+               float var5 = Math.min(DustStormSaveData.get(var3, MARS).getStormStrength(1.0F), 1.0F);
                if (!(var5 <= 0.0F)) {
                   int var6 = (int)Math.floor(var4.field_70165_t);
                   int var7 = (int)Math.floor(var4.field_70163_u);
@@ -46,10 +46,10 @@ public class DustStormSound {
                   BlockPos var10 = null;
 
                   for (int var11 = 0; var11 < var9; var11++) {
-                     int var12 = var6 + this.random.nextInt(10) - this.random.nextInt(10);
-                     int var13 = var8 + this.random.nextInt(10) - this.random.nextInt(10);
+                     int var12 = var6 + this.random.nextInt(RADIUS) - this.random.nextInt(RADIUS);
+                     int var13 = var8 + this.random.nextInt(RADIUS) - this.random.nextInt(RADIUS);
                      BlockPos var14 = var3.func_175725_q(new BlockPos(var12, 0, var13));
-                     if (var14.func_177956_o() <= var7 + 10 && var14.func_177956_o() >= var7 - 10) {
+                     if (var14.func_177956_o() <= var7 + RADIUS && var14.func_177956_o() >= var7 - RADIUS) {
                         var10 = var14;
                      }
                   }
@@ -71,7 +71,7 @@ public class DustStormSound {
          return false;
       } else {
          PlayerGearData var4 = (PlayerGearData)ClientProxyCore.playerItemData.get(PlayerUtil.getName(var1));
-         if (var4 != null && var4.getFrequencyModule() != -1) {
+         if (var4 != null && var4.getFrequencyModule() != GEAR_NOT_PRESENT) {
             return true;
          } else {
             double var5 = (double)var3.func_177958_n() + 0.5;
@@ -79,7 +79,7 @@ public class DustStormSound {
             double var9 = (double)var3.func_177952_p() + 0.5;
             return OxygenUtil.isAABBInBreathableAirBlock(var1)
                && OxygenUtil.isAABBInBreathableAirBlock(
-                  var2, new AxisAlignedBB(var5 - 0.0015, var7 - 0.0015, var9 - 0.0015, var5 + 0.0015, var7 + 0.0015, var9 + 0.0015)
+                  var2, new AxisAlignedBB(var5 - SOUND_BOX, var7 - SOUND_BOX, var9 - SOUND_BOX, var5 + SOUND_BOX, var7 + SOUND_BOX, var9 + SOUND_BOX)
                );
          }
       }
@@ -96,7 +96,7 @@ public class DustStormSound {
          (double)var3.func_177952_p() + 0.5,
          Sounds.DUST,
          SoundCategory.WEATHER,
-         var4 * 0.625F,
+         var4 * STORM_VOLUME,
          var6,
          false
       );
