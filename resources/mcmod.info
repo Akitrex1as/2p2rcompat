@@ -1,0 +1,8 @@
+[{
+  "modid": "2p2rcompat",
+  "name": "2P2Rcompat",
+  "description": "Compatibility fixes and tweaks for the 2P2R modpack: planet map and telescope crashes, Mars fog performance, dust storm sound and fog, block emissive textures, teleport screen text and held torch light on airless worlds.",
+  "version": "1.0.0",
+  "mcversion": "1.12.2",
+  "logoFile": "assets/2p2rcompat/logo.png"
+}]

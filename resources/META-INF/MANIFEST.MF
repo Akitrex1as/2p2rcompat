@@ -1,0 +1,6 @@
+Manifest-Version: 1.0
+FMLCorePlugin: p2rcompat.P2RCompatPlugin
+FMLCorePluginContainsFMLMod: true
+ForceLoadAsMod: true
+Created-By: 25.0.1 (Microsoft)
+

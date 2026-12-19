@@ -1,0 +1,721 @@
+# members used by new code that the installed jar never used (see gen_stubs.py)
+# AtlasInfoOverlay
+net/minecraftforge/client/event/GuiScreenEvent getGui
+net/minecraftforge/client/event/GuiScreenEvent$DrawScreenEvent
+net/minecraftforge/client/event/GuiScreenEvent$DrawScreenEvent$Post
+net/minecraft/client/gui/Gui func_73734_a
+# TreeFeller
+net/minecraftforge/event/world/BlockEvent getWorld
+net/minecraftforge/event/world/BlockEvent getPos
+net/minecraftforge/event/world/BlockEvent getState
+net/minecraftforge/event/world/BlockEvent$BreakEvent getPlayer
+net/minecraftforge/common/util/FakePlayer
+net/minecraftforge/fml/common/gameevent/TickEvent phase
+net/minecraftforge/fml/common/gameevent/TickEvent$Phase END
+net/minecraftforge/fml/common/gameevent/TickEvent$ServerTickEvent
+net/minecraft/world/World field_72995_K
+net/minecraft/world/World func_180495_p
+net/minecraft/world/World func_175655_b
+net/minecraft/world/World func_72838_d
+net/minecraft/entity/player/EntityPlayer func_70093_af
+net/minecraft/entity/player/EntityPlayer field_71075_bZ
+net/minecraft/entity/player/EntityPlayer func_184614_ca
+net/minecraft/entity/player/EntityPlayer field_70128_L
+net/minecraft/entity/player/EntityPlayer func_71020_j
+net/minecraft/entity/player/EntityPlayer field_71071_by
+net/minecraft/entity/player/PlayerCapabilities field_75098_d
+net/minecraft/entity/player/InventoryPlayer func_70441_a
+net/minecraft/item/ItemStack func_190926_b
+net/minecraft/item/ItemStack func_77973_b
+net/minecraft/item/ItemStack func_77972_a
+net/minecraft/item/ItemStack func_179545_c
+net/minecraft/item/ItemStack func_77970_a
+net/minecraft/item/ItemStack func_190916_E
+net/minecraft/item/ItemStack func_77976_d
+net/minecraft/item/ItemStack func_190917_f
+net/minecraft/item/ItemStack func_190918_g
+net/minecraft/item/Item getToolClasses (Lnet/minecraft/item/ItemStack;)Ljava/util/Set;
+net/minecraft/block/Block isWood (Lnet/minecraft/world/IBlockAccess;Lnet/minecraft/util/math/BlockPos;)Z
+net/minecraft/block/Block isLeaves (Lnet/minecraft/block/state/IBlockState;Lnet/minecraft/world/IBlockAccess;Lnet/minecraft/util/math/BlockPos;)Z
+net/minecraft/block/Block getDrops (Lnet/minecraft/util/NonNullList;Lnet/minecraft/world/IBlockAccess;Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/block/state/IBlockState;I)V
+net/minecraft/block/BlockLeaves field_176237_a
+net/minecraft/block/state/IBlockState func_177230_c
+net/minecraft/block/state/IBlockState func_177229_b
+net/minecraft/block/state/IBlockState func_177227_a
+net/minecraft/util/math/BlockPos func_177982_a (III)Lnet/minecraft/util/math/BlockPos;
+net/minecraft/util/math/BlockPos func_177958_n
+net/minecraft/util/math/BlockPos func_177956_o
+net/minecraft/util/math/BlockPos func_177952_p
+net/minecraft/util/NonNullList func_191196_a
+net/minecraft/entity/item/EntityItem <init> (Lnet/minecraft/world/World;DDDLnet/minecraft/item/ItemStack;)V
+net/minecraft/entity/item/EntityItem func_174869_p
+net/minecraft/block/BlockLog
+net/minecraft/block/Block canSustainLeaves (Lnet/minecraft/block/state/IBlockState;Lnet/minecraft/world/IBlockAccess;Lnet/minecraft/util/math/BlockPos;)Z
+net/minecraftforge/registries/IForgeRegistryEntry$Impl getRegistryName
+net/minecraft/item/ItemAxe
+net/minecraft/entity/player/EntityPlayer func_70005_c_
+# Blackstone (Future-MC parts + own slabs)
+thedarkcolour/futuremc/FutureMC DEBUG
+thedarkcolour/futuremc/registry/FBlocks INSTANCE
+thedarkcolour/futuremc/registry/FItems INSTANCE
+net/minecraftforge/fml/common/event/FMLPreInitializationEvent
+net/minecraftforge/event/RegistryEvent$Register getRegistry
+net/minecraftforge/registries/IForgeRegistry register
+net/minecraft/block/BlockSlab <init> (Lnet/minecraft/block/material/Material;)V
+net/minecraft/block/BlockSlab field_176554_a
+net/minecraft/block/BlockSlab func_150002_b
+net/minecraft/block/BlockSlab func_176551_l
+net/minecraft/block/BlockSlab func_185674_a
+net/minecraft/block/BlockSlab func_176552_j
+net/minecraft/block/BlockSlab$EnumBlockHalf BOTTOM
+net/minecraft/block/BlockSlab$EnumBlockHalf TOP
+net/minecraft/block/Block func_176203_a
+net/minecraft/block/Block func_176201_c
+net/minecraft/block/Block func_180661_e
+net/minecraft/block/Block func_180660_a
+net/minecraft/block/Block func_185473_a
+net/minecraft/block/Block func_149739_a
+net/minecraft/block/Block func_149663_c
+net/minecraft/block/Block func_149711_c
+net/minecraft/block/Block func_149752_b
+net/minecraft/block/Block func_149672_a
+net/minecraft/block/Block func_149647_a
+net/minecraft/block/Block func_180632_j
+net/minecraft/block/Block func_176194_O
+net/minecraft/block/Block func_176223_P
+net/minecraft/block/Block field_149783_u
+net/minecraft/block/Block setHarvestLevel (Ljava/lang/String;I)V
+net/minecraftforge/registries/IForgeRegistryEntry$Impl setRegistryName
+net/minecraftforge/registries/IForgeRegistryEntry$Impl getRegistryName
+net/minecraft/item/Item func_150898_a
+net/minecraft/item/ItemStack <init> (Lnet/minecraft/block/Block;)V
+net/minecraft/item/ItemSlab <init>
+net/minecraft/block/material/Material field_151576_e
+net/minecraft/block/SoundType field_185851_d
+net/minecraft/creativetab/CreativeTabs field_78030_b
+net/minecraft/block/properties/PropertyEnum func_177709_a
+net/minecraft/block/state/BlockStateContainer <init> (Lnet/minecraft/block/Block;[Lnet/minecraft/block/properties/IProperty;)V
+net/minecraft/block/state/BlockStateContainer func_177621_b
+net/minecraft/block/state/IBlockState func_177226_a
+net/minecraft/util/IStringSerializable func_176610_l
+net/minecraftforge/client/event/ModelRegistryEvent
+net/minecraftforge/client/model/ModelLoader setCustomModelResourceLocation
+net/minecraft/client/renderer/block/model/ModelResourceLocation <init> (Ljava/lang/String;Ljava/lang/String;)V
+thedarkcolour/futuremc/registry/FBlocks getBLACKSTONE
+thedarkcolour/futuremc/registry/FItems getBLACKSTONE
+thedarkcolour/futuremc/registry/FBlocks getBLACKSTONE_STAIRS
+thedarkcolour/futuremc/registry/FItems getBLACKSTONE_STAIRS
+thedarkcolour/futuremc/registry/FBlocks getBLACKSTONE_WALL
+thedarkcolour/futuremc/registry/FItems getBLACKSTONE_WALL
+thedarkcolour/futuremc/registry/FBlocks getPOLISHED_BLACKSTONE
+thedarkcolour/futuremc/registry/FItems getPOLISHED_BLACKSTONE
+thedarkcolour/futuremc/registry/FBlocks getPOLISHED_BLACKSTONE_STAIRS
+thedarkcolour/futuremc/registry/FItems getPOLISHED_BLACKSTONE_STAIRS
+thedarkcolour/futuremc/registry/FBlocks getPOLISHED_BLACKSTONE_WALL
+thedarkcolour/futuremc/registry/FItems getPOLISHED_BLACKSTONE_WALL
+thedarkcolour/futuremc/registry/FBlocks getPOLISHED_BLACKSTONE_BRICKS
+thedarkcolour/futuremc/registry/FItems getPOLISHED_BLACKSTONE_BRICKS
+thedarkcolour/futuremc/registry/FBlocks getPOLISHED_BLACKSTONE_BRICK_STAIRS
+thedarkcolour/futuremc/registry/FItems getPOLISHED_BLACKSTONE_BRICK_STAIRS
+thedarkcolour/futuremc/registry/FBlocks getPOLISHED_BLACKSTONE_BRICK_WALL
+thedarkcolour/futuremc/registry/FItems getPOLISHED_BLACKSTONE_BRICK_WALL
+thedarkcolour/futuremc/registry/FBlocks getCRACKED_POLISHED_BLACKSTONE_BRICKS
+thedarkcolour/futuremc/registry/FItems getCRACKED_POLISHED_BLACKSTONE_BRICKS
+thedarkcolour/futuremc/registry/FBlocks getCHISELED_POLISHED_BLACKSTONE
+thedarkcolour/futuremc/registry/FItems getCHISELED_POLISHED_BLACKSTONE
+thedarkcolour/futuremc/registry/FBlocks getGILDED_BLACKSTONE
+thedarkcolour/futuremc/registry/FItems getGILDED_BLACKSTONE
+thedarkcolour/futuremc/registry/FBlocks getPOLISHED_BLACKSTONE_BUTTON
+thedarkcolour/futuremc/registry/FItems getPOLISHED_BLACKSTONE_BUTTON
+# Space ruins (world generator)
+net/minecraftforge/fml/common/IWorldGenerator generate
+net/minecraftforge/fml/common/registry/GameRegistry registerWorldGenerator
+net/minecraftforge/fml/common/registry/ForgeRegistries BLOCKS
+net/minecraftforge/registries/IForgeRegistry getValue
+net/minecraft/util/ResourceLocation <init>
+net/minecraft/world/World func_175672_r
+net/minecraft/world/World func_180501_a
+net/minecraft/world/World func_175625_s
+net/minecraft/world/World field_73011_w
+net/minecraft/world/WorldProvider getDimension ()I
+net/minecraft/tileentity/TileEntityChest
+net/minecraft/tileentity/TileEntityLockableLoot func_189404_a
+net/minecraft/world/storage/loot/LootTableList func_186375_a
+net/minecraft/block/state/IBlockState func_185904_a
+net/minecraft/block/material/Material func_76224_d
+net/minecraft/block/BlockLadder field_176382_a
+net/minecraft/util/EnumFacing SOUTH
+net/minecraft/init/Blocks field_150350_a
+net/minecraft/init/Blocks field_150486_ae
+net/minecraft/init/Blocks field_150359_w
+net/minecraft/init/Blocks field_150468_ap
+net/minecraft/util/math/BlockPos <init> (III)V
+net/minecraft/world/chunk/IChunkProvider
+net/minecraft/world/gen/IChunkGenerator
+# /p2rruin
+net/minecraftforge/fml/common/event/FMLServerStartingEvent registerServerCommand
+net/minecraft/command/CommandBase func_71517_b
+net/minecraft/command/CommandBase func_71518_a
+net/minecraft/command/CommandBase func_82362_a
+net/minecraft/command/CommandBase func_184881_a
+net/minecraft/command/ICommandSender func_130014_f_
+net/minecraft/command/ICommandSender func_180425_c
+net/minecraft/command/ICommandSender func_145747_a
+net/minecraft/command/WrongUsageException <init>
+net/minecraft/command/CommandException
+net/minecraft/server/MinecraftServer
+net/minecraft/util/text/TextComponentString <init>
+net/minecraft/util/text/ITextComponent
+net/minecraft/util/math/BlockPos func_177958_n
+net/minecraft/util/math/BlockPos func_177952_p
+net/minecraft/command/ICommand func_71517_b
+net/minecraft/command/ICommand func_71518_a
+net/minecraft/command/ICommand func_184881_a
+net/minecraft/command/CommandBase compareTo (Lnet/minecraft/command/ICommand;)I
+net/minecraft/block/properties/IProperty func_177701_a
+net/minecraft/block/properties/IProperty func_177700_c
+net/minecraft/init/Blocks field_150411_aY
+# Deconstructor salvage
+net/minecraftforge/fml/common/registry/ForgeRegistries ITEMS
+net/minecraft/item/ItemStack <init> (Lnet/minecraft/item/Item;II)V
+# MobShots
+net/minecraftforge/client/ClientCommandHandler instance
+net/minecraft/command/CommandHandler func_71560_a
+net/minecraft/command/CommandBase func_184882_a
+net/minecraft/client/Minecraft func_71410_x
+net/minecraft/client/Minecraft field_71441_e
+net/minecraft/client/Minecraft field_71439_g
+net/minecraft/client/Minecraft field_71412_D
+net/minecraft/client/Minecraft func_147110_a
+net/minecraft/client/shader/Framebuffer <init> (IIZ)V
+net/minecraft/client/shader/Framebuffer func_147604_a
+net/minecraft/client/shader/Framebuffer func_147614_f
+net/minecraft/client/shader/Framebuffer func_147610_a
+net/minecraft/client/shader/Framebuffer func_147608_a
+net/minecraft/client/renderer/GlStateManager func_179128_n
+net/minecraft/client/renderer/GlStateManager func_179094_E
+net/minecraft/client/renderer/GlStateManager func_179121_F
+net/minecraft/client/renderer/GlStateManager func_179096_D
+net/minecraft/client/renderer/GlStateManager func_179130_a
+net/minecraft/client/renderer/GlStateManager func_179109_b
+net/minecraft/client/renderer/GlStateManager func_179126_j
+net/minecraft/client/gui/inventory/GuiInventory func_147046_a
+net/minecraft/util/ScreenShotHelper func_186719_a
+net/minecraft/entity/EntityList func_188429_b
+net/minecraft/entity/EntityLiving func_180482_a
+net/minecraft/world/World func_175649_E
+net/minecraft/entity/Entity func_70107_b
+net/minecraft/entity/Entity field_70131_O
+net/minecraft/entity/Entity field_70130_N
+net/minecraft/util/ResourceLocation func_110624_b
+net/minecraft/util/ResourceLocation func_110623_a
+net/minecraftforge/fml/common/registry/ForgeRegistries ENTITIES
+net/minecraftforge/registries/IForgeRegistry getKeys
+net/minecraft/entity/Entity func_189511_e
+net/minecraft/entity/Entity func_70020_e
+net/minecraft/nbt/NBTTagCompound <init> ()V
+net/minecraft/nbt/NBTTagCompound func_74776_a
+# LiquidPump
+net/minecraft/block/BlockLiquid field_176367_b
+net/minecraft/tileentity/TileEntity func_145831_w
+net/minecraft/tileentity/TileEntity func_174877_v
+net/minecraft/util/math/BlockPos func_177977_b
+net/minecraft/inventory/IInventory func_70302_i_
+net/minecraft/inventory/IInventory func_70301_a
+net/minecraftforge/fluids/Fluid isGaseous ()Z
+net/minecraftforge/fluids/Fluid BUCKET_VOLUME
+net/minecraftforge/fluids/FluidStack amount
+net/minecraftforge/fluids/IFluidBlock drain
+net/minecraftforge/fluids/IFluidBlock canDrain
+net/minecraftforge/fluids/IFluidBlock getFluid
+net/minecraftforge/fluids/FluidRegistry lookupFluidForBlock
+net/minecraftforge/fluids/FluidTank fill
+net/minecraftforge/fluids/FluidTank getFluid
+net/minecraftforge/fluids/FluidTank getFluidAmount
+net/minecraft/world/World func_175667_e
+net/minecraft/world/World func_175623_d
+net/minecraft/world/World func_175698_g
+net/minecraft/block/state/IBlockState func_177229_b
+net/minecraft/item/ItemStack func_77960_j
+net/minecraftforge/fluids/FluidStack <init> (Lnet/minecraftforge/fluids/Fluid;I)V
+# TerrainBlend / GenCommand
+net/minecraft/world/gen/ChunkGeneratorOverworld <init>
+net/minecraft/world/biome/BiomeProvider <init> (Lnet/minecraft/world/storage/WorldInfo;)V
+net/minecraft/world/biome/BiomeProvider func_76937_a
+net/minecraft/world/storage/WorldInfo <init> (Lnet/minecraft/world/WorldSettings;Ljava/lang/String;)V
+net/minecraft/world/WorldSettings <init> (JLnet/minecraft/world/GameType;ZZLnet/minecraft/world/WorldType;)V
+net/minecraft/world/GameType SURVIVAL
+net/minecraft/world/WorldType field_77137_b
+net/minecraft/world/WorldType func_77127_a
+net/minecraft/world/World func_175624_G
+net/minecraft/world/World func_72860_G
+net/minecraft/world/storage/ISaveHandler func_75765_b
+net/minecraft/world/World func_72905_C
+net/minecraft/world/World func_72863_F
+net/minecraft/world/World func_72964_e
+net/minecraft/world/chunk/IChunkProvider func_191062_e
+net/minecraft/server/MinecraftServer func_71218_a
+net/minecraft/command/CommandBase func_175755_a
+net/minecraft/world/biome/Biome
+# blast (BlastPlanner, BlastPlan, Shockwave, ExplosionMixin, ChunkBlockChangeMixin)
+net/minecraft/world/World field_73012_v
+net/minecraft/world/World field_72995_K
+net/minecraft/world/World func_180495_p
+net/minecraft/world/World func_72863_F
+net/minecraft/world/World func_175656_a
+net/minecraft/world/World func_72842_a
+net/minecraft/world/chunk/IChunkProvider func_186026_b
+net/minecraft/world/chunk/Chunk
+net/minecraft/world/Explosion <init>
+net/minecraft/util/math/BlockPos <init> (DDD)V
+net/minecraft/util/math/BlockPos func_177986_g
+net/minecraft/util/math/BlockPos func_177969_a
+net/minecraft/util/math/BlockPos func_177977_b
+net/minecraft/util/math/Vec3i func_177958_n
+net/minecraft/util/math/Vec3i func_177956_o
+net/minecraft/util/math/Vec3i func_177952_p
+net/minecraft/util/math/ChunkPos func_77272_a
+net/minecraft/util/math/Vec3d <init> (DDD)V
+net/minecraft/block/state/IBlockProperties func_185904_a
+net/minecraft/block/state/IBlockProperties func_185913_b
+net/minecraft/block/state/IBlockState func_177230_c
+net/minecraft/block/material/Material field_151579_a
+net/minecraft/block/Block getExplosionResistance (Lnet/minecraft/world/World;Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/entity/Entity;Lnet/minecraft/world/Explosion;)F
+net/minecraft/block/Block func_149659_a
+net/minecraft/block/Block func_180653_a
+net/minecraft/block/Block onBlockExploded (Lnet/minecraft/world/World;Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/world/Explosion;)V
+net/minecraftforge/fml/common/eventhandler/EventBus post
+net/minecraft/block/Block func_176223_P
+net/minecraft/init/Blocks field_150357_h
+net/minecraft/init/Blocks field_150480_ab
+net/minecraft/entity/Entity func_180428_a
+net/minecraft/entity/Entity func_174816_a
+net/minecraft/entity/Entity field_70165_t
+net/minecraft/entity/Entity field_70163_u
+net/minecraft/entity/Entity field_70161_v
+net/minecraft/entity/Entity field_70128_L
+net/minecraft/entity/Entity field_70131_O
+net/minecraft/entity/Entity field_70170_p
+net/minecraft/entity/Entity field_70159_w
+net/minecraft/entity/Entity field_70181_x
+net/minecraft/entity/Entity field_70179_y
+net/minecraft/entity/Entity field_70133_I
+net/minecraft/entity/Entity func_70011_f
+net/minecraft/entity/Entity func_180427_aV
+net/minecraft/entity/Entity func_70047_e
+net/minecraft/entity/Entity func_174813_aQ
+net/minecraft/entity/Entity func_70097_a
+net/minecraft/entity/EntityLivingBase
+net/minecraft/entity/item/EntityTNTPrimed func_184536_l
+net/minecraft/entity/player/EntityPlayer func_175149_v
+net/minecraft/entity/player/EntityPlayer func_184812_l_
+net/minecraft/entity/player/EntityPlayer field_71075_bZ
+net/minecraft/entity/player/PlayerCapabilities field_75100_b
+net/minecraft/util/DamageSource func_94539_a
+net/minecraft/enchantment/EnchantmentProtection func_92092_a
+net/minecraftforge/event/entity/EntityJoinWorldEvent getWorld
+net/minecraftforge/event/entity/EntityEvent getEntity
+net/minecraftforge/event/world/WorldEvent getWorld
+net/minecraftforge/event/world/WorldEvent$Unload
+net/minecraftforge/event/world/ExplosionEvent$Detonate <init>
+net/minecraftforge/fml/common/gameevent/TickEvent$ServerTickEvent
+# missiles (p2rcompat.missile)
+micdoodle8/mods/galacticraft/planets/mars/entities/EntityCargoRocket <init>
+micdoodle8/mods/galacticraft/planets/mars/entities/EntityCargoRocket getPickedResult
+micdoodle8/mods/galacticraft/planets/mars/entities/EntityCargoRocket func_70071_h_
+micdoodle8/mods/galacticraft/planets/mars/entities/EntityCargoRocket onReachAtmosphere
+micdoodle8/mods/galacticraft/planets/mars/entities/EntityCargoRocket func_184230_a
+micdoodle8/mods/galacticraft/planets/mars/entities/EntityCargoRocket func_70014_b
+micdoodle8/mods/galacticraft/planets/mars/entities/EntityCargoRocket func_70037_a
+micdoodle8/mods/galacticraft/planets/mars/entities/EntityCargoRocket onWorldTransferred
+micdoodle8/mods/galacticraft/planets/mars/entities/EntityCargoRocket getItemsDropped
+micdoodle8/mods/galacticraft/planets/mars/entities/EntityCargoRocket getOnPadYOffset
+micdoodle8/mods/galacticraft/api/prefab/entity/EntityAutoRocket targetVec
+micdoodle8/mods/galacticraft/api/prefab/entity/EntityAutoRocket stopRocketSound
+micdoodle8/mods/galacticraft/api/prefab/entity/EntityAutoRocket failRocket
+micdoodle8/mods/galacticraft/api/prefab/entity/EntityAutoRocket onLaunch
+micdoodle8/mods/galacticraft/api/prefab/entity/EntitySpaceshipBase launchPhase
+micdoodle8/mods/galacticraft/api/prefab/entity/EntitySpaceshipBase fuelTank
+micdoodle8/mods/galacticraft/api/prefab/entity/EntitySpaceshipBase setLaunchPhase
+micdoodle8/mods/galacticraft/api/prefab/entity/EntitySpaceshipBase$EnumLaunchPhase UNIGNITED
+micdoodle8/mods/galacticraft/api/prefab/entity/EntitySpaceshipBase$EnumLaunchPhase IGNITED
+micdoodle8/mods/galacticraft/api/prefab/entity/EntitySpaceshipBase$EnumLaunchPhase LANDING
+micdoodle8/mods/galacticraft/api/entity/IRocketType$EnumRocketType DEFAULT
+micdoodle8/mods/galacticraft/planets/mars/client/render/entity/RenderCargoRocket <init>
+micdoodle8/mods/galacticraft/core/tile/TileEntityLandingPad getDockedEntity
+micdoodle8/mods/galacticraft/api/world/IOrbitDimension
+micdoodle8/mods/galacticraft/core/event/EventLandingPadRemoval allow
+micdoodle8/mods/galacticraft/core/GCFluids fluidFuel
+micdoodle8/mods/galacticraft/core/GCBlocks landingPadFull
+micdoodle8/mods/galacticraft/api/galaxies/CelestialBody getTranslationKey
+micdoodle8/mods/galacticraft/core/util/WorldUtil getPossibleDimensionsForSpaceshipTier
+micdoodle8/mods/galacticraft/core/util/WorldUtil getReachableCelestialBodiesForDimensionID
+micdoodle8/mods/galacticraft/core/util/WorldUtil getProviderForDimensionServer
+micdoodle8/mods/galacticraft/core/util/WorldUtil transferEntityToDimension
+net/minecraftforge/fluids/FluidTank getFluidAmount
+net/minecraftforge/fluids/FluidTank getCapacity
+net/minecraftforge/fluids/FluidTank drain
+net/minecraftforge/fluids/FluidTank fill
+net/minecraftforge/fluids/FluidStack <init>
+asmodeuscore/core/event/RadiationEvent <init>
+asmodeuscore/core/event/AsmodeusEvent getRadiationArmor
+asmodeuscore/core/registers/potions/ACPotions radiation
+asmodeuscore/core/utils/ACAttributePlayer RADIATION_LVL
+net/minecraftforge/fml/common/eventhandler/Event isCanceled
+net/minecraft/entity/Entity field_70128_L
+net/minecraft/entity/Entity field_70165_t
+net/minecraft/entity/Entity field_70163_u
+net/minecraft/entity/Entity field_70161_v
+net/minecraft/entity/Entity field_70170_p
+net/minecraft/entity/Entity field_70122_E
+net/minecraft/entity/Entity field_70124_G
+net/minecraft/entity/Entity field_70125_A
+net/minecraft/entity/Entity field_70181_x
+net/minecraft/entity/Entity field_70173_aa
+net/minecraft/entity/Entity func_145782_y
+net/minecraft/entity/Entity func_174831_c
+net/minecraft/entity/Entity func_70106_y
+net/minecraft/entity/Entity func_70107_b
+net/minecraft/entity/Entity func_145747_a
+net/minecraft/entity/Entity func_70005_c_
+net/minecraft/entity/Entity func_70092_e
+net/minecraft/entity/EntityLivingBase func_110148_a
+net/minecraft/entity/EntityLivingBase func_70690_d
+net/minecraft/entity/player/EntityPlayer func_184586_b
+net/minecraft/entity/player/EntityPlayer func_175149_v
+net/minecraft/entity/player/EntityPlayer func_71019_a
+net/minecraft/entity/player/EntityPlayerMP func_71121_q
+net/minecraft/entity/ai/attributes/IAttributeInstance func_111126_e
+net/minecraft/entity/ai/attributes/IAttributeInstance func_111128_a
+net/minecraft/potion/PotionEffect <init>
+net/minecraft/item/ItemStack <init>
+net/minecraft/item/ItemStack func_77982_d
+net/minecraft/item/ItemStack func_82833_r
+net/minecraft/item/ItemStack func_190918_g
+net/minecraft/item/ItemStack func_77942_o
+net/minecraft/item/ItemStack func_77978_p
+net/minecraft/item/ItemStack func_77960_j
+net/minecraft/item/ItemStack func_77946_l
+net/minecraft/item/ItemStack func_190916_E
+net/minecraft/nbt/NBTTagCompound <init>
+net/minecraft/nbt/NBTTagCompound func_150295_c
+net/minecraft/nbt/NBTTagCompound func_74757_a
+net/minecraft/nbt/NBTTagCompound func_74760_g
+net/minecraft/nbt/NBTTagCompound func_74762_e
+net/minecraft/nbt/NBTTagCompound func_74763_f
+net/minecraft/nbt/NBTTagCompound func_74769_h
+net/minecraft/nbt/NBTTagCompound func_74772_a
+net/minecraft/nbt/NBTTagCompound func_74778_a
+net/minecraft/nbt/NBTTagCompound func_74779_i
+net/minecraft/nbt/NBTTagCompound func_74780_a
+net/minecraft/nbt/NBTTagCompound func_74767_n
+net/minecraft/nbt/NBTTagCompound func_74768_a
+net/minecraft/nbt/NBTTagCompound func_74764_b
+net/minecraft/nbt/NBTTagCompound func_74782_a
+net/minecraft/nbt/NBTTagCompound func_74776_a
+net/minecraft/nbt/NBTTagList <init>
+net/minecraft/nbt/NBTTagList func_74742_a
+net/minecraft/nbt/NBTTagList func_150305_b
+net/minecraft/nbt/NBTTagList func_74745_c
+net/minecraft/client/Minecraft field_71462_r
+net/minecraft/client/Minecraft func_147108_a
+net/minecraft/client/Minecraft func_152344_a
+net/minecraft/client/Minecraft func_71410_x
+net/minecraft/client/Minecraft func_110434_K
+net/minecraft/world/World func_175693_T
+net/minecraft/world/World func_73046_m
+net/minecraft/world/World func_82737_E
+net/minecraft/world/World func_72872_a
+net/minecraft/world/World func_72885_a
+net/minecraft/world/World func_175645_m
+net/minecraft/world/World func_72964_e
+net/minecraft/world/World func_180495_p
+net/minecraft/world/World func_175625_s
+net/minecraft/world/World func_72838_d
+net/minecraft/world/World field_73011_w
+net/minecraft/world/WorldServer func_152344_a
+net/minecraft/server/MinecraftServer func_71218_a
+net/minecraft/world/WorldProvider field_76579_a
+net/minecraft/world/WorldProvider getDimension
+net/minecraft/world/storage/MapStorage func_75742_a
+net/minecraft/world/storage/MapStorage func_75745_a
+net/minecraft/world/storage/WorldSavedData <init>
+net/minecraft/world/storage/WorldSavedData func_76185_a
+net/minecraft/world/storage/WorldSavedData func_76184_a
+net/minecraft/world/storage/WorldSavedData func_189551_b
+net/minecraft/block/Block <init>
+net/minecraft/block/Block func_149634_a
+net/minecraft/block/Block func_149684_b
+net/minecraft/block/Block func_149663_c
+net/minecraft/block/Block func_149711_c
+net/minecraft/block/Block func_149752_b
+net/minecraft/block/Block func_149647_a
+net/minecraft/block/Block func_180639_a
+net/minecraft/block/Block func_176201_c
+net/minecraft/block/Block func_149739_a
+net/minecraft/block/BlockTNT
+net/minecraft/block/material/Material field_151573_f
+net/minecraft/creativetab/CreativeTabs field_78037_j
+net/minecraft/creativetab/CreativeTabs field_78029_e
+net/minecraft/item/Item func_77627_a
+net/minecraft/item/Item func_194125_a
+net/minecraft/item/Item func_150898_a
+net/minecraft/item/Item func_77655_b
+net/minecraft/item/Item func_77625_d
+net/minecraft/item/Item func_77637_a
+net/minecraft/item/Item func_150895_a
+net/minecraft/item/Item func_77624_a
+net/minecraft/item/Item onItemUseFirst
+net/minecraft/item/ItemBlock <init>
+net/minecraft/util/EnumHand
+net/minecraft/util/EnumActionResult SUCCESS
+net/minecraft/util/EnumActionResult PASS
+net/minecraft/util/EnumActionResult FAIL
+net/minecraft/util/NonNullList
+net/minecraft/client/util/ITooltipFlag
+net/minecraft/client/gui/GuiTextField <init>
+net/minecraft/client/gui/GuiTextField func_146180_a
+net/minecraft/client/gui/GuiTextField func_146179_b
+net/minecraft/client/gui/GuiTextField func_146195_b
+net/minecraft/client/gui/GuiTextField func_146201_a
+net/minecraft/client/gui/GuiTextField func_146192_a
+net/minecraft/client/gui/GuiTextField func_146194_f
+net/minecraft/client/gui/GuiTextField func_146178_a
+net/minecraft/client/gui/GuiTextField func_146203_f
+net/minecraft/client/gui/GuiTextField func_146206_l
+net/minecraft/client/gui/GuiScreen func_73869_a
+net/minecraft/client/gui/GuiScreen func_73864_a
+net/minecraft/client/gui/GuiScreen func_73876_c
+net/minecraft/client/gui/GuiScreen func_73868_f
+net/minecraft/client/gui/GuiScreen func_146276_q_
+net/minecraft/client/gui/GuiScreen func_73863_a
+net/minecraft/client/gui/GuiScreen func_146284_a
+net/minecraft/client/gui/GuiScreen func_73866_w_
+net/minecraft/client/gui/GuiScreen field_146292_n
+net/minecraft/client/gui/GuiScreen field_146289_q
+net/minecraft/client/gui/GuiScreen field_146294_l
+net/minecraft/client/gui/GuiScreen field_146295_m
+net/minecraft/client/gui/GuiScreen field_146297_k
+net/minecraft/client/gui/Gui func_73729_b
+net/minecraft/client/gui/Gui func_73732_a
+net/minecraft/client/gui/FontRenderer func_78276_b
+net/minecraft/client/gui/FontRenderer func_78279_b
+net/minecraft/client/gui/FontRenderer func_78256_a
+net/minecraft/client/gui/FontRenderer func_78269_a
+net/minecraft/client/gui/GuiButton <init>
+net/minecraft/client/gui/GuiButton field_146124_l
+net/minecraft/client/gui/GuiButton field_146126_j
+net/minecraft/client/gui/GuiButton field_146127_k
+net/minecraft/client/renderer/texture/TextureManager func_110577_a
+net/minecraft/util/math/AxisAlignedBB <init>
+net/minecraft/util/math/AxisAlignedBB func_186662_g
+net/minecraft/util/math/BlockPos <init>
+net/minecraft/util/math/BlockPos func_177986_g
+net/minecraft/util/math/BlockPos func_177969_a
+net/minecraft/util/math/BlockPos func_177982_a
+net/minecraft/util/math/ChunkPos <init>
+net/minecraft/util/text/TextComponentTranslation <init>
+net/minecraftforge/fml/common/Mod$Instance
+net/minecraftforge/common/ForgeChunkManager setForcedChunkLoadingCallback
+net/minecraftforge/common/ForgeChunkManager requestTicket
+net/minecraftforge/common/ForgeChunkManager forceChunk
+net/minecraftforge/common/ForgeChunkManager releaseTicket
+net/minecraftforge/common/ForgeChunkManager$Ticket getModData
+net/minecraftforge/common/ForgeChunkManager$LoadingCallback ticketsLoaded
+net/minecraftforge/common/ForgeChunkManager$Type NORMAL
+net/minecraftforge/fml/common/registry/EntityRegistry registerModEntity
+net/minecraftforge/fml/client/registry/RenderingRegistry registerEntityRenderingHandler
+net/minecraftforge/fml/client/registry/IRenderFactory createRenderFor
+net/minecraftforge/client/event/ColorHandlerEvent$Item getItemColors
+net/minecraft/client/renderer/color/ItemColors func_186730_a
+net/minecraft/client/renderer/color/IItemColor func_186726_a
+net/minecraftforge/client/event/ModelRegistryEvent
+net/minecraftforge/client/model/ModelLoader setCustomModelResourceLocation
+net/minecraft/client/renderer/block/model/ModelResourceLocation <init>
+net/minecraftforge/fml/common/network/NetworkRegistry INSTANCE
+net/minecraftforge/fml/common/network/NetworkRegistry newSimpleChannel
+net/minecraftforge/fml/common/network/simpleimpl/SimpleNetworkWrapper registerMessage
+net/minecraftforge/fml/common/network/simpleimpl/SimpleNetworkWrapper sendTo
+net/minecraftforge/fml/common/network/simpleimpl/SimpleNetworkWrapper sendToServer
+net/minecraftforge/fml/common/network/ByteBufUtils readUTF8String
+net/minecraftforge/fml/common/network/ByteBufUtils writeUTF8String
+net/minecraftforge/fml/common/network/simpleimpl/MessageContext getServerHandler
+net/minecraft/network/NetHandlerPlayServer field_147369_b
+io/netty/buffer/ByteBuf readLong
+io/netty/buffer/ByteBuf readShort
+io/netty/buffer/ByteBuf readBoolean
+io/netty/buffer/ByteBuf writeLong
+io/netty/buffer/ByteBuf writeShort
+io/netty/buffer/ByteBuf writeBoolean
+io/netty/buffer/ByteBuf writeByte
+io/netty/buffer/ByteBuf readByte
+io/netty/buffer/ByteBuf readInt
+io/netty/buffer/ByteBuf writeInt
+net/minecraft/client/resources/I18n func_135052_a
+net/minecraft/client/renderer/GlStateManager func_179131_c
+net/minecraft/client/renderer/GlStateManager func_179097_i
+net/minecraft/client/renderer/GlStateManager func_179126_j
+net/minecraft/client/renderer/RenderHelper func_74520_c
+net/minecraft/client/renderer/RenderHelper func_74518_a
+net/minecraft/client/renderer/RenderItem func_180450_b
+net/minecraft/inventory/InventoryBasic <init>
+# missiles v2: rocket assembler, station tab, warhead look
+net/minecraft/client/gui/GuiButton func_146116_c
+net/minecraft/client/gui/GuiButton func_191745_a
+net/minecraft/client/gui/GuiButton field_146125_m
+net/minecraft/client/gui/GuiButton field_146128_h
+net/minecraft/client/gui/GuiButton field_146129_i
+net/minecraft/client/gui/GuiButton field_146120_f
+net/minecraft/entity/Entity func_70088_a
+net/minecraft/entity/Entity field_70180_af
+net/minecraft/entity/Entity field_70127_C
+net/minecraft/network/datasync/DataParameter
+net/minecraft/network/datasync/EntityDataManager func_187226_a
+net/minecraft/network/datasync/EntityDataManager func_187214_a
+net/minecraft/network/datasync/EntityDataManager func_187227_b
+net/minecraft/network/datasync/EntityDataManager func_187225_a
+net/minecraft/network/datasync/DataSerializers field_187194_d
+net/minecraft/client/renderer/BufferBuilder func_178981_a
+net/minecraft/client/renderer/BufferBuilder func_181668_a
+net/minecraft/client/renderer/Tessellator func_178181_a
+net/minecraft/client/renderer/Tessellator func_178180_c
+net/minecraft/client/renderer/Tessellator func_78381_a
+micdoodle8/mods/galacticraft/api/prefab/entity/EntitySpaceshipBase getRenderOffsetY
+net/minecraft/client/entity/EntityPlayerSP func_71053_j
+net/minecraft/client/gui/inventory/GuiContainer getGuiLeft ()I
+net/minecraft/client/gui/inventory/GuiContainer getGuiTop ()I
+net/minecraft/inventory/IInventory func_70299_a
+net/minecraft/inventory/IInventory func_70301_a
+net/minecraft/client/Minecraft func_147118_V
+net/minecraft/client/Minecraft func_175599_af
+net/minecraft/client/Minecraft func_71379_u
+net/minecraft/client/Minecraft func_110442_L
+net/minecraft/client/Minecraft func_175602_ab
+net/minecraft/client/Minecraft field_71439_g
+net/minecraft/client/Minecraft field_71466_p
+net/minecraft/item/Item setTileEntityItemStackRenderer (Lnet/minecraft/client/renderer/tileentity/TileEntityItemStackRenderer;)V
+net/minecraftforge/fml/common/ModContainer getMod
+net/minecraftforge/fml/common/Loader getIndexedModList
+net/minecraftforge/event/entity/player/PlayerInteractEvent getPos
+net/minecraftforge/event/entity/player/PlayerInteractEvent getWorld
+net/minecraftforge/event/entity/player/PlayerInteractEvent$RightClickBlock
+net/minecraftforge/client/event/GuiScreenEvent$InitGuiEvent$Post
+net/minecraftforge/client/event/GuiScreenEvent$InitGuiEvent getButtonList
+net/minecraftforge/client/event/GuiScreenEvent getGui
+net/minecraftforge/client/event/ModelBakeEvent getModelRegistry
+net/minecraft/util/registry/IRegistry func_82594_a
+net/minecraft/util/registry/IRegistry func_82595_a
+net/minecraft/client/renderer/GlStateManager func_179101_C
+net/minecraft/client/renderer/GlStateManager func_179103_j
+net/minecraft/client/renderer/GlStateManager func_179152_a
+net/minecraft/client/renderer/GlStateManager func_179094_E
+net/minecraft/client/renderer/GlStateManager func_179121_F
+net/minecraft/client/renderer/GlStateManager func_179109_b
+net/minecraft/client/renderer/GlStateManager func_179114_b
+net/minecraft/client/renderer/RenderHelper func_74519_b
+net/minecraft/client/renderer/block/model/ItemCameraTransforms$TransformType
+net/minecraft/client/renderer/block/model/IBakedModel func_188616_a
+net/minecraft/client/renderer/block/model/IBakedModel func_177555_b
+net/minecraft/client/renderer/block/model/IBakedModel func_177556_c
+net/minecraft/client/renderer/block/model/IBakedModel func_188618_c
+net/minecraft/client/renderer/block/model/IBakedModel func_177554_e
+net/minecraft/client/renderer/block/model/IBakedModel func_177552_f
+net/minecraft/client/renderer/block/model/IBakedModel func_188617_f
+net/minecraft/client/renderer/block/model/ItemOverrideList field_188022_a
+net/minecraft/client/renderer/block/model/BakedQuad func_187508_a
+net/minecraft/client/renderer/block/model/BakedQuad func_178209_a
+net/minecraft/client/renderer/tileentity/TileEntityItemStackRenderer func_179022_a
+net/minecraft/client/renderer/tileentity/TileEntityItemStackRenderer <init>
+net/minecraft/client/renderer/texture/DynamicTexture <init>
+net/minecraft/client/renderer/texture/TextureUtil func_177053_a
+net/minecraft/client/renderer/texture/TextureManager func_147645_c
+net/minecraft/client/renderer/texture/TextureManager func_110578_a
+net/minecraft/client/renderer/texture/TextureMap field_110575_b
+net/minecraft/client/renderer/texture/TextureAtlasSprite func_94209_e
+net/minecraft/client/renderer/texture/TextureAtlasSprite func_94212_f
+net/minecraft/client/renderer/texture/TextureAtlasSprite func_94206_g
+net/minecraft/client/renderer/texture/TextureAtlasSprite func_94210_h
+net/minecraft/client/renderer/texture/TextureAtlasSprite func_147965_a
+net/minecraft/client/renderer/texture/TextureAtlasSprite func_94211_a
+net/minecraft/client/renderer/texture/TextureAtlasSprite func_94216_b
+net/minecraft/client/renderer/texture/TextureAtlasSprite func_110970_k
+net/minecraft/client/renderer/RenderItem func_175037_a
+net/minecraft/client/renderer/ItemModelMesher func_178083_a
+net/minecraft/client/renderer/block/model/ModelManager func_174953_a
+net/minecraft/client/renderer/BlockRendererDispatcher func_184389_a
+net/minecraft/client/resources/IResourceManager func_110536_a
+net/minecraft/client/resources/IResource func_110527_b
+net/minecraft/block/Block func_176223_P
+net/minecraft/client/renderer/entity/Render <init>
+net/minecraft/client/renderer/entity/Render field_76989_e
+net/minecraft/client/renderer/entity/Render func_110775_a
+net/minecraft/client/renderer/entity/Render func_76986_a
+net/minecraft/client/audio/PositionedSoundRecord func_184371_a
+net/minecraft/client/audio/SoundHandler func_147682_a
+net/minecraft/init/SoundEvents field_187909_gi
+net/minecraft/item/ItemStack func_190920_e
+net/minecraft/entity/player/EntityPlayer openGui (Ljava/lang/Object;ILnet/minecraft/world/World;III)V
+net/minecraft/client/renderer/texture/TextureAtlasSprite func_94215_i
+net/minecraft/util/ResourceLocation func_110624_b
+net/minecraft/util/ResourceLocation func_110623_a
+net/minecraft/client/gui/inventory/GuiContainer func_184098_a (Lnet/minecraft/inventory/Slot;IILnet/minecraft/inventory/ClickType;)V
+net/minecraft/entity/player/EntityPlayerMP func_71128_l
+net/minecraft/entity/Entity func_110124_au
+net/minecraft/entity/Entity getEntityData ()Lnet/minecraft/nbt/NBTTagCompound;
+net/minecraft/nbt/NBTTagCompound func_150297_b
+net/minecraft/nbt/NBTTagList func_150307_f
+net/minecraft/nbt/NBTTagList func_150309_d
+net/minecraft/util/text/TextComponentBase func_150256_b
+net/minecraft/util/text/Style func_150238_a
+net/minecraft/tileentity/TileEntity func_70296_d
+net/minecraft/tileentity/TileEntity field_145850_b
+net/minecraft/tileentity/TileEntity field_174879_c
+net/minecraft/world/World func_175694_M
+net/minecraft/util/NonNullList func_191197_a
+net/minecraft/server/management/PlayerList func_148539_a
+net/minecraft/nbt/NBTTagString <init> (Ljava/lang/String;)V
+net/minecraft/nbt/CompressedStreamTools func_74796_a
+net/minecraft/block/SoundType field_185852_e
+net/minecraft/world/WorldServer func_180505_a
+net/minecraft/world/World func_175640_z
+net/minecraftforge/fml/common/registry/GameRegistry registerTileEntity (Ljava/lang/Class;Lnet/minecraft/util/ResourceLocation;)V
+net/minecraft/nbt/NBTTagCompound func_74775_l
+net/minecraft/util/math/Vec3i func_177951_i
+net/minecraftforge/fml/common/network/simpleimpl/SimpleNetworkWrapper sendToAll
+net/minecraft/world/World func_73045_a
+net/minecraft/world/World field_147482_g
+net/minecraft/world/World field_72996_f
+net/minecraft/item/Item func_77667_c
+net/minecraft/client/gui/inventory/GuiContainer func_146281_b
+net/minecraft/client/gui/GuiScreen func_146281_b
+net/minecraft/util/math/ChunkPos field_77276_a
+net/minecraft/util/math/ChunkPos field_77275_b
+net/minecraft/nbt/NBTTagCompound func_74771_c
+net/minecraft/nbt/NBTTagCompound func_74774_a (Ljava/lang/String;B)V
+
+# VisualEffectsScreen
+net/minecraftforge/client/event/GuiScreenEvent$ActionPerformedEvent getButton
+net/minecraftforge/client/event/GuiScreenEvent$ActionPerformedEvent$Post
+net/minecraft/client/gui/GuiScreen func_146283_a
+net/minecraft/client/gui/Gui func_73732_a
+net/minecraft/client/gui/FontRenderer func_78271_c
+com/creativemd/creativecore/CreativeCore configHandler
+com/creativemd/creativecore/common/config/event/ConfigEventHandler save
+team/creative/enhancedvisuals/api/Visual handler
+team/creative/enhancedvisuals/api/Visual endless
+team/creative/enhancedvisuals/api/Visual setOpacityInternal
+team/creative/enhancedvisuals/api/Visual removeFromDisplay
+team/creative/enhancedvisuals/api/VisualCategory values
+team/creative/enhancedvisuals/api/VisualHandler enabled
+team/creative/enhancedvisuals/client/VisualManager visuals
+team/creative/enhancedvisuals/client/sound/SoundMuteHandler isMuting
+team/creative/enhancedvisuals/client/sound/SoundMuteHandler endMuting
+team/creative/enhancedvisuals/common/visual/VisualRegistry handlers
+team/creative/enhancedvisuals/common/handler/VisualHandlers HEARTBEAT
+team/creative/enhancedvisuals/common/handler/VisualHandlers DAMAGE
+team/creative/enhancedvisuals/common/handler/VisualHandlers EXPLOSION
+team/creative/enhancedvisuals/common/handler/VisualHandlers SATURATION
+team/creative/enhancedvisuals/common/handler/VisualHandlers SLENDER
+team/creative/enhancedvisuals/common/handler/VisualHandlers SPLASH
+team/creative/enhancedvisuals/common/handler/VisualHandlers SAND
+team/creative/enhancedvisuals/common/handler/VisualHandlers POTION

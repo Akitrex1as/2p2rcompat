@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "half=bottom,variant=default": {
+      "model": "futuremc:blackstone_slab"
+    },
+    "half=top,variant=default": {
+      "model": "futuremc:blackstone_slab_top"
+    }
+  }
+}

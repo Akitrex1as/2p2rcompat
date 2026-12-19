@@ -1,0 +1,19 @@
+# Libraries the mod is compiled against: file name, SHA-1, address. fetch_libs.py downloads them to lib/.
+# The order is the class path's. The last one, after the word stubs, is only for gen_stubs.py.
+cleanmix-0.9.0.jar ff362d6091772d816873457336659c8f6f29e70c https://maven.cleanroommc.com/com/cleanroommc/cleanmix/0.9.0/cleanmix-0.9.0.jar
+asm-9.9.jar c29635c8a7afa03d74b33c1884df8abb2b3f3dcc https://repo.maven.apache.org/maven2/org/ow2/asm/asm/9.9/asm-9.9.jar
+guava-33.6.0-jre.jar c376b13067cc99a5774403530953f7b05a91e218 https://repo.maven.apache.org/maven2/com/google/guava/guava/33.6.0-jre/guava-33.6.0-jre.jar
+gson-2.8.0.jar c4ba5371a29ac9b2ad6129b1d39ea38750043eff https://libraries.minecraft.net/com/google/code/gson/gson/2.8.0/gson-2.8.0.jar
+netty-all-4.2.16.Final.jar 65ecfa91f2e50f156f89ab999c20473d6bbc1052 https://repo.maven.apache.org/maven2/io/netty/netty-all/4.2.16.Final/netty-all-4.2.16.Final.jar
+authlib-7.0.61.jar efee1e6b54e863108576eb3b3ae71144626aaefc https://libraries.minecraft.net/com/mojang/authlib/7.0.61/authlib-7.0.61.jar
+log4j-api-2.26.0.jar ad52af0ecf054a7e3f275a2e180ee06d9c490951 https://repo.maven.apache.org/maven2/org/apache/logging/log4j/log4j-api/2.26.0/log4j-api-2.26.0.jar
+commons-lang3-3.5.jar 6c6c702c89bfff3cd9e80b04d668c5e190d588c6 https://libraries.minecraft.net/org/apache/commons/commons-lang3/3.5/commons-lang3-3.5.jar
+commons-io-2.5.jar 2852e6e05fbb95076fc091f6d1780f1f8fe35e0f https://libraries.minecraft.net/commons-io/commons-io/2.5/commons-io-2.5.jar
+fastutil-8.5.18.jar a6cff377eecc19c2037bf31568a6d7106b50ba1f https://repo.maven.apache.org/maven2/it/unimi/dsi/fastutil/8.5.18/fastutil-8.5.18.jar
+lwjgl-3.4.3.jar 7ab5265a73d8a959ed62332d546536ae6be2f0d5 https://repo.maven.apache.org/maven2/org/lwjgl/lwjgl/3.4.3/lwjgl-3.4.3.jar
+launchwrapper-1.12.jar 111e7bea9c968cdb3d06ef4632bf7ff0824d0f36 https://libraries.minecraft.net/net/minecraft/launchwrapper/1.12/launchwrapper-1.12.jar
+foundation-0.22.2.jar 8a019e945e97d800d9ed23a598034eb3cbf480cc https://maven.cleanroommc.com/top/outlands/foundation/0.22.2/foundation-0.22.2.jar
+cleanroom-0.7.14-alpha-universal.jar 9e7ed10176074d58903f72358d4f54dba0c50677 https://maven.cleanroommc.com/com/cleanroommc/cleanroom/0.7.14-alpha/cleanroom-0.7.14-alpha-universal.jar
+vecmath-1.5.2.jar 79846ba34cbd89e2422d74d53752f993dcc2ccaf https://libraries.minecraft.net/java3d/vecmath/1.5.2/vecmath-1.5.2.jar
+stubs
+minecraft-1.12.2-client.jar 0f275bc1547d01fa5f56ba34bdc87d981ee12daf https://launcher.mojang.com/v1/objects/0f275bc1547d01fa5f56ba34bdc87d981ee12daf/client.jar

@@ -1,0 +1,31 @@
+{
+  "required": true,
+  "package": "p2rcompat.mixin.early",
+  "compatibilityLevel": "JAVA_8",
+  "target": "@env(DEFAULT)",
+  "minVersion": "0.8",
+  "mixins": [
+    "EntityRideCooldownAccessor",
+    "PlayerAirSpeedAccessor",
+    "CommandTimeFlagMixin",
+    "FireIgnitesTntMixin",
+    "MinecartHitMixin",
+    "MinecraftServerTabCompleteMixin",
+    "BlockRandomTickAccessor",
+    "IceMeltMixin",
+    "StairsUnderSnowMixin",
+    "WorldServerSnowfallMixin",
+    "ExplosionMixin",
+    "ChunkBlockChangeMixin",
+    "MinecraftServerAutosaveMixin",
+    "WorldServerAutosaveMixin",
+    "ChunkProviderServerSaveInvoker"
+  ],
+  "client": [
+    "BeaconPowerButtonMixin",
+    "DebugCrashKeyMixin",
+    "ResearchTabMixin",
+    "SaroPlayerInfoAccessor",
+    "SaroTexturesAccessor"
+  ]
+}

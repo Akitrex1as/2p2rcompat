@@ -1,0 +1,305 @@
+{
+  "pools": [
+    {
+      "name": "supplies",
+      "rolls": {
+        "min": 3,
+        "max": 6
+      },
+      "entries": [
+        {
+          "type": "item",
+          "name": "galacticraftcore:basic_item",
+          "weight": 12,
+          "functions": [
+            {
+              "function": "set_data",
+              "data": 11
+            },
+            {
+              "function": "set_count",
+              "count": {
+                "min": 1,
+                "max": 4
+              }
+            }
+          ],
+          "entryName": "supplies_basic_item_11"
+        },
+        {
+          "type": "item",
+          "name": "galacticraftcore:basic_item",
+          "weight": 10,
+          "functions": [
+            {
+              "function": "set_data",
+              "data": 9
+            },
+            {
+              "function": "set_count",
+              "count": {
+                "min": 1,
+                "max": 3
+              }
+            }
+          ],
+          "entryName": "supplies_basic_item_9"
+        },
+        {
+          "type": "item",
+          "name": "galacticraftcore:basic_item",
+          "weight": 8,
+          "functions": [
+            {
+              "function": "set_data",
+              "data": 8
+            },
+            {
+              "function": "set_count",
+              "count": {
+                "min": 1,
+                "max": 3
+              }
+            }
+          ],
+          "entryName": "supplies_basic_item_8"
+        },
+        {
+          "type": "item",
+          "name": "galacticraftcore:basic_item",
+          "weight": 8,
+          "functions": [
+            {
+              "function": "set_data",
+              "data": 10
+            },
+            {
+              "function": "set_count",
+              "count": {
+                "min": 1,
+                "max": 3
+              }
+            }
+          ],
+          "entryName": "supplies_basic_item_10"
+        },
+        {
+          "type": "item",
+          "name": "galacticraftcore:basic_item",
+          "weight": 8,
+          "functions": [
+            {
+              "function": "set_data",
+              "data": 2
+            },
+            {
+              "function": "set_count",
+              "count": {
+                "min": 2,
+                "max": 6
+              }
+            }
+          ],
+          "entryName": "supplies_basic_item_2"
+        },
+        {
+          "type": "item",
+          "name": "galacticraftcore:basic_item",
+          "weight": 4,
+          "functions": [
+            {
+              "function": "set_data",
+              "data": 13
+            },
+            {
+              "function": "set_count",
+              "count": {
+                "min": 1,
+                "max": 3
+              }
+            }
+          ],
+          "entryName": "supplies_basic_item_13"
+        },
+        {
+          "type": "item",
+          "name": "galacticraftcore:basic_item",
+          "weight": 2,
+          "functions": [
+            {
+              "function": "set_data",
+              "data": 14
+            }
+          ],
+          "entryName": "supplies_basic_item_14"
+        },
+        {
+          "type": "item",
+          "name": "galacticraftcore:food",
+          "weight": 10,
+          "functions": [
+            {
+              "function": "set_data",
+              "data": {
+                "min": 0,
+                "max": 3
+              }
+            },
+            {
+              "function": "set_count",
+              "count": {
+                "min": 1,
+                "max": 3
+              }
+            }
+          ],
+          "entryName": "supplies_food_'min'0_'max'3"
+        },
+        {
+          "type": "item",
+          "name": "galacticraftcore:glowstone_torch",
+          "weight": 8,
+          "functions": [
+            {
+              "function": "set_count",
+              "count": {
+                "min": 2,
+                "max": 8
+              }
+            }
+          ],
+          "entryName": "supplies_glowstone_torch"
+        },
+        {
+          "type": "item",
+          "name": "galacticraftcore:meteoric_iron_raw",
+          "weight": 5,
+          "functions": [
+            {
+              "function": "set_count",
+              "count": {
+                "min": 1,
+                "max": 3
+              }
+            }
+          ],
+          "entryName": "supplies_meteoric_iron_raw"
+        },
+        {
+          "type": "item",
+          "name": "galaxyspace:gs_basic",
+          "weight": 5,
+          "functions": [
+            {
+              "function": "set_data",
+              "data": 3
+            },
+            {
+              "function": "set_count",
+              "count": {
+                "min": 1,
+                "max": 4
+              }
+            }
+          ],
+          "entryName": "supplies_gs_basic_3"
+        },
+        {
+          "type": "item",
+          "name": "minecraft:coal",
+          "weight": 6,
+          "functions": [
+            {
+              "function": "set_count",
+              "count": {
+                "min": 2,
+                "max": 8
+              }
+            }
+          ],
+          "entryName": "supplies_coal"
+        },
+        {
+          "type": "item",
+          "name": "minecraft:redstone",
+          "weight": 6,
+          "functions": [
+            {
+              "function": "set_count",
+              "count": {
+                "min": 2,
+                "max": 8
+              }
+            }
+          ],
+          "entryName": "supplies_redstone"
+        },
+        {
+          "type": "item",
+          "name": "minecraft:gold_ingot",
+          "weight": 3,
+          "functions": [
+            {
+              "function": "set_count",
+              "count": {
+                "min": 1,
+                "max": 3
+              }
+            }
+          ],
+          "entryName": "supplies_gold_ingot"
+        }
+      ]
+    },
+    {
+      "name": "gear",
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "empty",
+          "weight": 6,
+          "entryName": "gear_empty"
+        },
+        {
+          "type": "item",
+          "name": "galacticraftcore:oxygen_tank_light_full",
+          "weight": 4,
+          "entryName": "gear_oxygen_tank_light_full"
+        },
+        {
+          "type": "item",
+          "name": "galacticraftcore:oxygen_tank_med_full",
+          "weight": 2,
+          "entryName": "gear_oxygen_tank_med_full"
+        },
+        {
+          "type": "item",
+          "name": "galacticraftcore:canister",
+          "weight": 3,
+          "entryName": "gear_canister"
+        },
+        {
+          "type": "item",
+          "name": "galacticraftcore:battery",
+          "weight": 3,
+          "entryName": "gear_battery"
+        },
+        {
+          "type": "item",
+          "name": "minecraft:diamond",
+          "weight": 2,
+          "functions": [
+            {
+              "function": "set_count",
+              "count": {
+                "min": 1,
+                "max": 2
+              }
+            }
+          ],
+          "entryName": "gear_diamond"
+        }
+      ]
+    }
+  ]
+}

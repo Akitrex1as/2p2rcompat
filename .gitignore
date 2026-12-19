@@ -1,0 +1,9 @@
+# made by the build
+/lib/
+/src2/
+/classes/
+/dist/
+/files.txt
+__pycache__/
+# this computer's paths (settings.py)
+/local.properties
