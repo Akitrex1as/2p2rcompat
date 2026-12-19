@@ -1,10 +1,19 @@
 package p2rcompat;
 
+import net.minecraft.client.settings.KeyBinding;
+import net.minecraftforge.client.ClientCommandHandler;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.fml.client.registry.ClientRegistry;
+import net.minecraftforge.fml.common.Loader;
+import p2rcompat.blast.BlastFxClient;
 import p2rcompat.storm.DustStormSound;
 import p2rcompat.torch.TorchLight;
 
+/** Starts the parts only a player's game has. A dedicated server must not touch this class: it lacks the client classes. */
 final class ClientSetup {
+
+    /** LWJGL code of left Alt. */
+    private static final int LEFT_ALT = 56;
 
     private ClientSetup() {
     }
@@ -13,24 +22,23 @@ final class ClientSetup {
         MinecraftForge.EVENT_BUS.register(new DustStormSound());
         MinecraftForge.EVENT_BUS.register(new AtlasInfoOverlay());
         MinecraftForge.EVENT_BUS.register(new ExtraSettingsButton());
-        if (net.minecraftforge.fml.common.Loader.isModLoaded("enhancedvisuals")) {
+        if (Loader.isModLoaded("enhancedvisuals")) {
             MinecraftForge.EVENT_BUS.register(new VisualEffectsScreen.Opener());
         }
         MinecraftForge.EVENT_BUS.register(new KeyDefaults());
-        // left Alt (LWJGL key 56): hold to look around while the jetpack keeps its heading
-        JetpackFlight.lookAround = new net.minecraft.client.settings.KeyBinding("key.p2rcompat.jetpack_look", 56,
-                "key.categories.movement");
-        net.minecraftforge.fml.client.registry.ClientRegistry.registerKeyBinding(JetpackFlight.lookAround);
+        // hold to look around while the jetpack keeps its heading
+        JetpackFlight.lookAround = new KeyBinding("key.p2rcompat.jetpack_look", LEFT_ALT, "key.categories.movement");
+        ClientRegistry.registerKeyBinding(JetpackFlight.lookAround);
         MinecraftForge.EVENT_BUS.register(new JetpackFlight());
         MinecraftForge.EVENT_BUS.register(new JetpackPose());
         MinecraftForge.EVENT_BUS.register(new JetpackFx.Deferred());
-        MinecraftForge.EVENT_BUS.register(p2rcompat.blast.BlastFxClient.INSTANCE);
-        net.minecraftforge.client.ClientCommandHandler.instance.func_71560_a(new MobShots());
+        MinecraftForge.EVENT_BUS.register(BlastFxClient.INSTANCE);
+        ClientCommandHandler.instance.func_71560_a(new MobShots());
     }
 
     static void postInit() {
         TorchLight.disableHeldLight();
-        if (net.minecraftforge.fml.common.Loader.isModLoaded("jeresources")) {
+        if (Loader.isModLoaded("jeresources")) {
             JerDrops.register();
         }
     }

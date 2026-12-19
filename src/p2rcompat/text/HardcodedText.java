@@ -4,12 +4,17 @@ import net.minecraft.client.resources.I18n;
 
 import java.util.Locale;
 
+/**
+ * Translates lines that Galacticraft and AsmodeusCore write straight into their code. The mixins that catch such a line pass
+ * it here; its key in our lang files is made from the English text: "Small Mode" in the section "map" is
+ * p2rcompat.map.small_mode.
+ */
 public final class HardcodedText {
 
     private HardcodedText() {
     }
 
-    // Galacticraft and AsmodeusCore hardcode some lines, so look them up by key at the moment they are shown
+    /** The translation, or the message itself when the lang files have none. */
     public static String translate(String section, String message) {
         String trimmed = message.trim();
         String key = "p2rcompat." + section + "." + trimmed.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "_").replaceAll("^_|_$", "");

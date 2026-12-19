@@ -2,6 +2,7 @@ package p2rcompat.trade;
 
 import net.minecraftforge.fml.common.registry.VillagerRegistry;
 
+/** Adds FantasyWeaponTrade to the weapon smith's third level. */
 public final class FantasyWeaponTrades {
 
     private FantasyWeaponTrades() {

@@ -1,12 +1,30 @@
 package p2rcompat;
 
 import asmodeuscore.core.astronomy.SpaceData;
+import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.common.FMLCommonHandler;
+import net.minecraftforge.fml.common.Loader;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.event.FMLInitializationEvent;
+import net.minecraftforge.fml.common.event.FMLLoadCompleteEvent;
 import net.minecraftforge.fml.common.event.FMLPostInitializationEvent;
+import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLServerStartedEvent;
+import net.minecraftforge.fml.common.event.FMLServerStartingEvent;
+import net.minecraftforge.fml.common.registry.GameRegistry;
+import p2rcompat.blackstone.Blackstone;
+import p2rcompat.blackstone.BlackstoneModels;
+import p2rcompat.blast.BlastFxNet;
+import p2rcompat.blast.BlastPlanner;
+import p2rcompat.missile.Missiles;
+import p2rcompat.ruins.RuinCommand;
+import p2rcompat.ruins.SpaceRuins;
+import p2rcompat.trade.FantasyWeaponTrades;
 
+/**
+ * The mod itself: starts every other part at the stage of loading it needs. What a part does is written in its own class;
+ * the changes to other mods are in the mixin package and need no start from here.
+ */
 @Mod(modid = "2p2rcompat", name = "2P2Rcompat", version = "1.0.0", acceptableRemoteVersions = "*",
         dependencies = "required-after:asmodeuscore;required-after:galacticraftcore;required-after:galacticraftplanets;"
                 + "required-after-client:celeritasdynamiclights;required-after-client:dsurround;"
@@ -17,42 +35,42 @@ public class P2RCompat {
     public static P2RCompat instance;
 
     @Mod.EventHandler
-    public void preInit(net.minecraftforge.fml.common.event.FMLPreInitializationEvent event) {
+    public void preInit(FMLPreInitializationEvent event) {
         Profiling.load();
         JetpackNet.init();
-        p2rcompat.blast.BlastFxNet.init();
-        p2rcompat.missile.Missiles.preInit(FMLCommonHandler.instance().getSide().isClient());
-        if (net.minecraftforge.fml.common.Loader.isModLoaded("galaxyspace")) {
-            net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new OrientationItems());
+        BlastFxNet.init();
+        Missiles.preInit(FMLCommonHandler.instance().getSide().isClient());
+        if (Loader.isModLoaded("galaxyspace")) {
+            MinecraftForge.EVENT_BUS.register(new OrientationItems());
             if (FMLCommonHandler.instance().getSide().isClient()) {
-                net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new OrientationItems.Models());
+                MinecraftForge.EVENT_BUS.register(new OrientationItems.Models());
             }
         }
         // blocks and items are registered right after pre-initialisation, so their handlers go on the bus now
-        if (net.minecraftforge.fml.common.Loader.isModLoaded("futuremc")) {
-            net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new p2rcompat.blackstone.Blackstone());
+        if (Loader.isModLoaded("futuremc")) {
+            MinecraftForge.EVENT_BUS.register(new Blackstone());
             if (FMLCommonHandler.instance().getSide().isClient()) {
-                net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new p2rcompat.blackstone.BlackstoneModels());
+                MinecraftForge.EVENT_BUS.register(new BlackstoneModels());
             }
         }
     }
 
     @Mod.EventHandler
     public void init(FMLInitializationEvent event) {
-        p2rcompat.trade.FantasyWeaponTrades.register();
-        net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new EndGate());
+        FantasyWeaponTrades.register();
+        MinecraftForge.EVENT_BUS.register(new EndGate());
         FunTnt.init();
-        net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new TreeFeller());
-        net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(p2rcompat.blast.BlastPlanner.INSTANCE);
-        net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new LagSampler());
-        net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(AutoSaveSpread.INSTANCE);
-        p2rcompat.missile.Missiles.init();
-        if (net.minecraftforge.fml.common.Loader.isModLoaded("galaxyspace")) {
-            p2rcompat.ruins.SpaceRuins.register();
+        MinecraftForge.EVENT_BUS.register(new TreeFeller());
+        MinecraftForge.EVENT_BUS.register(BlastPlanner.INSTANCE);
+        MinecraftForge.EVENT_BUS.register(new LagSampler());
+        MinecraftForge.EVENT_BUS.register(AutoSaveSpread.INSTANCE);
+        Missiles.init();
+        if (Loader.isModLoaded("galaxyspace")) {
+            SpaceRuins.register();
             OrientationSchematic.registerPage();
-            net.minecraftforge.fml.common.registry.GameRegistry.registerWorldGenerator(new p2rcompat.ruins.SpaceRuins(), 100);
+            GameRegistry.registerWorldGenerator(new SpaceRuins(), 100);
         }
-        net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(Combustion.handler());
+        MinecraftForge.EVENT_BUS.register(Combustion.handler());
         if (FMLCommonHandler.instance().getSide().isClient()) {
             ClientSetup.init();
         }
@@ -69,12 +87,12 @@ public class P2RCompat {
             ClientSetup.postInit();
         } else {
             // Dedicated server: text translated on the server should come out in Ukrainian, not English
-            ServerLang.load(net.minecraftforge.fml.common.Loader.instance().getConfigDir().getParentFile());
+            ServerLang.load(Loader.instance().getConfigDir().getParentFile());
         }
     }
 
     @Mod.EventHandler
-    public void loadComplete(net.minecraftforge.fml.common.event.FMLLoadCompleteEvent event) {
+    public void loadComplete(FMLLoadCompleteEvent event) {
         FunTnt.loadComplete();
         Salvage.register();   // after every mod's init: GalaxySpace fills the same list in its own init
         Combustion.loadComplete();
@@ -82,8 +100,8 @@ public class P2RCompat {
     }
 
     @Mod.EventHandler
-    public void serverStarting(net.minecraftforge.fml.common.event.FMLServerStartingEvent event) {
-        if (net.minecraftforge.fml.common.Loader.isModLoaded("galaxyspace")) event.registerServerCommand(new p2rcompat.ruins.RuinCommand());
+    public void serverStarting(FMLServerStartingEvent event) {
+        if (Loader.isModLoaded("galaxyspace")) event.registerServerCommand(new RuinCommand());
         event.registerServerCommand(new GenCommand());
         event.registerServerCommand(new Profiling.Command());
     }
