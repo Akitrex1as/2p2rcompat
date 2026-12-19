@@ -8,6 +8,8 @@ Nothing to set up in the usual case. If something is not found, create local.pro
 """
 import glob, os, shutil, sys
 
+sys.stdout.reconfigure(encoding="utf-8", errors="replace")  # the messages are Ukrainian, not every console is
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 LIB = os.path.join(HERE, "lib")
 MIN_JAVA = 25  # Cleanroom's own libraries are compiled for it

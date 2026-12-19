@@ -3,7 +3,9 @@
 - in mixins, casts of `this` to the target type go through Object, as mixin sources must.
 """
 import os, re, shutil
-HERE = os.path.dirname(os.path.abspath(__file__))
+
+from settings import HERE
+
 src, dst = os.path.join(HERE, "src"), os.path.join(HERE, "src2")
 shutil.rmtree(dst, ignore_errors=True)
 shutil.copytree(src, dst)

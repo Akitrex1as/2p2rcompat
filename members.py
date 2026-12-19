@@ -1,7 +1,9 @@
 """Prints the SRG members of real classes (vanilla client mapped to SRG, Cleanroom, mods), as gen_stubs.py indexes them.
   python members.py net/minecraft/block/BlockSlab [filter]"""
 import os, sys
-HERE = os.path.dirname(os.path.abspath(__file__))
+
+from settings import HERE
+
 src = open(os.path.join(HERE, "gen_stubs.py"), encoding="utf8").read()
 ns = {"__file__": os.path.join(HERE, "gen_stubs.py"), "__name__": "members"}
 exec(src[:src.index("# ---------------------------------------------------------------- collect what 2P2Rcompat uses")], ns)
