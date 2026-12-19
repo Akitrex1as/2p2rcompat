@@ -1,104 +1,118 @@
 package p2rcompat.storm;
 
 import asmodeuscore.core.astronomy.dimension.world.data.DustStormSaveData;
-import java.util.Random;
 import micdoodle8.mods.galacticraft.core.proxy.ClientProxyCore;
 import micdoodle8.mods.galacticraft.core.util.OxygenUtil;
 import micdoodle8.mods.galacticraft.core.util.PlayerUtil;
 import micdoodle8.mods.galacticraft.core.wrappers.PlayerGearData;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.EntityPlayerSP;
-import net.minecraft.client.multiplayer.WorldClient;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.SoundCategory;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
-import net.minecraftforge.fml.common.gameevent.TickEvent.ClientTickEvent;
-import net.minecraftforge.fml.common.gameevent.TickEvent.Phase;
+import net.minecraftforge.fml.common.gameevent.TickEvent;
 import org.orecruncher.dsurround.client.sound.Sounds;
 
+import java.util.Random;
+
+/**
+ * Gives the dust storms of Mars the sound of a Dynamic Surroundings desert storm. It comes from random spots on the
+ * ground around the player, like the sound of rain, so it is heard indoors as well. Without air around it needs a
+ * frequency module, like every other sound in Galacticraft.
+ */
 public class DustStormSound {
-   private static final String MARS = "mars";
-   private static final String MARS_DIMENSION = "planet.mars";
-   private static final int RADIUS = 10;
-   private static final float STORM_VOLUME = 0.625F;
-   private static final int GEAR_NOT_PRESENT = -1;
-   private static final double SOUND_BOX = 0.0015;
-   private final Random random = new Random();
-   private int soundCounter;
 
-   @SubscribeEvent
-   public void onClientTick(ClientTickEvent var1) {
-      if (var1.phase == Phase.END) {
-         Minecraft var2 = Minecraft.func_71410_x();
-         WorldClient var3 = var2.field_71441_e;
-         Entity var4 = var2.func_175606_aa();
-         if (var3 != null && var4 != null && !var2.func_147113_T() && Sounds.DUST != null) {
-            if (MARS_DIMENSION.equals(var3.field_73011_w.func_186058_p().func_186065_b())) {
-               float var5 = Math.min(DustStormSaveData.get(var3, MARS).getStormStrength(1.0F), 1.0F);
-               if (!(var5 <= 0.0F)) {
-                  int var6 = (int)Math.floor(var4.field_70165_t);
-                  int var7 = (int)Math.floor(var4.field_70163_u);
-                  int var8 = (int)Math.floor(var4.field_70161_v);
-                  int var9 = (int)(100.0F * var5 * var5);
-                  BlockPos var10 = null;
+    private static final String MARS = "mars";
+    private static final String MARS_DIMENSION = "planet.mars";
+    /** How far from the player, in blocks, the sound may start. */
+    private static final int RADIUS = 10;
+    /** Spots tried per tick in the strongest storm. */
+    private static final int MAX_SAMPLES = 100;
+    /** Every tick of silence adds one chance in this many to play. */
+    private static final int RARITY = 50;
+    /** Dynamic Surroundings plays dust at the rain intensity, and its heaviest level is 0.625. */
+    private static final float STORM_VOLUME = 0.625F;
+    private static final int GEAR_NOT_PRESENT = -1;
+    /** Half the size of the box Galacticraft checks for air around a sound. */
+    private static final double SOUND_BOX = 0.0015D;
 
-                  for (int var11 = 0; var11 < var9; var11++) {
-                     int var12 = var6 + this.random.nextInt(RADIUS) - this.random.nextInt(RADIUS);
-                     int var13 = var8 + this.random.nextInt(RADIUS) - this.random.nextInt(RADIUS);
-                     BlockPos var14 = var3.func_175725_q(new BlockPos(var12, 0, var13));
-                     if (var14.func_177956_o() <= var7 + RADIUS && var14.func_177956_o() >= var7 - RADIUS) {
-                        var10 = var14;
-                     }
-                  }
+    private final Random random = new Random();
+    private int soundCounter;
 
-                  if (var10 != null && this.random.nextInt(50) < this.soundCounter++) {
-                     this.soundCounter = 0;
-                     if (this.canHear(var2.field_71439_g, var3, var10)) {
-                        this.playDust(var3, var4, var10, var5);
-                     }
-                  }
-               }
+    @SubscribeEvent
+    public void onClientTick(TickEvent.ClientTickEvent event) {
+        if (event.phase != TickEvent.Phase.END) {
+            return;
+        }
+        Minecraft mc = Minecraft.func_71410_x();
+        World world = mc.field_71441_e;
+        Entity viewer = mc.func_175606_aa();
+        if (world == null || viewer == null || mc.func_147113_T() || Sounds.DUST == null) {
+            return;
+        }
+        if (!MARS_DIMENSION.equals(world.field_73011_w.func_186058_p().func_186065_b())) {
+            return;
+        }
+        float strength = Math.min(DustStormSaveData.get(world, MARS).getStormStrength(1.0F), 1.0F);
+        if (strength <= 0.0F) {
+            return;
+        }
+        BlockPos source = findSource(world, viewer, strength);
+        if (source != null && random.nextInt(RARITY) < soundCounter++) {
+            soundCounter = 0;
+            if (canHear(mc.field_71439_g, world, source)) {
+                playDust(world, viewer, source, strength);
             }
-         }
-      }
-   }
+        }
+    }
 
-   private boolean canHear(EntityPlayerSP var1, World var2, BlockPos var3) {
-      if (var1 == null) {
-         return false;
-      } else {
-         PlayerGearData var4 = (PlayerGearData)ClientProxyCore.playerItemData.get(PlayerUtil.getName(var1));
-         if (var4 != null && var4.getFrequencyModule() != GEAR_NOT_PRESENT) {
+    /**
+     * A random spot of open ground near the viewer's height, or null when none of this tick's tries hit one: a player
+     * deep underground hears nothing. Any spot will do, so the search stops at the first.
+     */
+    private BlockPos findSource(World world, Entity viewer, float strength) {
+        int viewerX = (int) Math.floor(viewer.field_70165_t);
+        int viewerY = (int) Math.floor(viewer.field_70163_u);
+        int viewerZ = (int) Math.floor(viewer.field_70161_v);
+        int samples = (int) (MAX_SAMPLES * strength * strength);
+        for (int i = 0; i < samples; i++) {
+            int x = viewerX + random.nextInt(RADIUS) - random.nextInt(RADIUS);
+            int z = viewerZ + random.nextInt(RADIUS) - random.nextInt(RADIUS);
+            BlockPos top = world.func_175725_q(new BlockPos(x, 0, z));
+            if (Math.abs(top.func_177956_o() - viewerY) <= RADIUS) {
+                return top;
+            }
+        }
+        return null;
+    }
+
+    /** The conditions of Galacticraft's EventHandlerGC.onSoundPlayed, which only makes other sounds quieter. */
+    private boolean canHear(EntityPlayerSP player, World world, BlockPos source) {
+        if (player == null) {
+            return false;
+        }
+        PlayerGearData gear = (PlayerGearData) ClientProxyCore.playerItemData.get(PlayerUtil.getName(player));
+        if (gear != null && gear.getFrequencyModule() != GEAR_NOT_PRESENT) {
             return true;
-         } else {
-            double var5 = (double)var3.func_177958_n() + 0.5;
-            double var7 = (double)var3.func_177956_o() + 0.5;
-            double var9 = (double)var3.func_177952_p() + 0.5;
-            return OxygenUtil.isAABBInBreathableAirBlock(var1)
-               && OxygenUtil.isAABBInBreathableAirBlock(
-                  var2, new AxisAlignedBB(var5 - SOUND_BOX, var7 - SOUND_BOX, var9 - SOUND_BOX, var5 + SOUND_BOX, var7 + SOUND_BOX, var9 + SOUND_BOX)
-               );
-         }
-      }
-   }
+        }
+        double x = source.func_177958_n() + 0.5D;
+        double y = source.func_177956_o() + 0.5D;
+        double z = source.func_177952_p() + 0.5D;
+        AxisAlignedBB box = new AxisAlignedBB(x - SOUND_BOX, y - SOUND_BOX, z - SOUND_BOX,
+                x + SOUND_BOX, y + SOUND_BOX, z + SOUND_BOX);
+        return OxygenUtil.isAABBInBreathableAirBlock(player) && OxygenUtil.isAABBInBreathableAirBlock(world, box);
+    }
 
-   private void playDust(World var1, Entity var2, BlockPos var3, float var4) {
-      boolean var5 = (double)var3.func_177956_o() > var2.field_70163_u + 1.0
-         && var1.func_175725_q(new BlockPos((int)Math.floor(var2.field_70165_t), 0, (int)Math.floor(var2.field_70161_v))).func_177956_o()
-            > (int)Math.floor(var2.field_70163_u);
-      float var6 = (var5 ? 0.5F : 1.0F) - (this.random.nextFloat() - this.random.nextFloat()) * 0.1F;
-      var1.func_184134_a(
-         (double)var3.func_177958_n() + 0.5,
-         (double)var3.func_177956_o() + 0.5,
-         (double)var3.func_177952_p() + 0.5,
-         Sounds.DUST,
-         SoundCategory.WEATHER,
-         var4 * STORM_VOLUME,
-         var6,
-         false
-      );
-   }
+    /** The pitch is lower when the storm is above the viewer's roof, as with vanilla rain. */
+    private void playDust(World world, Entity viewer, BlockPos source, float strength) {
+        BlockPos column = new BlockPos((int) Math.floor(viewer.field_70165_t), 0, (int) Math.floor(viewer.field_70161_v));
+        boolean overhead = source.func_177956_o() > viewer.field_70163_u + 1.0D
+                && world.func_175725_q(column).func_177956_o() > (int) Math.floor(viewer.field_70163_u);
+        float pitch = (overhead ? 0.5F : 1.0F) - (random.nextFloat() - random.nextFloat()) * 0.1F;
+        world.func_184134_a(source.func_177958_n() + 0.5D, source.func_177956_o() + 0.5D, source.func_177952_p() + 0.5D,
+                Sounds.DUST, SoundCategory.WEATHER, strength * STORM_VOLUME, pitch, false);
+    }
 }
