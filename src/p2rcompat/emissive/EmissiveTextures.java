@@ -273,11 +273,11 @@ public final class EmissiveTextures {
          int[] var6 = var0.func_178209_a();
          int[] var7 = new int[28];
          Integer var8 = LIGHT.get(var1.func_94215_i());
-         int var9 = var8 == null ? 15728880 : var8 * 16 << 16 | var8 * 16;
+         int var9 = var8 == null ? FULL_BRIGHT : var8 * 16 << 16 | var8 * 16;
 
          for (int var10 = 0; var10 < 4; var10++) {
             int var11 = var10 * var4;
-            int var12 = var10 * 7;
+            int var12 = var10 * BLOCK_STRIDE;
             var7[var12] = var6[var11];
             var7[var12 + 1] = var6[var11 + 1];
             var7[var12 + 2] = var6[var11 + 2];

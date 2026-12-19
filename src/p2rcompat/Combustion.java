@@ -7,6 +7,7 @@ import java.util.IdentityHashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
+import micdoodle8.mods.galacticraft.core.util.OxygenUtil;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.IBlockState;
@@ -64,9 +65,8 @@ public final class Combustion {
 
     private static Method burnt;
     private static boolean burntLookedUp;
-    private static Method noCombustion;
-    private static Method sealedOxygen;
-    private static boolean oxygenLookedUp;
+    /** Whether a block is a lit torch by its name; asked for every block change on the server, so kept. */
+    private static final Map<Block, Boolean> TORCHES = new IdentityHashMap<>();
 
     /** After every mod registered its fluids. */
     static void loadComplete() {
@@ -178,6 +178,15 @@ public final class Combustion {
         if (block == Blocks.field_189877_df || block == Blocks.field_150478_aa) {
             return true;
         }
+        Boolean torch = TORCHES.get(block);
+        if (torch == null) {
+            torch = litTorch(block);
+            TORCHES.put(block, torch);
+        }
+        return torch;
+    }
+
+    private static boolean litTorch(Block block) {
         ResourceLocation id = block.getRegistryName();
         if (id == null) {
             return false;
@@ -188,24 +197,7 @@ public final class Combustion {
 
     /** Galacticraft's own rule for torches: an atmosphere that burns, or a sealed oxygen area. */
     private static boolean hasOxygen(World world, BlockPos pos) {
-        if (!oxygenLookedUp) {
-            oxygenLookedUp = true;
-            try {
-                Class<?> util = Class.forName("micdoodle8.mods.galacticraft.core.util.OxygenUtil");
-                noCombustion = util.getMethod("noAtmosphericCombustion", World.class);
-                sealedOxygen = util.getMethod("checkTorchHasOxygen", World.class, BlockPos.class);
-            } catch (ReflectiveOperationException | LinkageError e) {
-                System.out.println("[2P2Rcompat] Combustion: Galacticraft oxygen check unavailable, burning everywhere");
-            }
-        }
-        if (noCombustion == null) {
-            return true;
-        }
-        try {
-            return !(Boolean) noCombustion.invoke(null, world) || (Boolean) sealedOxygen.invoke(null, world, pos);
-        } catch (ReflectiveOperationException | RuntimeException e) {
-            return true;
-        }
+        return !OxygenUtil.noAtmosphericCombustion(world) || OxygenUtil.checkTorchHasOxygen(world, pos);
     }
 
     /**
