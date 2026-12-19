@@ -1,6 +1,7 @@
 package p2rcompat;
 
 import galaxyspace.api.item.IJetpackArmor;
+import java.lang.ref.WeakReference;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.settings.GameSettings;
 import net.minecraft.client.settings.KeyBinding;
@@ -63,6 +64,8 @@ public final class JetpackFlight {
     /** Battery ran out in the air: no thrust, the wings still fly. */
     private boolean glide;
     private float savedAirSpeed;
+    /** The player the drive was started for: the game makes a new one for every world and after death. */
+    private WeakReference<EntityPlayer> pilot = new WeakReference<>(null);
     /** Velocity the model set last tick (m/s): what a block took away shows against it. */
     private double lastVx, lastVy, lastVz;
     /** Power drawn since the last report: sum of kW over the ticks, and the ticks. */
@@ -78,6 +81,9 @@ public final class JetpackFlight {
         EntityPlayer player = event.player;
         if (player == null || player != mc.field_71439_g) {
             return;
+        }
+        if ((engine || glide) && player != pilot.get()) {
+            leaveWorld();
         }
         GameSettings keys = mc.field_71474_y;
         boolean flying = engine || glide;
@@ -159,6 +165,7 @@ public final class JetpackFlight {
 
     private void start(EntityPlayer player) {
         engine = true;
+        pilot = new WeakReference<>(player);
         kwSum = 0.0;
         kwTicks = 0;
         JetpackNet.send(ENGINE, 0.0F, 0, 0.0F, 0.0F);
@@ -178,12 +185,27 @@ public final class JetpackFlight {
     }
 
     private void stop(EntityPlayer player, double impact, double crash) {
+        ((PlayerAirSpeedAccessor) player).p2rcompat$setAirSpeed(savedAirSpeed);
+        switchOff();
+        report(OFF, impact, crash);
+    }
+
+    /**
+     * The player is in another world: the flight ends with the old one. Were the drive to go on holding the height,
+     * Galacticraft's travelling screen would never close, as it waits for the player to start falling (TravelScreen).
+     */
+    private void leaveWorld() {
+        switchOff();
+        kwSum = 0.0;
+        kwTicks = 0;
+        report(OFF, 0.0, 0.0);
+    }
+
+    private void switchOff() {
         engine = false;
         glide = false;
         cruise = false;
-        ((PlayerAirSpeedAccessor) player).p2rcompat$setAirSpeed(savedAirSpeed);
         physics.reset();
-        report(OFF, impact, crash);
     }
 
     private void readInput(EntityPlayer player, GameSettings keys, ItemStack chest, double gravity) {
@@ -198,6 +220,7 @@ public final class JetpackFlight {
         input.back = keys.field_74368_y.func_151470_d();
         input.left = keys.field_74370_x.func_151470_d();
         input.right = keys.field_74366_z.func_151470_d();
+        input.height = player.field_70163_u;
         input.gravity = JetpackPhysics.G_EARTH * gravity / JetpackWorld.VANILLA_G;
         input.airDensity = JetpackPhysics.RHO * JetpackWorld.airDensity(player);
     }

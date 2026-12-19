@@ -1,5 +1,6 @@
 package p2rcompat;
 
+import java.lang.ref.WeakReference;
 import micdoodle8.mods.galacticraft.api.galaxies.CelestialBody;
 import micdoodle8.mods.galacticraft.api.world.IGalacticraftWorldProvider;
 import micdoodle8.mods.galacticraft.api.world.IZeroGDimension;
@@ -14,8 +15,8 @@ final class JetpackWorld {
     static final double VANILLA_G = 0.08;
     private static final double MAX_DENSITY = 100.0;
 
-    /** The world last asked about and its air, kept until the player changes world. */
-    private static WorldProvider densityProvider;
+    /** The world last asked about (weakly, or a left world would stay in memory) and its air. */
+    private static WeakReference<WorldProvider> densityProvider = new WeakReference<>(null);
     private static double density;
 
     private JetpackWorld() {
@@ -34,9 +35,9 @@ final class JetpackWorld {
     /** Air density relative to Earth's: Galacticraft's atmosphere density, none on airless worlds, 1 elsewhere. */
     static double airDensity(EntityPlayer player) {
         WorldProvider provider = player.field_70170_p.field_73011_w;
-        if (provider != densityProvider) {
+        if (provider != densityProvider.get()) {
             density = lookUpDensity(provider);
-            densityProvider = provider;
+            densityProvider = new WeakReference<>(provider);
         }
         return density;
     }

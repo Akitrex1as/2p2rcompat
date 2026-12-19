@@ -731,3 +731,6 @@ micdoodle8/mods/galacticraft/api/world/IZeroGDimension
 micdoodle8/mods/galacticraft/api/world/IGalacticraftWorldProvider getCelestialBody
 micdoodle8/mods/galacticraft/api/galaxies/CelestialBody atmosphere
 micdoodle8/mods/galacticraft/api/world/AtmosphereInfo relativeDensity
+# TravelScreen
+micdoodle8/mods/galacticraft/core/tick/TickHandlerClient teleportingGui
+net/minecraft/world/WorldProvider getDimension

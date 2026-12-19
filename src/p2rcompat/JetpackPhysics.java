@@ -27,6 +27,8 @@ package p2rcompat;
  * <li>Wings, used in flight (the body lies along the path): 2 m span, 1 m^2, aspect ratio 4, servo flaps up to
  * CL 1.3, induced drag CL^2 / (pi 0.8 AR). Lift needs air, so they do nothing on airless worlds and little in thin air.
  * At 40 m/s on Earth they carry the whole weight, so the field only pushes against the drag.</li>
+ * <li>Ceiling: the field weakens away from the ground, so the drive climbs to 328 blocks and no higher, as
+ * GalaxySpace's own jetpack did.</li>
  * <li>Gravity: real 9.81 m/s^2 on Earth while the drive runs; on Galacticraft worlds scaled by their gravity.</li>
  * </ul>
  *
@@ -84,6 +86,14 @@ final class JetpackPhysics {
     private static final double CLIMB = 15.0;
     private static final double SINK = 6.0;
     private static final double CLIMB_RAMP = 5.0;
+    /**
+     * The highest the drive climbs (block height, GalaxySpace's 1.28 of the world's 256) and how fast it may climb per
+     * block left below that (1/s): full climb speed up to 300, then slower and slower.
+     */
+    private static final double CEILING = 328.0;
+    private static final double CEILING_SLOW = CLIMB / (CEILING - 300.0);
+    /** Flight also slows down when it rises this much faster than allowed (m/s); less is left to steering. */
+    private static final double CLIMB_SLACK = 3.0;
     /** How firmly the autopilot holds a vertical speed (1/s). */
     private static final double HOLD = 3.0;
     /** Speed (m/s) at which hover turns into flight that follows the view (along the ground), and back (any way). */
@@ -122,6 +132,8 @@ final class JetpackPhysics {
         boolean jump, sneak, forward, back, left, right;
         /** The heading, in Minecraft's degrees. */
         float yaw, pitch;
+        /** Height of the feet (blocks). */
+        double height;
         /** m/s^2 */
         double gravity;
         /** kg/m^3 */
@@ -218,14 +230,24 @@ final class JetpackPhysics {
         share = false;
     }
 
-    private static double targetSpeed(Input in, double speed) {
+    /** The fastest climb allowed at this height (m/s); above the ceiling it is negative: a gentle way back down. */
+    private static double climbLimit(Input in) {
+        return Math.max(-SINK, (CEILING - in.height) * CEILING_SLOW);
+    }
+
+    private double targetSpeed(Input in, double speed) {
         if (!in.engine) {
             return speed;
         }
+        double target = in.back || in.sneak ? 0.0 : Math.max(speed, CRUISE_ON);
         if (in.forward || in.jump) {
-            return CRUISE;
+            target = CRUISE;
         }
-        return in.back || in.sneak ? 0.0 : Math.max(speed, CRUISE_ON);
+        // rising too fast under the ceiling: slow down, or a climb straight up would shoot far past it
+        if (vy > 0.0) {
+            target = Math.min(target, Math.max(0.0, climbLimit(in) + CLIMB_SLACK) / vy * speed);
+        }
+        return target;
     }
 
     /**
@@ -244,7 +266,11 @@ final class JetpackPhysics {
         double sinC = Math.sin(course), cosC = Math.cos(course);
         // how far off the heading it is
         double dCourse = Math.IEEEremainder(heading - course, 2.0 * Math.PI);
-        double dGamma = -Math.toRadians(in.pitch) - gamma;
+        double climbAngle = -Math.toRadians(in.pitch);
+        if (in.engine) {
+            climbAngle = Math.min(climbAngle, Math.asin(Math.max(-1.0, Math.min(1.0, climbLimit(in) / speed))));
+        }
+        double dGamma = climbAngle - gamma;
         hard = Math.abs(dCourse) * cosG + Math.abs(dGamma) > HARD_TURN || target < speed - HARD_SPEED;
         // acceleration across the path: sideways along the ground (course grows) and up (climb angle grows)
         double rCourse = steer * speed * dCourse * cosG;
@@ -298,7 +324,8 @@ final class JetpackPhysics {
 
         climb = in.jump ? Math.min(CLIMB, climb + CLIMB_RAMP * agility * DT) : 0.0;
         double sink = SINK * Math.sqrt(agility);
-        double ey = (in.jump ? climb : in.sneak ? -sink : 0.0) - vy;
+        double wanted = in.jump ? climb : in.sneak ? -sink : 0.0;
+        double ey = Math.min(wanted, climbLimit(in)) - vy;
         hard = Math.abs(ey) > HARD_SPEED && ey * vy < 0.0;
         // force wanted: mass times (wanted acceleration + gravity) minus the drag it has to beat
         wy = MASS * (HOLD * agility * ey + in.gravity) - fy;
