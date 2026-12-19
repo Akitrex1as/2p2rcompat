@@ -12,6 +12,8 @@ import mezz.jei.api.recipe.IRecipeWrapper;
 import mezz.jei.bookmarks.BookmarkList;
 import mezz.jei.gui.ingredients.IIngredientListElement;
 import mezz.jei.ingredients.Ingredients;
+import micdoodle8.mods.galacticraft.api.recipe.ISchematicPage;
+import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStatsClient;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.EntityPlayerSP;
 import net.minecraft.client.gui.GuiButton;
@@ -49,6 +51,7 @@ import java.util.Set;
  * JEI shows only what this player has come across: an item once they have held or seen it in a container,
  * a fluid once they have looked at it or held it, a recipe once every ingredient is known. What those
  * items can be crafted into counts for two steps, so a log also shows planks, sticks and a crafting table. Crafting itself is never blocked, so nobody can get stuck.
+ * NASA Workbench recipes that Galacticraft locks behind a schematic also wait until the player has unlocked it.
  * Creative players see everything. RecipeStages keeps control of its own recipes.
  */
 @JEIPlugin
@@ -62,6 +65,25 @@ public class DiscoveryPlugin implements IModPlugin {
     private static final String HINT_OUTPUT = "minecraft:ender_eye:0";
     private static final String FAR_WORLD_BLOCK = "galaxyspace:tauceti_f_corals:";
 
+    /** JEI category → the class of the schematic page that makes its recipes (the first rocket and the satellite need none). */
+    private static final Map<String, String> SCHEMATICS = new HashMap<>();
+
+    static {
+        SCHEMATICS.put("galacticraft.buggy", "SchematicMoonBuggy");
+        SCHEMATICS.put("galacticraft.rocketT2", "SchematicTier2Rocket");
+        SCHEMATICS.put("galacticraft.rocketT3", "SchematicTier3Rocket");
+        SCHEMATICS.put("galacticraft.cargoRocket", "SchematicCargoRocket");
+        SCHEMATICS.put("galacticraft.astroMiner", "SchematicAstroMiner");
+        SCHEMATICS.put("galaxyspace.rocket_tier_2", "SchematicTier2Rocket");
+        SCHEMATICS.put("galaxyspace.nose_cone", "SchematicCone");
+        SCHEMATICS.put("galaxyspace.body", "SchematicBody");
+        SCHEMATICS.put("galaxyspace.engine", "SchematicEngine");
+        SCHEMATICS.put("galaxyspace.booster", "SchematicBooster");
+        SCHEMATICS.put("galaxyspace.stabiliser", "SchematicFins");
+        SCHEMATICS.put("galaxyspace.ox_tank", "SchematicOxTank");
+        SCHEMATICS.put("galacticresearchmining", "SchematicMiningRocket");
+    }
+
     private final Map<String, List<ItemStack>> itemsByKey = new HashMap<>();
     private final Map<String, List<FluidStack>> fluidsByKey = new HashMap<>();
     private final Set<String> shownFluids = new HashSet<>();
@@ -72,6 +94,7 @@ public class DiscoveryPlugin implements IModPlugin {
     private final Set<String> reachable = new HashSet<>();
     private final Set<String> reachableNames = new HashSet<>();
     private final Set<String> hinted = new HashSet<>();
+    private final Set<String> unlockedSchematics = new HashSet<>();
     private BookmarkList bookmarks;
     private File bookmarkFile;
     private List<String> savedBookmarks = new ArrayList<>();
@@ -198,6 +221,7 @@ public class DiscoveryPlugin implements IModPlugin {
         timer = 0;
         if (joined) {
             connection = current;
+            unlockedSchematics.clear();
             load(mc, player);
             restoreBookmarks();
         }
@@ -205,6 +229,7 @@ public class DiscoveryPlugin implements IModPlugin {
         boolean creativeNow = player.capabilities.isCreativeMode;
         boolean changed = joined || creativeNow != creative;
         creative = creativeNow;
+        changed |= readSchematics(player);
         if (!creative) {
             List<String> found = new ArrayList<>();
             scan(player.inventory.mainInventory, found);
@@ -220,6 +245,29 @@ public class DiscoveryPlugin implements IModPlugin {
         if (changed) {
             apply();
         }
+    }
+
+    /**
+     * The server sends the list a few seconds after joining, and again for the new player object after a death or a
+     * trip to another world. Pages are never taken away, so the set only grows until the next join.
+     */
+    private boolean readSchematics(EntityPlayerSP player) {
+        GCPlayerStatsClient stats = GCPlayerStatsClient.get(player);
+        if (stats == null) {
+            return false;
+        }
+        boolean added = false;
+        for (ISchematicPage page : stats.getUnlockedSchematics()) {
+            if (page != null) {
+                added |= unlockedSchematics.add(page.getClass().getSimpleName());
+            }
+        }
+        return added;
+    }
+
+    private boolean hasSchematic(String category) {
+        String page = SCHEMATICS.get(category);
+        return page == null || unlockedSchematics.contains(page);
     }
 
     private void scan(Collection<ItemStack> stacks, List<String> found) {
@@ -318,7 +366,7 @@ public class DiscoveryPlugin implements IModPlugin {
             ingredients.addIngredientsAtRuntime(VanillaTypes.ITEM, add);
         }
         for (Entry entry : entries) {
-            boolean show = creative || entry.isKnown(reachable, reachableNames);
+            boolean show = creative || hasSchematic(entry.category) && entry.isKnown(reachable, reachableNames);
             if (show != entry.shown) {
                 entry.shown = show;
                 if (show) {

@@ -730,3 +730,6 @@ micdoodle8/mods/galacticraft/api/galaxies/CelestialBody atmosphere
 micdoodle8/mods/galacticraft/api/world/AtmosphereInfo relativeDensity
 # TravelScreen
 micdoodle8/mods/galacticraft/core/tick/TickHandlerClient teleportingGui
+# DiscoveryPlugin (schematics the player has unlocked)
+micdoodle8/mods/galacticraft/core/entities/player/GCPlayerStatsClient get
+micdoodle8/mods/galacticraft/core/entities/player/GCPlayerStatsClient getUnlockedSchematics
