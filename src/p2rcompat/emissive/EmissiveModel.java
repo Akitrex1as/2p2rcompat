@@ -1,7 +1,5 @@
 package p2rcompat.emissive;
 
-import java.util.ArrayList;
-import java.util.List;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.client.renderer.block.model.BakedQuad;
@@ -13,70 +11,87 @@ import net.minecraft.util.BlockRenderLayer;
 import net.minecraft.util.EnumFacing;
 import net.minecraftforge.client.ForgeHooksClient;
 
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Stands in for a block's model during the emissive pass: gives the glow of the faces from all passes, and the faces
+ * themselves only if the block draws in this pass anyway.
+ */
 final class EmissiveModel implements IBakedModel {
-   private final IBakedModel model;
-   private final IBlockState state;
-   private final boolean drawsInLayer;
 
-   EmissiveModel(IBakedModel var1, IBlockState var2) {
-      this.model = var1;
-      this.state = var2;
-      this.drawsInLayer = var2.func_177230_c().canRenderInLayer(var2, EmissiveTextures.LAYER);
-   }
+    private final IBakedModel model;
+    private final IBlockState state;
+    private final boolean drawsInLayer;
 
-   public List<BakedQuad> func_188616_a(IBlockState var1, EnumFacing var2, long var3) {
-      Block var5 = this.state.func_177230_c();
-      ArrayList var6 = new ArrayList();
+    EmissiveModel(IBakedModel model, IBlockState state) {
+        this.model = model;
+        this.state = state;
+        this.drawsInLayer = state.func_177230_c().canRenderInLayer(state, EmissiveTextures.LAYER);
+    }
 
-      try {
-         for (BlockRenderLayer var10 : BlockRenderLayer.values()) {
-            if (var5.canRenderInLayer(this.state, var10)) {
-               ForgeHooksClient.setRenderLayer(var10);
-
-               for (BakedQuad var12 : this.model.func_188616_a(var1, var2, var3)) {
-                  if (var10 == EmissiveTextures.LAYER) {
-                     var6.add(var12);
-                  }
-
-                  BakedQuad var13 = EmissiveTextures.emissiveQuad(var12);
-                  if (var13 != null) {
-                     var6.add(var13);
-                  }
-               }
+    /** getQuads. A model may answer differently in each pass, so every pass of the block is set in turn. */
+    @Override
+    public List<BakedQuad> func_188616_a(IBlockState extendedState, EnumFacing side, long rand) {
+        Block block = state.func_177230_c();
+        List<BakedQuad> quads = new ArrayList<>();
+        try {
+            for (BlockRenderLayer layer : BlockRenderLayer.values()) {
+                if (!block.canRenderInLayer(state, layer)) {
+                    continue;
+                }
+                ForgeHooksClient.setRenderLayer(layer);
+                for (BakedQuad quad : model.func_188616_a(extendedState, side, rand)) {
+                    if (layer == EmissiveTextures.LAYER) {
+                        quads.add(quad);
+                    }
+                    BakedQuad emissive = EmissiveTextures.emissiveQuad(quad);
+                    if (emissive != null) {
+                        quads.add(emissive);
+                    }
+                }
             }
-         }
-      } finally {
-         ForgeHooksClient.setRenderLayer(EmissiveTextures.LAYER);
-      }
+        } finally {
+            ForgeHooksClient.setRenderLayer(EmissiveTextures.LAYER);
+        }
+        return quads;
+    }
 
-      return var6;
-   }
+    /** Ambient occlusion would darken the corners of the glow, so a block that is here only to glow has none. */
+    @Override
+    public boolean func_177555_b() {
+        return drawsInLayer && model.func_177555_b();
+    }
 
-   public boolean func_177555_b() {
-      return this.drawsInLayer && this.model.func_177555_b();
-   }
+    @Override
+    public boolean isAmbientOcclusion(IBlockState state) {
+        return drawsInLayer && model.isAmbientOcclusion(state);
+    }
 
-   public boolean isAmbientOcclusion(IBlockState var1) {
-      return this.drawsInLayer && this.model.isAmbientOcclusion(var1);
-   }
+    // The rest is the block's own model.
 
-   public boolean func_177556_c() {
-      return this.model.func_177556_c();
-   }
+    @Override
+    public boolean func_177556_c() {
+        return model.func_177556_c();
+    }
 
-   public boolean func_188618_c() {
-      return this.model.func_188618_c();
-   }
+    @Override
+    public boolean func_188618_c() {
+        return model.func_188618_c();
+    }
 
-   public TextureAtlasSprite func_177554_e() {
-      return this.model.func_177554_e();
-   }
+    @Override
+    public TextureAtlasSprite func_177554_e() {
+        return model.func_177554_e();
+    }
 
-   public ItemCameraTransforms func_177552_f() {
-      return this.model.func_177552_f();
-   }
+    @Override
+    public ItemCameraTransforms func_177552_f() {
+        return model.func_177552_f();
+    }
 
-   public ItemOverrideList func_188617_f() {
-      return this.model.func_188617_f();
-   }
+    @Override
+    public ItemOverrideList func_188617_f() {
+        return model.func_188617_f();
+    }
 }

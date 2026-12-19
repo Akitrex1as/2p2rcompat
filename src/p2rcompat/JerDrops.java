@@ -12,28 +12,31 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
 
+/**
+ * Just Enough Resources reads mob drops from loot tables. Quark drops its Ender Dragon Scale from an event instead, so
+ * JER never showed it. Registers the dragon with that drop.
+ */
 final class JerDrops {
-   private JerDrops() {
-   }
 
-   static void register() {
-      try {
-         Item var0 = Item.func_111206_d("quark:enderdragon_scale");
-         if (var0 == null) {
-            return;
-         }
+    private JerDrops() {
+    }
 
-         IJERAPI var1 = JERAPI.getInstance();
-         Entity var2 = EntityList.func_188429_b(new ResourceLocation("minecraft:ender_dragon"), var1.getWorld());
-         if (!(var2 instanceof EntityLivingBase)) {
-            return;
-         }
-
-         Conditional var3 = new Conditional("Лише з повторно викликаного дракона", new TextModifier[]{TextModifier.purple});
-         var1.getMobRegistry().register((EntityLivingBase)var2, new LootDrop[]{new LootDrop(new ItemStack(var0), 1, 1, new Conditional[]{var3})});
-         System.out.println("[2P2Rcompat] JER: Ender Dragon Scale added to the Ender Dragon");
-      } catch (LinkageError | RuntimeException var4) {
-         System.out.println("[2P2Rcompat] JER: could not add the dragon scale drop: " + var4);
-      }
-   }
+    static void register() {
+        try {
+            Item scale = Item.func_111206_d("quark:enderdragon_scale");
+            if (scale == null) {
+                return;
+            }
+            IJERAPI api = JERAPI.getInstance();
+            Entity dragon = EntityList.func_188429_b(new ResourceLocation("minecraft:ender_dragon"), api.getWorld());
+            if (!(dragon instanceof EntityLivingBase)) {
+                return;
+            }
+            Conditional respawned = new Conditional("Лише з повторно викликаного дракона", TextModifier.purple);
+            api.getMobRegistry().register((EntityLivingBase) dragon, new LootDrop(new ItemStack(scale), 1, 1, respawned));
+            System.out.println("[2P2Rcompat] JER: Ender Dragon Scale added to the Ender Dragon");
+        } catch (RuntimeException | LinkageError e) {
+            System.out.println("[2P2Rcompat] JER: could not add the dragon scale drop: " + e);
+        }
+    }
 }

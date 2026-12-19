@@ -3,131 +3,159 @@ package p2rcompat;
 import com.sarocesch.sarosskinchanger.network.NetworkHandler;
 import com.sarocesch.sarosskinchanger.network.SkinSyncPacket;
 import com.sarocesch.sarosskinchanger.util.SkinManager;
-import java.io.File;
-import java.lang.reflect.Field;
-import java.nio.file.Files;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.Iterator;
-import java.util.Map;
-import java.util.UUID;
-import java.util.Map.Entry;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.server.MinecraftServer;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.common.FMLCommonHandler;
 import net.minecraftforge.fml.common.Loader;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
-import net.minecraftforge.fml.common.gameevent.PlayerEvent.PlayerLoggedInEvent;
-import net.minecraftforge.fml.common.gameevent.TickEvent.ClientTickEvent;
-import net.minecraftforge.fml.common.gameevent.TickEvent.Phase;
-import net.minecraftforge.fml.common.gameevent.TickEvent.ServerTickEvent;
+import net.minecraftforge.fml.common.gameevent.PlayerEvent;
+import net.minecraftforge.fml.common.gameevent.TickEvent;
 
+import java.io.File;
+import java.lang.reflect.Field;
+import java.nio.file.Files;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+/**
+ * Saro's Skin Changer keeps each player's skin on the server (player NBT and world/skintextures) but only sends it when
+ * someone presses "apply". Clients keep skins in memory, so after a restart of the game everyone looked default again.
+ * The server now sends the stored skins when a player logs in. The client moves skins of players not in view yet out of
+ * Saro's pending map, which nothing on the client ever read, into the map the skins are drawn from.
+ */
 public final class SaroSkinSync {
-   private SaroSkinSync() {
-   }
 
-   public static void init(boolean var0) {
-      if (Loader.isModLoaded("sarosskinchanger")) {
-         MinecraftForge.EVENT_BUS.register(var0 ? new SaroSkinSync.Client() : new SaroSkinSync.Server());
-      }
-   }
+    private SaroSkinSync() {
+    }
 
-   public static final class Client {
-      private Map<UUID, String> pending;
-      private boolean failed;
-      private int tick;
+    public static void init(boolean client) {
+        if (Loader.isModLoaded("sarosskinchanger")) {
+            MinecraftForge.EVENT_BUS.register(client ? new Client() : new Server());
+        }
+    }
 
-      @SubscribeEvent
-      public void onTick(ClientTickEvent var1) {
-         if (var1.phase == Phase.END && !this.failed && ++this.tick % 10 == 0) {
-            try {
-               if (this.pending == null) {
-                  Field var2 = SkinManager.class.getDeclaredField("pendingSkins");
-                  var2.setAccessible(true);
-                  this.pending = (Map<UUID, String>)var2.get(null);
-               }
+    public static final class Server {
+        /** Ticks after login before sending: the client needs its world first. */
+        private static final int DELAY = 40;
 
-               if (!this.pending.isEmpty()) {
-                  SkinManager.playerSkins.putAll(this.pending);
-                  this.pending.clear();
-               }
-            } catch (Exception var3) {
-               this.failed = true;
-               System.out.println("[2P2Rcompat] Saro pending skins unavailable: " + var3);
+        /** Player -> the tick to send the skins at. */
+        private final Map<UUID, Integer> due = new HashMap<>();
+        private int tick;
+
+        @SubscribeEvent
+        public void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
+            due.put(event.player.func_110124_au(), tick + DELAY);
+        }
+
+        @SubscribeEvent
+        public void onTick(TickEvent.ServerTickEvent event) {
+            if (event.phase != TickEvent.Phase.END) {
+                return;
             }
-         }
-      }
-   }
-
-   public static final class Server {
-      private static final int DELAY = 40;
-      private final Map<UUID, Integer> due = new HashMap<>();
-      private int tick;
-
-      @SubscribeEvent
-      public void onLogin(PlayerLoggedInEvent var1) {
-         this.due.put(var1.player.func_110124_au(), this.tick + DELAY);
-      }
-
-      @SubscribeEvent
-      public void onTick(ServerTickEvent var1) {
-         if (var1.phase == Phase.END) {
-            this.tick++;
-            if (!this.due.isEmpty()) {
-               MinecraftServer var2 = FMLCommonHandler.instance().getMinecraftServerInstance();
-               if (var2 != null) {
-                  ArrayList<EntityPlayerMP> var3 = new ArrayList<>(var2.func_184103_al().func_181057_v());
-                  Iterator var4 = this.due.entrySet().iterator();
-
-                  while (var4.hasNext()) {
-                     Entry var5 = (Entry)var4.next();
-                     if ((Integer)var5.getValue() <= this.tick) {
-                        var4.remove();
-                        EntityPlayerMP var6 = null;
-
-                        for (EntityPlayerMP var8 : var3) {
-                           if (((UUID)var5.getKey()).equals(var8.func_110124_au())) {
-                              var6 = var8;
-                           }
-                        }
-
-                        if (var6 != null) {
-                           SkinSyncPacket var11 = packet(var6);
-
-                           for (EntityPlayerMP var9 : var3) {
-                              if (var11 != null) {
-                                 NetworkHandler.INSTANCE.sendTo(var11, var9);
-                              }
-
-                              if (var9 != var6) {
-                                 SkinSyncPacket var10 = packet(var9);
-                                 if (var10 != null) {
-                                    NetworkHandler.INSTANCE.sendTo(var10, var6);
-                                 }
-                              }
-                           }
-                        }
-                     }
-                  }
-               }
+            tick++;
+            if (due.isEmpty()) {
+                return;
             }
-         }
-      }
-
-      private static SkinSyncPacket packet(EntityPlayerMP var0) {
-         try {
-            String var1 = SkinManager.getPlayerSkin(var0);
-            if (var1 == null) {
-               return null;
-            } else {
-               File var2 = SkinManager.getSkinFile(var1);
-               return var2 != null && var2.isFile() ? new SkinSyncPacket(var0.func_110124_au(), var1, true, Files.readAllBytes(var2.toPath())) : null;
+            MinecraftServer server = FMLCommonHandler.instance().getMinecraftServerInstance();
+            if (server == null) {
+                return;
             }
-         } catch (Exception var3) {
-            System.out.println("[2P2Rcompat] Could not send the skin of " + var0.func_70005_c_() + ": " + var3);
+            List<EntityPlayerMP> online = new ArrayList<>(server.func_184103_al().func_181057_v());
+            for (Iterator<Map.Entry<UUID, Integer>> it = due.entrySet().iterator(); it.hasNext(); ) {
+                Map.Entry<UUID, Integer> entry = it.next();
+                if (entry.getValue() > tick) {
+                    continue;
+                }
+                it.remove();
+                EntityPlayerMP joined = find(entry.getKey(), online);
+                if (joined != null) {
+                    exchange(joined, online);
+                }
+            }
+        }
+
+        /** Null when the player has left again. */
+        private static EntityPlayerMP find(UUID id, List<EntityPlayerMP> online) {
+            for (EntityPlayerMP player : online) {
+                if (id.equals(player.func_110124_au())) {
+                    return player;
+                }
+            }
             return null;
-         }
-      }
-   }
+        }
+
+        /** Sends the skin of the player who joined to everyone, and everyone's skin to that player. */
+        private static void exchange(EntityPlayerMP joined, List<EntityPlayerMP> online) {
+            SkinSyncPacket own = packet(joined);
+            for (EntityPlayerMP player : online) {
+                if (own != null) {
+                    NetworkHandler.INSTANCE.sendTo(own, player);
+                }
+                if (player != joined) {
+                    SkinSyncPacket other = packet(player);
+                    if (other != null) {
+                        NetworkHandler.INSTANCE.sendTo(other, joined);
+                    }
+                }
+            }
+        }
+
+        /** The player's stored skin, or null when there is none. */
+        private static SkinSyncPacket packet(EntityPlayerMP player) {
+            try {
+                String name = SkinManager.getPlayerSkin(player);
+                if (name == null) {
+                    return null;
+                }
+                File file = SkinManager.getSkinFile(name);
+                if (file == null || !file.isFile()) {
+                    return null;
+                }
+                return new SkinSyncPacket(player.func_110124_au(), name, true, Files.readAllBytes(file.toPath()));
+            } catch (Exception e) {
+                System.out.println("[2P2Rcompat] Could not send the skin of " + player.func_70005_c_() + ": " + e);
+                return null;
+            }
+        }
+    }
+
+    public static final class Client {
+        /** Ticks between two looks at the pending map. */
+        private static final int INTERVAL = 10;
+
+        private Map<UUID, String> pending;
+        private boolean failed;
+        private int tick;
+
+        @SubscribeEvent
+        public void onTick(TickEvent.ClientTickEvent event) {
+            if (event.phase != TickEvent.Phase.END || failed || ++tick % INTERVAL != 0) {
+                return;
+            }
+            try {
+                if (pending == null) {
+                    pending = pendingSkins();
+                }
+                if (!pending.isEmpty()) {
+                    SkinManager.playerSkins.putAll(pending);
+                    pending.clear();
+                }
+            } catch (Exception e) {
+                failed = true;
+                System.out.println("[2P2Rcompat] Saro pending skins unavailable: " + e);
+            }
+        }
+
+        @SuppressWarnings("unchecked")
+        private static Map<UUID, String> pendingSkins() throws ReflectiveOperationException {
+            Field field = SkinManager.class.getDeclaredField("pendingSkins");
+            field.setAccessible(true);
+            return (Map<UUID, String>) field.get(null);
+        }
+    }
 }

@@ -8,19 +8,13 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import p2rcompat.emissive.EmissiveTextures;
 
-@Mixin(
-   value = {BlockRendererDispatcher.class},
-   remap = false
-)
+/** Draws placed blocks (renderBlock) with the glowing model during the emissive pass, see EmissiveTextures. */
+@Mixin(value = BlockRendererDispatcher.class, remap = false)
 public abstract class BlockRendererDispatcherMixin {
-   @Redirect(
-      method = {"func_175018_a"},
-      at = {@At(
-         value = "INVOKE",
-         target = "Lnet/minecraft/client/renderer/BlockRendererDispatcher;func_184389_a(Lnet/minecraft/block/state/IBlockState;)Lnet/minecraft/client/renderer/block/model/IBakedModel;"
-      )}
-   )
-   private IBakedModel p2rcompat$wrapModel(BlockRendererDispatcher var1, IBlockState var2) {
-      return EmissiveTextures.wrap(var2, var1.func_184389_a(var2));
-   }
+
+    @Redirect(method = "func_175018_a", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/client/renderer/BlockRendererDispatcher;func_184389_a(Lnet/minecraft/block/state/IBlockState;)Lnet/minecraft/client/renderer/block/model/IBakedModel;"))
+    private IBakedModel p2rcompat$wrapModel(BlockRendererDispatcher dispatcher, IBlockState state) {
+        return EmissiveTextures.wrap(state, dispatcher.func_184389_a(state));
+    }
 }

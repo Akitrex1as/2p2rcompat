@@ -1,17 +1,5 @@
 package p2rcompat.emissive;
 
-import com.google.common.collect.ImmutableList;
-import java.io.IOException;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.Iterator;
-import java.util.List;
-import java.util.Map;
-import java.util.Properties;
-import java.util.Scanner;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.client.Minecraft;
@@ -30,264 +18,228 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.client.ForgeHooksClient;
 import net.minecraftforge.client.MinecraftForgeClient;
 
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Properties;
+import java.util.Scanner;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * Draws the OptiFine-format emissive textures (texture_e.png) of resource packs on placed blocks: OptiFine itself does
+ * not work in this pack. The glow is a second copy of the block's faces, drawn bright in the cutout pass.
+ *
+ * <p>The way of a texture: TextureMapMixin stitches what {@link #collect} finds; RenderChunkMixin and
+ * NothiriumEmissiveMixin let glowing blocks into the cutout pass ({@link #needsPass}); there BlockRendererDispatcherMixin
+ * swaps their model for an {@link EmissiveModel} ({@link #wrap}).
+ *
+ * <p>The maps are concurrent because chunks are built on several threads.
+ */
 public final class EmissiveTextures {
-   public static final BlockRenderLayer LAYER = BlockRenderLayer.CUTOUT_MIPPED;
-   private static final int FULL_BRIGHT = 15728880;
-   private static final int BLOCK_STRIDE = 7;
-   private static final EnumFacing[] SIDES = new EnumFacing[]{
-      null, EnumFacing.DOWN, EnumFacing.UP, EnumFacing.NORTH, EnumFacing.SOUTH, EnumFacing.WEST, EnumFacing.EAST
-   };
-   private static final Map<String, String> EMISSIVE_NAMES = new ConcurrentHashMap<>();
-   private static final Map<Block, Boolean> GLOWING_BLOCKS = new ConcurrentHashMap<>();
-   private static final Map<String, Integer> LIGHT = new ConcurrentHashMap<>();
 
-   private EmissiveTextures() {
-   }
+    /** The pass the glow is drawn in. */
+    public static final BlockRenderLayer LAYER = BlockRenderLayer.CUTOUT_MIPPED;
 
-   public static List<ResourceLocation> collect(Iterable<String> var0, IResourceManager var1) {
-      EMISSIVE_NAMES.clear();
-      GLOWING_BLOCKS.clear();
-      LIGHT.clear();
-      HashMap var2 = new HashMap();
-      ArrayList var3 = new ArrayList();
+    /** Light level 15 as a lightmap coordinate: sky light in the upper half, block light in the lower. */
+    private static final int FULL_BRIGHT = 240 << 16 | 240;
+    /** Ints per vertex of DefaultVertexFormats.BLOCK: x, y, z, colour, u, v, light. */
+    private static final int BLOCK_STRIDE = 7;
+    private static final int WHITE = -1;
+    private static final Pattern LIGHT_LEVEL = Pattern.compile("\"emissive\"\\s*:\\s*\\{[^}]*\"light\"\\s*:\\s*(\\d+)");
 
-      for (String var5 : var0) {
-         ResourceLocation var6 = new ResourceLocation(var5);
-         String var7 = var6.func_110624_b();
-         String var8 = (String)var2.get(var7);
-         if (var8 == null) {
-            var8 = readSuffix(var7, var1);
-            var2.put(var7, var8);
-         }
+    /** Every list of quads a model has: null holds the faces that no neighbour can hide. */
+    private static final EnumFacing[] SIDES = {
+            null, EnumFacing.DOWN, EnumFacing.UP, EnumFacing.NORTH, EnumFacing.SOUTH, EnumFacing.WEST, EnumFacing.EAST
+    };
 
-         if (!var8.isEmpty() && !var6.func_110623_a().endsWith(var8)) {
-            String var9 = var6.func_110623_a() + var8;
-            if (exists(new ResourceLocation(var7, "textures/" + var9 + ".png"), var1)) {
-               EMISSIVE_NAMES.put(var5, var7 + ":" + var9);
-               var3.add(new ResourceLocation(var7, var9));
-               Integer var10 = readLight(new ResourceLocation(var7, "textures/" + var9 + ".png.mcmeta"), var1);
-               if (var10 != null) {
-                  LIGHT.put(var5, var10);
-               }
+    /** Sprite name -> name of its emissive sprite. */
+    private static final Map<String, String> EMISSIVE_NAMES = new ConcurrentHashMap<>();
+    /** Sprite name -> light level 0-15, only for the textures that set one. */
+    private static final Map<String, Integer> LIGHT = new ConcurrentHashMap<>();
+    /** Blocks already scanned -> whether they glow. */
+    private static final Map<Block, Boolean> GLOWING_BLOCKS = new ConcurrentHashMap<>();
+
+    private EmissiveTextures() {
+    }
+
+    /** Finds which of the atlas sprites have an emissive texture, and returns those textures to stitch. */
+    public static List<ResourceLocation> collect(Iterable<String> sprites, IResourceManager resources) {
+        EMISSIVE_NAMES.clear();
+        GLOWING_BLOCKS.clear();
+        LIGHT.clear();
+
+        Map<String, String> suffixes = new HashMap<>();
+        List<ResourceLocation> found = new ArrayList<>();
+        for (String name : sprites) {
+            ResourceLocation sprite = new ResourceLocation(name);
+            String domain = sprite.func_110624_b();
+            String suffix = suffixes.get(domain);
+            if (suffix == null) {
+                suffix = readSuffix(domain, resources);
+                suffixes.put(domain, suffix);
             }
-         }
-      }
-
-      System.out.println("[2P2Rcompat] Found " + var3.size() + " emissive textures");
-      return var3;
-   }
-
-   private static String readSuffix(String var0, IResourceManager var1) {
-      for (String var5 : new String[]{"optifine", "mcpatcher"}) {
-         try {
-            IResource var6 = var1.func_110536_a(new ResourceLocation(var0, var5 + "/emissive.properties"));
-
-            String var8;
-            try {
-               Properties var7 = new Properties();
-               var7.load(var6.func_110527_b());
-               var8 = var7.getProperty("suffix.emissive", "").trim();
-            } catch (Throwable var10) {
-               if (var6 != null) {
-                  try {
-                     var6.close();
-                  } catch (Throwable var9) {
-                     var10.addSuppressed(var9);
-                  }
-               }
-
-               throw var10;
+            if (suffix.isEmpty() || sprite.func_110623_a().endsWith(suffix)) {
+                continue;
             }
-
-            if (var6 != null) {
-               var6.close();
+            String path = sprite.func_110623_a() + suffix;
+            if (!exists(new ResourceLocation(domain, "textures/" + path + ".png"), resources)) {
+                continue;
             }
-
-            return var8;
-         } catch (IOException var11) {
-         }
-      }
-
-      return "";
-   }
-
-   private static Integer readLight(ResourceLocation var0, IResourceManager var1) {
-      try {
-         IResource var2 = var1.func_110536_a(var0);
-
-         Integer var6;
-         label56: {
-            try {
-               Scanner var3 = new Scanner(var2.func_110527_b(), "UTF-8").useDelimiter("\\A");
-               String var4 = var3.hasNext() ? var3.next() : "";
-               Matcher var5 = Pattern.compile("\"emissive\"\\s*:\\s*\\{[^}]*\"light\"\\s*:\\s*(\\d+)").matcher(var4);
-               if (var5.find()) {
-                  var6 = Math.max(0, Math.min(15, Integer.parseInt(var5.group(1))));
-                  break label56;
-               }
-            } catch (Throwable var8) {
-               if (var2 != null) {
-                  try {
-                     var2.close();
-                  } catch (Throwable var7) {
-                     var8.addSuppressed(var7);
-                  }
-               }
-
-               throw var8;
+            EMISSIVE_NAMES.put(name, domain + ":" + path);
+            found.add(new ResourceLocation(domain, path));
+            Integer light = readLight(new ResourceLocation(domain, "textures/" + path + ".png.mcmeta"), resources);
+            if (light != null) {
+                LIGHT.put(name, light);
             }
+        }
+        System.out.println("[2P2Rcompat] Found " + found.size() + " emissive textures");
+        return found;
+    }
 
-            if (var2 != null) {
-               var2.close();
+    /** The ending of emissive texture names in a resource domain, usually "_e"; empty when the domain has none. */
+    private static String readSuffix(String domain, IResourceManager resources) {
+        for (String folder : new String[]{"optifine", "mcpatcher"}) {
+            ResourceLocation file = new ResourceLocation(domain, folder + "/emissive.properties");
+            try (IResource resource = resources.func_110536_a(file)) {
+                Properties properties = new Properties();
+                properties.load(resource.func_110527_b());
+                return properties.getProperty("suffix.emissive", "").trim();
+            } catch (IOException ignored) {
+                // no such file in this folder
             }
+        }
+        return "";
+    }
 
+    /**
+     * The glow's light level from {"emissive": {"light": n}} in the texture's .mcmeta, or null. It is a minimum: Forge
+     * takes the larger of it and the light of the world, so it never darkens a block.
+     */
+    private static Integer readLight(ResourceLocation file, IResourceManager resources) {
+        try (IResource resource = resources.func_110536_a(file)) {
+            Scanner scanner = new Scanner(resource.func_110527_b(), "UTF-8").useDelimiter("\\A");   // the whole file
+            Matcher matcher = LIGHT_LEVEL.matcher(scanner.hasNext() ? scanner.next() : "");
+            if (!matcher.find()) {
+                return null;
+            }
+            return Math.max(0, Math.min(15, Integer.parseInt(matcher.group(1))));
+        } catch (IOException | RuntimeException e) {
             return null;
-         }
+        }
+    }
 
-         if (var2 != null) {
-            var2.close();
-         }
+    private static boolean exists(ResourceLocation file, IResourceManager resources) {
+        try (IResource ignored = resources.func_110536_a(file)) {
+            return true;
+        } catch (IOException e) {
+            return false;
+        }
+    }
 
-         return var6;
-      } catch (RuntimeException | IOException var9) {
-         return null;
-      }
-   }
+    /** Whether the block must also be drawn in this pass because of its glow. Asked for every block of a chunk. */
+    public static boolean needsPass(Block block, BlockRenderLayer layer) {
+        return layer == LAYER && hasEmissive(block);
+    }
 
-   private static boolean exists(ResourceLocation var0, IResourceManager var1) {
-      try {
-         IResource var2 = var1.func_110536_a(var0);
+    /** The model to draw a placed block with in the current pass. */
+    public static IBakedModel wrap(IBlockState state, IBakedModel model) {
+        if (MinecraftForgeClient.getRenderLayer() == LAYER && hasEmissive(state.func_177230_c())) {
+            return new EmissiveModel(model, state);
+        }
+        return model;
+    }
 
-         boolean var3;
-         try {
-            var3 = true;
-         } catch (Throwable var6) {
-            if (var2 != null) {
-               try {
-                  var2.close();
-               } catch (Throwable var5) {
-                  var6.addSuppressed(var5);
-               }
+    /** Rendering uses the actual state of the block, so any glowing state marks the whole block. */
+    private static boolean hasEmissive(Block block) {
+        if (EMISSIVE_NAMES.isEmpty()) {
+            return false;
+        }
+        Boolean known = GLOWING_BLOCKS.get(block);
+        if (known == null) {
+            known = scan(block);
+            GLOWING_BLOCKS.put(block, known);
+        }
+        return known;
+    }
+
+    private static boolean scan(Block block) {
+        BlockRendererDispatcher dispatcher = Minecraft.func_71410_x().func_175602_ab();
+        BlockRenderLayer previous = MinecraftForgeClient.getRenderLayer();
+        try {
+            List<IBlockState> states = block.func_176194_O().func_177619_a();
+            for (IBlockState state : states) {
+                if (state.func_185901_i() == EnumBlockRenderType.MODEL
+                        && hasEmissive(block, state, dispatcher.func_184389_a(state))) {
+                    return true;
+                }
             }
+            return false;
+        } finally {
+            ForgeHooksClient.setRenderLayer(previous);
+        }
+    }
 
-            throw var6;
-         }
-
-         if (var2 != null) {
-            var2.close();
-         }
-
-         return var3;
-      } catch (IOException var7) {
-         return false;
-      }
-   }
-
-   public static boolean needsPass(Block var0, BlockRenderLayer var1) {
-      return var1 == LAYER && hasEmissive(var0);
-   }
-
-   public static IBakedModel wrap(IBlockState var0, IBakedModel var1) {
-      return (IBakedModel)(MinecraftForgeClient.getRenderLayer() == LAYER && hasEmissive(var0.func_177230_c()) ? new EmissiveModel(var1, var0) : var1);
-   }
-
-   private static boolean hasEmissive(Block var0) {
-      if (EMISSIVE_NAMES.isEmpty()) {
-         return false;
-      } else {
-         Boolean var1 = GLOWING_BLOCKS.get(var0);
-         if (var1 == null) {
-            var1 = scan(var0);
-            GLOWING_BLOCKS.put(var0, var1);
-         }
-
-         return var1;
-      }
-   }
-
-   private static boolean scan(Block var0) {
-      BlockRendererDispatcher var1 = Minecraft.func_71410_x().func_175602_ab();
-      BlockRenderLayer var2 = MinecraftForgeClient.getRenderLayer();
-
-      boolean var6;
-      try {
-         ImmutableList var3 = var0.func_176194_O().func_177619_a();
-         Iterator var4 = var3.iterator();
-
-         IBlockState var5;
-         do {
-            if (!var4.hasNext()) {
-               return false;
+    private static boolean hasEmissive(Block block, IBlockState state, IBakedModel model) {
+        for (BlockRenderLayer layer : BlockRenderLayer.values()) {
+            if (!block.canRenderInLayer(state, layer)) {
+                continue;
             }
-
-            var5 = (IBlockState)var4.next();
-         } while (var5.func_185901_i() != EnumBlockRenderType.MODEL || !hasEmissive(var0, var5, var1.func_184389_a(var5)));
-
-         var6 = true;
-      } finally {
-         ForgeHooksClient.setRenderLayer(var2);
-      }
-
-      return var6;
-   }
-
-   private static boolean hasEmissive(Block var0, IBlockState var1, IBakedModel var2) {
-      for (BlockRenderLayer var6 : BlockRenderLayer.values()) {
-         if (var0.canRenderInLayer(var1, var6)) {
-            ForgeHooksClient.setRenderLayer(var6);
-
-            for (EnumFacing var10 : SIDES) {
-               try {
-                  for (BakedQuad var12 : var2.func_188616_a(var1, var10, 0L)) {
-                     if (emissiveSprite(var12.func_187508_a()) != null) {
-                        return true;
-                     }
-                  }
-               } catch (RuntimeException var13) {
-               }
+            ForgeHooksClient.setRenderLayer(layer);
+            for (EnumFacing side : SIDES) {
+                try {
+                    for (BakedQuad quad : model.func_188616_a(state, side, 0L)) {
+                        if (emissiveSprite(quad.func_187508_a()) != null) {
+                            return true;
+                        }
+                    }
+                } catch (RuntimeException ignored) {
+                    // some models need the extended state they only get in the world
+                }
             }
-         }
-      }
+        }
+        return false;
+    }
 
-      return false;
-   }
+    private static TextureAtlasSprite emissiveSprite(TextureAtlasSprite sprite) {
+        if (sprite == null) {
+            return null;
+        }
+        String name = EMISSIVE_NAMES.get(sprite.func_94215_i());
+        return name == null ? null : Minecraft.func_71410_x().func_147117_R().func_110572_b(name);
+    }
 
-   private static TextureAtlasSprite emissiveSprite(TextureAtlasSprite var0) {
-      if (var0 == null) {
-         return null;
-      } else {
-         String var1 = EMISSIVE_NAMES.get(var0.func_94215_i());
-         return var1 == null ? null : Minecraft.func_71410_x().func_147117_R().func_110572_b(var1);
-      }
-   }
-
-   static BakedQuad emissiveQuad(BakedQuad var0) {
-      TextureAtlasSprite var1 = var0.func_187508_a();
-      TextureAtlasSprite var2 = emissiveSprite(var1);
-      if (var2 == null) {
-         return null;
-      } else {
-         VertexFormat var3 = var0.getFormat();
-         int var4 = var3.func_181719_f();
-         int var5 = var3.func_177344_b(0) / 4;
-         int[] var6 = var0.func_178209_a();
-         int[] var7 = new int[28];
-         Integer var8 = LIGHT.get(var1.func_94215_i());
-         int var9 = var8 == null ? FULL_BRIGHT : var8 * 16 << 16 | var8 * 16;
-
-         for (int var10 = 0; var10 < 4; var10++) {
-            int var11 = var10 * var4;
-            int var12 = var10 * BLOCK_STRIDE;
-            var7[var12] = var6[var11];
-            var7[var12 + 1] = var6[var11 + 1];
-            var7[var12 + 2] = var6[var11 + 2];
-            var7[var12 + 3] = -1;
-            var7[var12 + 4] = Float.floatToRawIntBits(var2.func_94214_a((double)var1.func_188537_a(Float.intBitsToFloat(var6[var11 + var5]))));
-            var7[var12 + 5] = Float.floatToRawIntBits(var2.func_94207_b((double)var1.func_188536_b(Float.intBitsToFloat(var6[var11 + var5 + 1]))));
-            var7[var12 + 6] = var9;
-         }
-
-         return new BakedQuad(var7, -1, var0.func_178210_d(), var2, false, DefaultVertexFormats.field_176600_a);
-      }
-   }
+    /** The glowing copy of a quad, or null when its texture has no emissive part. */
+    static BakedQuad emissiveQuad(BakedQuad quad) {
+        TextureAtlasSprite sprite = quad.func_187508_a();
+        TextureAtlasSprite emissive = emissiveSprite(sprite);
+        if (emissive == null) {
+            return null;
+        }
+        VertexFormat format = quad.getFormat();
+        int stride = format.func_181719_f();
+        int uv = format.func_177344_b(0) / 4;   // bytes -> ints
+        int[] from = quad.func_178209_a();
+        int[] to = new int[BLOCK_STRIDE * 4];
+        Integer level = LIGHT.get(sprite.func_94215_i());
+        int light = level == null ? FULL_BRIGHT : level * 16 << 16 | level * 16;
+        for (int vertex = 0; vertex < 4; vertex++) {
+            int in = vertex * stride;
+            int out = vertex * BLOCK_STRIDE;
+            to[out] = from[in];
+            to[out + 1] = from[in + 1];
+            to[out + 2] = from[in + 2];
+            to[out + 3] = WHITE;
+            // place in the atlas -> place inside the sprite -> the same place inside the emissive sprite
+            float u = sprite.func_188537_a(Float.intBitsToFloat(from[in + uv]));
+            float v = sprite.func_188536_b(Float.intBitsToFloat(from[in + uv + 1]));
+            to[out + 4] = Float.floatToRawIntBits(emissive.func_94214_a(u));
+            to[out + 5] = Float.floatToRawIntBits(emissive.func_94207_b(v));
+            to[out + 6] = light;
+        }
+        return new BakedQuad(to, -1, quad.func_178210_d(), emissive, false, DefaultVertexFormats.field_176600_a);
+    }
 }

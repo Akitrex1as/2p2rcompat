@@ -9,21 +9,17 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import p2rcompat.text.HardcodedText;
 
-@Mixin(
-   targets = {"asmodeuscore.core.astronomy.gui.screen.GuiCustomTeleporting"},
-   remap = false
-)
+/** The same as GuiTeleportingMixin for AsmodeusCore's own travelling screen. */
+@Mixin(targets = "asmodeuscore.core.astronomy.gui.screen.GuiCustomTeleporting", remap = false)
 public abstract class GuiCustomTeleportingMixin {
-   @Shadow
-   @Final
-   @Mutable
-   private String message;
 
-   @Inject(
-      method = {"<init>(I)V"},
-      at = {@At("RETURN")}
-   )
-   private void p2rcompat$translate(int var1, CallbackInfo var2) {
-      this.message = HardcodedText.translate("teleport", this.message);
-   }
+    @Shadow
+    @Final
+    @Mutable
+    private String message;
+
+    @Inject(method = "<init>(I)V", at = @At("RETURN"))
+    private void p2rcompat$translate(int dimension, CallbackInfo ci) {
+        message = HardcodedText.translate("teleport", message);
+    }
 }

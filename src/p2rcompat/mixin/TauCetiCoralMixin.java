@@ -1,6 +1,5 @@
 package p2rcompat.mixin;
 
-import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.item.Item;
@@ -9,26 +8,24 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-@Mixin(
-   targets = {"galaxyspace.systems.TauCetiSystem.planets.tauceti_f.blocks.TauCeti_F_Corals"},
-   remap = false
-)
-public abstract class TauCetiCoralMixin {
-   @Inject(
-      method = {"func_180660_a"},
-      at = {@At("HEAD")},
-      cancellable = true
-   )
-   private void p2rcompat$dropSelf(IBlockState var1, Random var2, int var3, CallbackInfoReturnable<Item> var4) {
-      var4.setReturnValue(Item.func_150898_a((Block)this));
-   }
+import java.util.Random;
 
-   @Inject(
-      method = {"func_180651_a"},
-      at = {@At("HEAD")},
-      cancellable = true
-   )
-   private void p2rcompat$keepType(IBlockState var1, CallbackInfoReturnable<Integer> var2) {
-      var2.setReturnValue(((Block)this).func_176201_c(var1));
-   }
+/**
+ * Tau Ceti f corals dropped nothing (their drop item is null) and cannot be silk-touched, so the only living thing of
+ * that world could not be taken home. They now drop themselves.
+ */
+@Mixin(targets = "galaxyspace.systems.TauCetiSystem.planets.tauceti_f.blocks.TauCeti_F_Corals", remap = false)
+public abstract class TauCetiCoralMixin {
+
+    /** getItemDropped */
+    @Inject(method = "func_180660_a", at = @At("HEAD"), cancellable = true)
+    private void p2rcompat$dropSelf(IBlockState state, Random random, int fortune, CallbackInfoReturnable<Item> cir) {
+        cir.setReturnValue(Item.func_150898_a((Block) (Object) this));
+    }
+
+    /** damageDropped: the drop keeps the coral's type (the block returned 0, brain coral, for every type). */
+    @Inject(method = "func_180651_a", at = @At("HEAD"), cancellable = true)
+    private void p2rcompat$keepType(IBlockState state, CallbackInfoReturnable<Integer> cir) {
+        cir.setReturnValue(((Block) (Object) this).func_176201_c(state));
+    }
 }
