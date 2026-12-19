@@ -733,3 +733,12 @@ micdoodle8/mods/galacticraft/core/tick/TickHandlerClient teleportingGui
 # DiscoveryPlugin (schematics the player has unlocked)
 micdoodle8/mods/galacticraft/core/entities/player/GCPlayerStatsClient get
 micdoodle8/mods/galacticraft/core/entities/player/GCPlayerStatsClient getUnlockedSchematics
+# StackedPaneMixin
+net/minecraft/block/BlockPane shouldSideBeRendered
+net/minecraft/block/BlockPane NORTH
+net/minecraft/block/BlockPane EAST
+net/minecraft/block/BlockPane SOUTH
+net/minecraft/block/BlockPane WEST
+net/minecraft/block/state/IBlockState getActualState
+net/minecraft/util/EnumFacing getAxis
+net/minecraft/util/EnumFacing$Axis Y

@@ -26,6 +26,7 @@
     "DebugCrashKeyMixin",
     "ResearchTabMixin",
     "SaroPlayerInfoAccessor",
-    "SaroTexturesAccessor"
+    "SaroTexturesAccessor",
+    "StackedPaneMixin"
   ]
 }
