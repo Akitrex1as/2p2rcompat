@@ -13,8 +13,8 @@ import p2rcompat.AtlasTablet;
 @Mixin(targets = "hunternif.mc.atlas.client.gui.GuiAtlas", remap = false)
 public abstract class AtlasTabletAlphaMixin {
 
-    @ModifyArg(method = "func_73863_a", index = 3, at = @At(value = "INVOKE", ordinal = 1,
-            target = "Lnet/minecraft/client/renderer/GlStateManager;func_179131_c(FFFF)V"))
+    @ModifyArg(method = "drawScreen", index = 3, at = @At(value = "INVOKE", ordinal = 1,
+            target = "Lnet/minecraft/client/renderer/GlStateManager;color(FFFF)V"))
     private float p2rcompat$opaqueTiles(float alpha) {
         return AtlasTablet.active() ? 1.0F : alpha;
     }

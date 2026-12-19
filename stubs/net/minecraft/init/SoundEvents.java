@@ -1,8 +1,8 @@
 package net.minecraft.init;
 
 public class SoundEvents {
-    public static net.minecraft.util.SoundEvent field_187534_aX;
-    public static net.minecraft.util.SoundEvent field_187616_bj;
-    public static net.minecraft.util.SoundEvent field_187649_bu;
-    public static net.minecraft.util.SoundEvent field_187909_gi;
+    public static net.minecraft.util.SoundEvent ENTITY_ENDERMEN_TELEPORT;
+    public static net.minecraft.util.SoundEvent ITEM_FIRECHARGE_USE;
+    public static net.minecraft.util.SoundEvent ITEM_FLINTANDSTEEL_USE;
+    public static net.minecraft.util.SoundEvent UI_BUTTON_CLICK;
 }

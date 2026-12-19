@@ -7,6 +7,6 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 @Mixin(targets = "net.minecraft.block.Block", remap = false)
 public interface BlockRandomTickAccessor {
 
-    @Accessor(value = "field_149789_z", remap = false)
+    @Accessor(value = "needsRandomTick", remap = false)
     void p2rcompat$setRandomTick(boolean tick);
 }

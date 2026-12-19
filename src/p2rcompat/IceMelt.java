@@ -45,14 +45,14 @@ public final class IceMelt {
 
     /** After every mod has registered its blocks: find the ices and make the ones that do not tick randomly do so. */
     public static void loadComplete() {
-        ice = Block.func_149684_b("ice");
-        water = Block.func_149684_b("water");
+        ice = Block.getBlockFromName("ice");
+        water = Block.getBlockFromName("water");
         StringBuilder names = new StringBuilder();
         for (Block block : ForgeRegistries.BLOCKS.getValuesCollection()) {
-            for (IBlockState state : block.func_176194_O().func_177619_a()) {
+            for (IBlockState state : block.getBlockState().getValidStates()) {
                 if (slip(block, state, null, null) >= ICE_SLIP) {
                     ICE.add(block);
-                    if (!block.func_149653_t()) {
+                    if (!block.getTickRandomly()) {
                         ((BlockRandomTickAccessor) (Object) block).p2rcompat$setRandomTick(true);
                     }
                     names.append(' ').append(block.getRegistryName());
@@ -65,7 +65,7 @@ public final class IceMelt {
 
     /** From Block.randomTick: true when the block melted (the tick then stops). */
     public static boolean melt(Block block, World world, BlockPos pos, IBlockState state, Random rand) {
-        if (!ICE.contains(block) || world.field_72995_K) {
+        if (!ICE.contains(block) || world.isRemote) {
             return false;
         }
         int heat = heat(world, pos);
@@ -83,27 +83,27 @@ public final class IceMelt {
         if (rand.nextFloat() >= chance) {
             return false;
         }
-        WorldProvider provider = world.field_73011_w;
-        if (heat == 2 || provider.func_177500_n() || provider instanceof IGalacticraftWorldProvider || water == null) {
-            world.func_175698_g(pos);
+        WorldProvider provider = world.provider;
+        if (heat == 2 || provider.doesWaterVaporize() || provider instanceof IGalacticraftWorldProvider || water == null) {
+            world.setBlockToAir(pos);
         } else {
-            world.func_175656_a(pos, water.func_176223_P());
-            world.func_190524_a(pos, water, pos);
+            world.setBlockState(pos, water.getDefaultState());
+            world.neighborChanged(pos, water, pos);
         }
         return true;
     }
 
     /** 0 not hot, 1 hot, 2 very hot. */
     static int heat(World world, BlockPos pos) {
-        WorldProvider provider = world.field_73011_w;
+        WorldProvider provider = world.provider;
         if (provider instanceof IGalacticraftWorldProvider) {
             float thermal = ((IGalacticraftWorldProvider) provider).getThermalLevelModifier();
             return thermal >= VERY_HOT_THERMAL ? 2 : thermal >= HOT_THERMAL ? 1 : 0;
         }
-        if (provider.func_177500_n()) {
+        if (provider.doesWaterVaporize()) {
             return 2;   // water boils away: the Nether
         }
-        return world.func_180494_b(pos).func_180626_a(pos) >= HOT_BIOME ? 1 : 0;
+        return world.getBiome(pos).getTemperature(pos) >= HOT_BIOME ? 1 : 0;
     }
 
     private static float slip(Block block, IBlockState state, World world, BlockPos pos) {

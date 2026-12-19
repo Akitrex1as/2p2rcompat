@@ -11,9 +11,9 @@ import p2rcompat.missile.Defence;
 @Mixin(targets = "micdoodle8.mods.galacticraft.core.tile.TileEntityDish", remap = false)
 public abstract class DefenceDishMixin {
 
-    @Inject(method = "func_73660_a", at = @At("HEAD"))
+    @Inject(method = "update", at = @At("HEAD"))
     private void p2rcompat$note(CallbackInfo ci) {
         TileEntity self = (TileEntity) (Object) this;
-        Defence.noteTicking(self.func_145831_w(), self.func_174877_v(), Defence.DISH);
+        Defence.noteTicking(self.getWorld(), self.getPos(), Defence.DISH);
     }
 }

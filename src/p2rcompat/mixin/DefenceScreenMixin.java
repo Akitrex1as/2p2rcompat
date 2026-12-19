@@ -14,6 +14,6 @@ public abstract class DefenceScreenMixin {
     @Inject(method = "onLoad", at = @At("TAIL"))
     private void p2rcompat$note(CallbackInfo ci) {
         TileEntity self = (TileEntity) (Object) this;
-        Defence.note(self.func_145831_w(), self.func_174877_v(), Defence.SCREEN);
+        Defence.note(self.getWorld(), self.getPos(), Defence.SCREEN);
     }
 }

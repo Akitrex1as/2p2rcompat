@@ -1,16 +1,16 @@
 package net.minecraft.entity;
 
 public abstract class EntityLivingBase extends net.minecraft.entity.Entity {
-    public float field_70130_N;
-    public boolean field_70133_I;
-    public double field_70161_v;
-    public double field_70165_t;
-    public net.minecraft.world.World field_70170_p;
-    public net.minecraft.entity.ai.attributes.IAttributeInstance func_110148_a(net.minecraft.entity.ai.attributes.IAttribute a0) { return null; }
-    public boolean func_184218_aH() { return false; }
-    public net.minecraft.item.ItemStack func_184586_b(net.minecraft.util.EnumHand a0) { return null; }
-    public net.minecraft.item.ItemStack func_184614_ca() { return null; }
-    public void func_70024_g(double a0, double a1, double a2) { }
-    public boolean func_70097_a(net.minecraft.util.DamageSource a0, float a1) { return false; }
-    public void func_70690_d(net.minecraft.potion.PotionEffect a0) { }
+    public float width;
+    public boolean velocityChanged;
+    public double posZ;
+    public double posX;
+    public net.minecraft.world.World world;
+    public net.minecraft.entity.ai.attributes.IAttributeInstance getEntityAttribute(net.minecraft.entity.ai.attributes.IAttribute a0) { return null; }
+    public boolean isRiding() { return false; }
+    public net.minecraft.item.ItemStack getHeldItem(net.minecraft.util.EnumHand a0) { return null; }
+    public net.minecraft.item.ItemStack getHeldItemMainhand() { return null; }
+    public void addVelocity(double a0, double a1, double a2) { }
+    public boolean attackEntityFrom(net.minecraft.util.DamageSource a0, float a1) { return false; }
+    public void addPotionEffect(net.minecraft.potion.PotionEffect a0) { }
 }

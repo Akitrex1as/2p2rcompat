@@ -15,7 +15,7 @@ import p2rcompat.SnowStepsRender;
 @Mixin(value = BlockRendererDispatcher.class, remap = false)
 public abstract class SnowStepsRenderMixin {
 
-    @Inject(method = "func_175018_a", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "renderBlock", at = @At("HEAD"), cancellable = true)
     private void p2rcompat$snowSteps(IBlockState state, BlockPos pos, IBlockAccess world, BufferBuilder buffer,
             CallbackInfoReturnable<Boolean> cir) {
         Boolean drawn = SnowStepsRender.render((BlockRendererDispatcher) (Object) this, state, pos, world, buffer);
@@ -24,7 +24,7 @@ public abstract class SnowStepsRenderMixin {
         }
     }
 
-    @Inject(method = "func_175018_a", at = @At("RETURN"), cancellable = true)
+    @Inject(method = "renderBlock", at = @At("RETURN"), cancellable = true)
     private void p2rcompat$snowCaps(IBlockState state, BlockPos pos, IBlockAccess world, BufferBuilder buffer,
             CallbackInfoReturnable<Boolean> cir) {
         if (SnowStepsRender.after((BlockRendererDispatcher) (Object) this, state, pos, world, buffer)) {

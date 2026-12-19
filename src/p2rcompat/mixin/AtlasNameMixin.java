@@ -11,8 +11,8 @@ import p2rcompat.AtlasTablet;
 @Mixin(targets = "hunternif.mc.atlas.item.ItemAtlas", remap = false)
 public abstract class AtlasNameMixin {
 
-    @Inject(method = "func_77653_i", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "getItemStackDisplayName", at = @At("HEAD"), cancellable = true)
     private void p2rcompat$tabletName(ItemStack stack, CallbackInfoReturnable<String> cir) {
-        if (AtlasTablet.active()) cir.setReturnValue(AtlasTablet.name(stack.func_77952_i()));
+        if (AtlasTablet.active()) cir.setReturnValue(AtlasTablet.name(stack.getItemDamage()));
     }
 }

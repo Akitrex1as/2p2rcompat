@@ -46,8 +46,8 @@ public final class LiquidPump {
 
     /** @return true when a block was pumped or the machine waits on a full tank (the original code is then skipped) */
     public static boolean pump(TileEntity te, FluidTank tank) {
-        World w = te.func_145831_w();
-        if (w == null || w.field_72995_K || tank == null) return false;
+        World w = te.getWorld();
+        if (w == null || w.isRemote || tank == null) return false;
         Fluid inTank = tank.getFluid() != null && tank.getFluidAmount() > 0 ? tank.getFluid().getFluid() : null;
         // full tank: wait without looking at the world
         if (inTank != null && tank.fill(new FluidStack(inTank, Fluid.BUCKET_VOLUME), false) < Fluid.BUCKET_VOLUME) return true;
@@ -56,22 +56,22 @@ public final class LiquidPump {
         // the cached list first: each entry is checked again, the world may have changed since
         while (!st.targets.isEmpty()) {
             BlockPos p = st.targets.poll();
-            if (w.func_175667_e(p) && fluidAt(w, p) == st.fluid && isSource(w, p)) { take(w, p, st.fluid, tank); return true; }
+            if (w.isBlockLoaded(p) && fluidAt(w, p) == st.fluid && isSource(w, p)) { take(w, p, st.fluid, tank); return true; }
         }
         if (st.idle > 0) { st.idle--; return false; }
-        search(w, te.func_174877_v(), expanders(te), inTank, st);
+        search(w, te.getPos(), expanders(te), inTank, st);
         if (st.targets.isEmpty()) { st.idle = IDLE_CYCLES; return false; }
         take(w, st.targets.poll(), st.fluid, tank);
         return true;
     }
 
     private static void take(World w, BlockPos p, Fluid f, FluidTank tank) {
-        Block b = w.func_180495_p(p).func_177230_c();
+        Block b = w.getBlockState(p).getBlock();
         FluidStack got;
         if (b instanceof IFluidBlock) {
             got = ((IFluidBlock) b).drain(w, p, true);
         } else {
-            w.func_175698_g(p);
+            w.setBlockToAir(p);
             got = new FluidStack(f, Fluid.BUCKET_VOLUME);
         }
         if (got != null && got.amount > 0) tank.fill(new FluidStack(f, Math.min(got.amount, Fluid.BUCKET_VOLUME)), true);
@@ -80,20 +80,20 @@ public final class LiquidPump {
     /** Hoses down from the footprint, then the connected fluid body; fills st.targets highest first, then nearest. */
     private static void search(World w, BlockPos pos, int exp, Fluid want, State st) {
         int foot = 1 + 2 * exp, reach = 8 + 8 * exp;
-        int px = pos.func_177958_n(), py = pos.func_177956_o(), pz = pos.func_177952_p();
+        int px = pos.getX(), py = pos.getY(), pz = pos.getZ();
         ArrayDeque<BlockPos> queue = new ArrayDeque<>();
         Set<BlockPos> seen = new HashSet<>();
         for (int dx = -foot; dx <= foot; dx++) for (int dz = -foot; dz <= foot; dz++) {
             BlockPos p = new BlockPos(px + dx, py - 1, pz + dz);
-            while (p.func_177956_o() >= 0 && w.func_175667_e(p)) {
+            while (p.getY() >= 0 && w.isBlockLoaded(p)) {
                 Fluid f = fluidAt(w, p);
                 if (f != null) {
                     if (want == null && !f.isGaseous()) want = f;
                     if (f == want && seen.add(p)) queue.add(p);
                     break;
                 }
-                if (!w.func_175623_d(p)) break;
-                p = p.func_177977_b();
+                if (!w.isAirBlock(p)) break;
+                p = p.down();
             }
         }
         st.fluid = want;
@@ -103,17 +103,17 @@ public final class LiquidPump {
             BlockPos p = queue.poll();
             if (isSource(w, p)) sources.add(p);
             for (int[] s : SIDES) {
-                int ny = p.func_177956_o() + s[1];
+                int ny = p.getY() + s[1];
                 if (ny < 0 || ny >= py) continue;
-                int nx = p.func_177958_n() + s[0], nz = p.func_177952_p() + s[2];
+                int nx = p.getX() + s[0], nz = p.getZ() + s[2];
                 if (Math.abs(nx - px) > reach || Math.abs(nz - pz) > reach) continue;
                 BlockPos n = new BlockPos(nx, ny, nz);
-                if (seen.contains(n) || !w.func_175667_e(n)) continue;
+                if (seen.contains(n) || !w.isBlockLoaded(n)) continue;
                 if (fluidAt(w, n) == want) { seen.add(n); queue.add(n); }
             }
         }
-        sources.sort((a, b) -> a.func_177956_o() != b.func_177956_o() ? b.func_177956_o() - a.func_177956_o()
-                : (Math.abs(a.func_177958_n() - px) + Math.abs(a.func_177952_p() - pz)) - (Math.abs(b.func_177958_n() - px) + Math.abs(b.func_177952_p() - pz)));
+        sources.sort((a, b) -> a.getY() != b.getY() ? b.getY() - a.getY()
+                : (Math.abs(a.getX() - px) + Math.abs(a.getZ() - pz)) - (Math.abs(b.getX() - px) + Math.abs(b.getZ() - pz)));
         st.targets.addAll(sources);
     }
 
@@ -121,26 +121,26 @@ public final class LiquidPump {
         if (!(te instanceof IInventory)) return 0;
         IInventory inv = (IInventory) te;
         int n = 0;
-        for (int i = 3; i <= 6 && i < inv.func_70302_i_(); i++) {
-            ItemStack s = inv.func_70301_a(i);
-            if (s == null || s.func_190926_b() || s.func_77973_b().getRegistryName() == null) continue;
-            if ("galaxyspace:upgrades".equals(s.func_77973_b().getRegistryName().toString()) && s.func_77960_j() == 0) n++;
+        for (int i = 3; i <= 6 && i < inv.getSizeInventory(); i++) {
+            ItemStack s = inv.getStackInSlot(i);
+            if (s == null || s.isEmpty() || s.getItem().getRegistryName() == null) continue;
+            if ("galaxyspace:upgrades".equals(s.getItem().getRegistryName().toString()) && s.getMetadata() == 0) n++;
         }
         return n;
     }
 
     private static Fluid fluidAt(World w, BlockPos p) {
-        Block b = w.func_180495_p(p).func_177230_c();
+        Block b = w.getBlockState(p).getBlock();
         if (b instanceof IFluidBlock) return ((IFluidBlock) b).getFluid();
         if (b instanceof BlockLiquid) return FluidRegistry.lookupFluidForBlock(b);
         return null;
     }
 
     private static boolean isSource(World w, BlockPos p) {
-        IBlockState st = w.func_180495_p(p);
-        Block b = st.func_177230_c();
+        IBlockState st = w.getBlockState(p);
+        Block b = st.getBlock();
         if (b instanceof IFluidBlock) return ((IFluidBlock) b).canDrain(w, p);
-        if (b instanceof BlockLiquid) return st.func_177229_b(BlockLiquid.field_176367_b) == 0;
+        if (b instanceof BlockLiquid) return st.getValue(BlockLiquid.LEVEL) == 0;
         return false;
     }
 }

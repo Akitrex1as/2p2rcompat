@@ -69,7 +69,7 @@ public final class ClientGate {
             if (mods == null || mods.isEmpty()) return;
             String have = mods.get("cleanroom");
             if (have != null && compare(have, min) >= 0) return;
-            String name = player.func_70005_c_();
+            String name = player.getName();
             System.out.println("[2P2Rcompat] " + name + " turned away: Cleanroom " + (have == null ? "none" : have)
                     + ", need " + min);
             String text = "Твоя збірка 2P2R застаріла.\n\n"

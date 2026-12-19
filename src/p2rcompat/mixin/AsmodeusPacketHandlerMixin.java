@@ -19,11 +19,11 @@ public abstract class AsmodeusPacketHandlerMixin {
             at = @At(value = "INVOKE",
                     target = "Lasmodeuscore/api/network/IMessage;handleClientSide(Lnet/minecraft/entity/player/EntityPlayer;)V"))
     private void p2rcompat$handleOnClientThread(IMessage message, EntityPlayer player) {
-        Minecraft mc = Minecraft.func_71410_x();
-        if (mc.func_152345_ab()) {
+        Minecraft mc = Minecraft.getMinecraft();
+        if (mc.isCallingFromMinecraftThread()) {
             message.handleClientSide(player);
         } else {
-            mc.func_152344_a(() -> message.handleClientSide(player));
+            mc.addScheduledTask(() -> message.handleClientSide(player));
         }
     }
 }

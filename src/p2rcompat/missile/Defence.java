@@ -41,13 +41,13 @@ public final class Defence {
 
     /** A defence machine is loaded at pos (server). */
     public static void note(World world, BlockPos pos, byte kind) {
-        if (world == null || world.field_72995_K) return;
+        if (world == null || world.isRemote) return;
         Sites.of(world).put(pos, kind);
     }
 
     /** The same from a machine's tick: once every five seconds is enough. */
     public static void noteTicking(World world, BlockPos pos, byte kind) {
-        if (world != null && world.func_82737_E() % 100L == 0L) note(world, pos, kind);
+        if (world != null && world.getTotalWorldTime() % 100L == 0L) note(world, pos, kind);
     }
 
     /** How far from a target a machine of that kind matters. */
@@ -69,19 +69,19 @@ public final class Defence {
      */
     static void holdFor(EntityMissile missile) {
         WorldProvider provider = WorldUtil.getProviderForDimensionServer(missile.targetDim);
-        if (provider != null && provider.field_76579_a != null) {
-            hold(provider.field_76579_a, missile.threatKey, missile.targetX, missile.targetZ);
+        if (provider != null && provider.world != null) {
+            hold(provider.world, missile.threatKey, missile.targetX, missile.targetZ);
         }
     }
 
     /** Loads the defence around (x, z) for that missile, once. */
     static void hold(World world, String key, int x, int z) {
-        if (world.field_72995_K || key.isEmpty() || HELD.containsKey(key)) return;
+        if (world.isRemote || key.isEmpty() || HELD.containsKey(key)) return;
         Sites sites = Sites.of(world);
         Set<ChunkPos> chunks = new LinkedHashSet<>();
         for (Map.Entry<Long, Byte> site : sites.nearest(x, z)) {
-            BlockPos p = BlockPos.func_177969_a(site.getKey());
-            double dx = p.func_177958_n() - x, dz = p.func_177952_p() - z, r = reach(site.getValue());
+            BlockPos p = BlockPos.fromLong(site.getKey());
+            double dx = p.getX() - x, dz = p.getZ() - z, r = reach(site.getValue());
             if (dx * dx + dz * dz > r * r) continue;
             ChunkPos c = new ChunkPos(p);
             if (!chunks.contains(c) && chunks.size() >= MAX_CHUNKS) continue;
@@ -94,10 +94,10 @@ public final class Defence {
             System.out.println("[2P2Rcompat] Оборона: немає квитка на завантаження чанків");
             return;
         }
-        ticket.getModData().func_74757_a("defence", true);
+        ticket.getModData().setBoolean("defence", true);
         for (ChunkPos c : chunks) {
             ForgeChunkManager.forceChunk(ticket, c);
-            world.func_72964_e(c.field_77276_a, c.field_77275_b);
+            world.getChunk(c.x, c.z);
         }
         HELD.put(key, ticket);
         int forgotten = sites.forgetGone(world, chunks);
@@ -126,17 +126,17 @@ public final class Defence {
         }
 
         static Sites of(World world) {
-            Sites sites = (Sites) world.func_175693_T().func_75742_a(Sites.class, NAME);
+            Sites sites = (Sites) world.getMapStorage().getOrLoadData(Sites.class, NAME);
             if (sites == null) {
                 sites = new Sites(NAME);
-                world.func_175693_T().func_75745_a(NAME, sites);
+                world.getMapStorage().setData(NAME, sites);
             }
             return sites;
         }
 
         void put(BlockPos pos, byte kind) {
-            Byte old = map.put(pos.func_177986_g(), kind);
-            if (old == null || old != kind) func_76185_a();
+            Byte old = map.put(pos.toLong(), kind);
+            if (old == null || old != kind) markDirty();
         }
 
         /** All sites, nearest to (x, z) first, so the closest get chunks if there are too many. */
@@ -147,8 +147,8 @@ public final class Defence {
         }
 
         private static double dist(long packed, int x, int z) {
-            BlockPos p = BlockPos.func_177969_a(packed);
-            double dx = p.func_177958_n() - x, dz = p.func_177952_p() - z;
+            BlockPos p = BlockPos.fromLong(packed);
+            double dx = p.getX() - x, dz = p.getZ() - z;
             return dx * dx + dz * dz;
         }
 
@@ -157,35 +157,35 @@ public final class Defence {
             int n = 0;
             for (Iterator<Map.Entry<Long, Byte>> it = map.entrySet().iterator(); it.hasNext(); ) {
                 Map.Entry<Long, Byte> site = it.next();
-                BlockPos p = BlockPos.func_177969_a(site.getKey());
-                if (!loaded.contains(new ChunkPos(p)) || holds(world.func_175625_s(p), site.getValue())) continue;
+                BlockPos p = BlockPos.fromLong(site.getKey());
+                if (!loaded.contains(new ChunkPos(p)) || holds(world.getTileEntity(p), site.getValue())) continue;
                 it.remove();
                 n++;
             }
-            if (n > 0) func_76185_a();
+            if (n > 0) markDirty();
             return n;
         }
 
         @Override
-        public void func_76184_a(NBTTagCompound nbt) {
+        public void readFromNBT(NBTTagCompound nbt) {
             map.clear();
-            NBTTagList list = nbt.func_150295_c("sites", 10);
-            for (int i = 0; i < list.func_74745_c(); i++) {
-                NBTTagCompound site = list.func_150305_b(i);
-                map.put(site.func_74763_f("pos"), site.func_74771_c("kind"));
+            NBTTagList list = nbt.getTagList("sites", 10);
+            for (int i = 0; i < list.tagCount(); i++) {
+                NBTTagCompound site = list.getCompoundTagAt(i);
+                map.put(site.getLong("pos"), site.getByte("kind"));
             }
         }
 
         @Override
-        public NBTTagCompound func_189551_b(NBTTagCompound nbt) {
+        public NBTTagCompound writeToNBT(NBTTagCompound nbt) {
             NBTTagList list = new NBTTagList();
             for (Map.Entry<Long, Byte> e : map.entrySet()) {
                 NBTTagCompound site = new NBTTagCompound();
-                site.func_74772_a("pos", e.getKey());
-                site.func_74774_a("kind", e.getValue());
-                list.func_74742_a(site);
+                site.setLong("pos", e.getKey());
+                site.setByte("kind", e.getValue());
+                list.appendTag(site);
             }
-            nbt.func_74782_a("sites", list);
+            nbt.setTag("sites", list);
             return nbt;
         }
     }

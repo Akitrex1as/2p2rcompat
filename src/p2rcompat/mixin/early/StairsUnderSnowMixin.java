@@ -15,8 +15,8 @@ import p2rcompat.SnowSteps;
 @Mixin(targets = "net.minecraft.block.BlockStairs", remap = false)
 public abstract class StairsUnderSnowMixin {
 
-    @Redirect(method = {"func_185706_d", "func_185704_d"}, at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/world/IBlockAccess;func_180495_p(Lnet/minecraft/util/math/BlockPos;)Lnet/minecraft/block/state/IBlockState;"),
+    @Redirect(method = {"getStairsShape", "isDifferentStairs"}, at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/IBlockAccess;getBlockState(Lnet/minecraft/util/math/BlockPos;)Lnet/minecraft/block/state/IBlockState;"),
             require = 0)
     private static IBlockState p2rcompat$throughSnow(IBlockAccess world, BlockPos pos) {
         return SnowSteps.unwrap(world, pos);

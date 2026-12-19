@@ -16,21 +16,21 @@ import p2rcompat.missile.Missiles;
 @Mixin(targets = {"galaxyspace.systems.SolarSystem.planets.overworld.tile.TileEntityRocketAssembler"}, remap = false)
 public abstract class RocketAssemblerKeyMixin {
     @Unique private static final int P2R_KEY_SLOT = 17;
-    @Unique private ItemStack p2rcompat$key = ItemStack.field_190927_a;
+    @Unique private ItemStack p2rcompat$key = ItemStack.EMPTY;
 
     @Inject(method = {"compressIntoSlot"}, at = {@At("HEAD")})
     private void p2rcompat$rememberKey(int slot, CallbackInfo ci) {
-        ItemStack key = ((IInventory) this).func_70301_a(P2R_KEY_SLOT);
-        p2rcompat$key = !key.func_190926_b() && key.func_77973_b() == Missiles.schematic ? key.func_77946_l() : ItemStack.field_190927_a;
+        ItemStack key = ((IInventory) this).getStackInSlot(P2R_KEY_SLOT);
+        p2rcompat$key = !key.isEmpty() && key.getItem() == Missiles.schematic ? key.copy() : ItemStack.EMPTY;
     }
 
     @Inject(method = {"compressIntoSlot"}, at = {@At("TAIL")})
     private void p2rcompat$keepKey(int slot, CallbackInfo ci) {
         IInventory inv = (IInventory) this;
-        if (!p2rcompat$key.func_190926_b() && inv.func_70301_a(P2R_KEY_SLOT).func_190926_b()) {
-            p2rcompat$key.func_190920_e(1);
-            inv.func_70299_a(P2R_KEY_SLOT, p2rcompat$key);
+        if (!p2rcompat$key.isEmpty() && inv.getStackInSlot(P2R_KEY_SLOT).isEmpty()) {
+            p2rcompat$key.setCount(1);
+            inv.setInventorySlotContents(P2R_KEY_SLOT, p2rcompat$key);
         }
-        p2rcompat$key = ItemStack.field_190927_a;
+        p2rcompat$key = ItemStack.EMPTY;
     }
 }

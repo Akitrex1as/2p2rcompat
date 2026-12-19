@@ -125,7 +125,7 @@ public final class Combustion {
                 LIQUIDS.add(block);
                 SPREAD_DELAY.put(block, new int[] {delay, extraDelay});
                 keepFire(block);
-                Blocks.field_150480_ab.func_180686_a(block, encouragement, flammability);
+                Blocks.FIRE.setFireInfo(block, encouragement, flammability);
             }
         }
     }
@@ -140,7 +140,7 @@ public final class Combustion {
             try {
                 java.lang.reflect.Field field = c.getDeclaredField("displacements");
                 field.setAccessible(true);
-                ((Map<Block, Boolean>) field.get(block)).put(Blocks.field_150480_ab, Boolean.FALSE);
+                ((Map<Block, Boolean>) field.get(block)).put(Blocks.FIRE, Boolean.FALSE);
                 return;
             } catch (NoSuchFieldException e) {
                 // keep looking in the superclass
@@ -157,9 +157,9 @@ public final class Combustion {
      * the source blocks; the flowing liquid dries up by itself when they are gone.
      */
     public static IBlockState asFuel(World world, BlockPos pos, IBlockState state) {
-        Block block = state.func_177230_c();
+        Block block = state.getBlock();
         if (LIQUIDS.contains(block) && block instanceof IFluidBlock && !((IFluidBlock) block).canDrain(world, pos)) {
-            return Blocks.field_150350_a.func_176223_P();
+            return Blocks.AIR.getDefaultState();
         }
         return state;
     }
@@ -170,12 +170,12 @@ public final class Combustion {
 
     /** Open flame or heat: fire, lava, magma, torches (not redstone torches or burnt-out ones). */
     private static boolean ignites(IBlockState state) {
-        Material material = state.func_185904_a();
-        if (material == Material.field_151581_o || material == Material.field_151587_i) {
+        Material material = state.getMaterial();
+        if (material == Material.FIRE || material == Material.LAVA) {
             return true;
         }
-        Block block = state.func_177230_c();
-        if (block == Blocks.field_189877_df || block == Blocks.field_150478_aa) {
+        Block block = state.getBlock();
+        if (block == Blocks.MAGMA || block == Blocks.TORCH) {
             return true;
         }
         Boolean torch = TORCHES.get(block);
@@ -191,7 +191,7 @@ public final class Combustion {
         if (id == null) {
             return false;
         }
-        String path = id.func_110623_a();
+        String path = id.getPath();
         return path.contains("torch") && !path.contains("redstone") && !path.contains("unlit") && !path.contains("burnt");
     }
 
@@ -236,15 +236,15 @@ public final class Combustion {
     }
 
     private static void setFireOn(World world, BlockPos pos) {
-        BlockPos up = pos.func_177984_a();
-        if (world.func_175623_d(up)) {
-            world.func_175656_a(up, Blocks.field_150480_ab.func_176223_P());
+        BlockPos up = pos.up();
+        if (world.isAirBlock(up)) {
+            world.setBlockState(up, Blocks.FIRE.getDefaultState());
             return;
         }
         for (EnumFacing facing : EnumFacing.values()) {
-            BlockPos side = pos.func_177972_a(facing);
-            if (facing != EnumFacing.DOWN && world.func_175623_d(side)) {
-                world.func_175656_a(side, Blocks.field_150480_ab.func_176223_P());
+            BlockPos side = pos.offset(facing);
+            if (facing != EnumFacing.DOWN && world.isAirBlock(side)) {
+                world.setBlockState(side, Blocks.FIRE.getDefaultState());
                 return;
             }
         }
@@ -258,7 +258,7 @@ public final class Combustion {
     }
 
     private static boolean isFire(IBlockState state) {
-        return state.func_185904_a() == Material.field_151581_o;
+        return state.getMaterial() == Material.FIRE;
     }
 
     /**
@@ -268,16 +268,16 @@ public final class Combustion {
     @SubscribeEvent
     public void onNeighborNotify(BlockEvent.NeighborNotifyEvent event) {
         World world = event.getWorld();
-        if (world.field_72995_K || GASES.isEmpty() && LIQUIDS.isEmpty()) {
+        if (world.isRemote || GASES.isEmpty() && LIQUIDS.isEmpty()) {
             return;
         }
         BlockPos pos = event.getPos();
         IBlockState state = event.getState();
-        Block block = state.func_177230_c();
+        Block block = state.getBlock();
         boolean gas = GASES.containsKey(block);
         if (gas || LIQUIDS.contains(block)) {
             for (EnumFacing facing : EnumFacing.values()) {
-                IBlockState near = world.func_180495_p(pos.func_177972_a(facing));
+                IBlockState near = world.getBlockState(pos.offset(facing));
                 if (ignites(near) && (gas || !isFire(near))) {
                     ignite(world, pos, block);
                     return;
@@ -289,8 +289,8 @@ public final class Combustion {
                 scheduleSpread(world, pos);
             }
             for (EnumFacing facing : EnumFacing.values()) {
-                BlockPos side = pos.func_177972_a(facing);
-                Block near = world.func_180495_p(side).func_177230_c();
+                BlockPos side = pos.offset(facing);
+                Block near = world.getBlockState(side).getBlock();
                 if (GASES.containsKey(near) || !fire && LIQUIDS.contains(near)) {
                     ignite(world, side, near);
                 }
@@ -302,19 +302,19 @@ public final class Combustion {
     @SubscribeEvent
     public void onDetonate(ExplosionEvent.Detonate event) {
         World world = event.getWorld();
-        if (world.field_72995_K || GASES.isEmpty() && LIQUIDS.isEmpty()) {
+        if (world.isRemote || GASES.isEmpty() && LIQUIDS.isEmpty()) {
             return;
         }
         Vec3d c = event.getExplosion().getPosition();
         double reach = 0;
         for (BlockPos p : event.getAffectedBlocks()) {
-            double dx = p.func_177958_n() + 0.5 - c.field_72450_a;
-            double dy = p.func_177956_o() + 0.5 - c.field_72448_b;
-            double dz = p.func_177952_p() + 0.5 - c.field_72449_c;
+            double dx = p.getX() + 0.5 - c.x;
+            double dy = p.getY() + 0.5 - c.y;
+            double dz = p.getZ() + 0.5 - c.z;
             reach = Math.max(reach, dx * dx + dy * dy + dz * dz);
         }
         int r = (int) Math.min(MAX_REACH, Math.max(2, Math.ceil(Math.sqrt(reach) + 1.5)));
-        int cx = (int) Math.floor(c.field_72450_a), cy = (int) Math.floor(c.field_72448_b), cz = (int) Math.floor(c.field_72449_c);
+        int cx = (int) Math.floor(c.x), cy = (int) Math.floor(c.y), cz = (int) Math.floor(c.z);
         if (!hasOxygen(world, new BlockPos(cx, cy, cz))) {
             return;
         }
@@ -325,11 +325,11 @@ public final class Combustion {
                         continue;
                     }
                     BlockPos p = new BlockPos(cx + x, cy + y, cz + z);
-                    Block block = world.func_180495_p(p).func_177230_c();
+                    Block block = world.getBlockState(p).getBlock();
                     if (GASES.containsKey(block)) {
                         enqueue(world, p);
-                    } else if (LIQUIDS.contains(block) && world.func_175623_d(p.func_177984_a())) {
-                        world.func_175656_a(p.func_177984_a(), Blocks.field_150480_ab.func_176223_P());
+                    } else if (LIQUIDS.contains(block) && world.isAirBlock(p.up())) {
+                        world.setBlockState(p.up(), Blocks.FIRE.getDefaultState());
                     }
                 }
             }
@@ -338,7 +338,7 @@ public final class Combustion {
 
     /** Fire standing on a burning liquid: in a moment it lights the surface next to it. */
     private static void scheduleSpread(World world, BlockPos pos) {
-        Block below = world.func_180495_p(pos.func_177972_a(EnumFacing.DOWN)).func_177230_c();
+        Block below = world.getBlockState(pos.offset(EnumFacing.DOWN)).getBlock();
         int[] delay = SPREAD_DELAY.get(below);
         if (delay == null) {
             return;
@@ -348,26 +348,26 @@ public final class Combustion {
             return;
         }
         long now = CLOCK.computeIfAbsent(world, w -> new long[1])[0];
-        long due = now + delay[0] + world.field_73012_v.nextInt(delay[1] + 1);
-        SPREAD.computeIfAbsent(world, w -> new ArrayDeque<>()).add(new long[] {due, pos.func_177958_n(), pos.func_177956_o(), pos.func_177952_p()});
+        long due = now + delay[0] + world.rand.nextInt(delay[1] + 1);
+        SPREAD.computeIfAbsent(world, w -> new ArrayDeque<>()).add(new long[] {due, pos.getX(), pos.getY(), pos.getZ()});
     }
 
     /** The fire at pos (if still burning) lights the liquid surface around it: same level, one up and one down. */
     private static void spread(World world, BlockPos pos) {
-        if (!isFire(world.func_180495_p(pos)) || !hasOxygen(world, pos)) {
+        if (!isFire(world.getBlockState(pos)) || !hasOxygen(world, pos)) {
             return;
         }
         for (EnumFacing facing : EnumFacing.values()) {
             if (facing == EnumFacing.UP || facing == EnumFacing.DOWN) {
                 continue;
             }
-            BlockPos side = pos.func_177972_a(facing);
-            BlockPos[] surfaces = {side.func_177972_a(EnumFacing.DOWN), side, side.func_177972_a(EnumFacing.DOWN).func_177972_a(EnumFacing.DOWN)};
+            BlockPos side = pos.offset(facing);
+            BlockPos[] surfaces = {side.offset(EnumFacing.DOWN), side, side.offset(EnumFacing.DOWN).offset(EnumFacing.DOWN)};
             for (BlockPos liquid : surfaces) {
-                BlockPos above = liquid.func_177984_a();
-                if (LIQUIDS.contains(world.func_180495_p(liquid).func_177230_c()) && world.func_175623_d(above)) {
-                    if (world.field_73012_v.nextInt(4) != 0) {
-                        world.func_175656_a(above, Blocks.field_150480_ab.func_176223_P());
+                BlockPos above = liquid.up();
+                if (LIQUIDS.contains(world.getBlockState(liquid).getBlock()) && world.isAirBlock(above)) {
+                    if (world.rand.nextInt(4) != 0) {
+                        world.setBlockState(above, Blocks.FIRE.getDefaultState());
                     }
                     break;
                 }
@@ -378,7 +378,7 @@ public final class Combustion {
     /** Sets off queued gas a few blocks per tick, so a large cloud burns as a wave instead of one lag spike. */
     @SubscribeEvent
     public void onWorldTick(TickEvent.WorldTickEvent event) {
-        if (event.phase != TickEvent.Phase.END || event.world.field_72995_K) {
+        if (event.phase != TickEvent.Phase.END || event.world.isRemote) {
             return;
         }
         World world = event.world;
@@ -408,13 +408,13 @@ public final class Combustion {
         while (started < EXPLOSIONS_PER_TICK && batch-- > 0 && !queue.isEmpty()) {
             BlockPos pos = queue.poll();
             queued.remove(pos);
-            Float power = GASES.get(world.func_180495_p(pos).func_177230_c());
+            Float power = GASES.get(world.getBlockState(pos).getBlock());
             if (power == null || !hasOxygen(world, pos)) {
                 continue;
             }
-            IBlockState gas = world.func_180495_p(pos);
-            world.func_175698_g(pos);
-            world.func_72885_a(null, pos.func_177958_n() + 0.5, pos.func_177956_o() + 0.5, pos.func_177952_p() + 0.5, power, true, true);
+            IBlockState gas = world.getBlockState(pos);
+            world.setBlockToAir(pos);
+            world.newExplosion(null, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, power, true, true);
             // after the blast, or it would blow the fresh smoke away at once
             pollute(world, pos, gas);
             started++;
@@ -434,34 +434,34 @@ public final class Combustion {
 
     private static void lighter(PlayerInteractEvent event) {
         ItemStack stack = event.getItemStack();
-        Item item = stack.func_77973_b();
-        boolean flint = item == Items.field_151033_d;
-        if (!flint && item != Items.field_151059_bz || GASES.isEmpty() && LIQUIDS.isEmpty()) {
+        Item item = stack.getItem();
+        boolean flint = item == Items.FLINT_AND_STEEL;
+        if (!flint && item != Items.FIRE_CHARGE || GASES.isEmpty() && LIQUIDS.isEmpty()) {
             return;
         }
         EntityPlayer player = event.getEntityPlayer();
         World world = event.getWorld();
-        Vec3d eye = player.func_174824_e(1.0F);
-        RayTraceResult hit = world.func_72901_a(eye, eye.func_178787_e(player.func_70676_i(1.0F).func_186678_a(5.0)), true);
-        if (hit == null || hit.field_72313_a != RayTraceResult.Type.BLOCK) {
+        Vec3d eye = player.getPositionEyes(1.0F);
+        RayTraceResult hit = world.rayTraceBlocks(eye, eye.add(player.getLook(1.0F).scale(5.0)), true);
+        if (hit == null || hit.typeOfHit != RayTraceResult.Type.BLOCK) {
             return;
         }
-        BlockPos pos = hit.func_178782_a();
-        Block block = world.func_180495_p(pos).func_177230_c();
+        BlockPos pos = hit.getBlockPos();
+        Block block = world.getBlockState(pos).getBlock();
         if (!flammable(block)) {
             return;
         }
         event.setCanceled(true);
         event.setCancellationResult(EnumActionResult.SUCCESS);
-        if (world.field_72995_K) {
+        if (world.isRemote) {
             return;
         }
-        world.func_184133_a(null, pos, flint ? SoundEvents.field_187649_bu : SoundEvents.field_187616_bj, SoundCategory.BLOCKS,
-                1.0F, world.field_73012_v.nextFloat() * 0.4F + 0.8F);
+        world.playSound(null, pos, flint ? SoundEvents.ITEM_FLINTANDSTEEL_USE : SoundEvents.ITEM_FIRECHARGE_USE, SoundCategory.BLOCKS,
+                1.0F, world.rand.nextFloat() * 0.4F + 0.8F);
         if (flint) {
-            stack.func_77972_a(1, player);
-        } else if (!player.field_71075_bZ.field_75098_d) {
-            stack.func_190918_g(1);
+            stack.damageItem(1, player);
+        } else if (!player.capabilities.isCreativeMode) {
+            stack.shrink(1);
         }
         ignite(world, pos, block);
     }

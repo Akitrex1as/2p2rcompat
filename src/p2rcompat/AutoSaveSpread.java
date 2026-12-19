@@ -38,7 +38,7 @@ public final class AutoSaveSpread {
     public static void periodic(MinecraftServer server, boolean silent) {
         periodic = true;
         try {
-            server.func_71267_a(silent);
+            server.saveAllWorlds(silent);
         } finally {
             periodic = false;
         }
@@ -47,7 +47,7 @@ public final class AutoSaveSpread {
     public static boolean saveChunks(WorldServer world, ChunkProviderServer provider, boolean all) {
         if (!periodic || !all) {
             if (all) QUEUES.remove(world);
-            return provider.func_186027_a(all);
+            return provider.saveChunks(all);
         }
         LinkedHashSet<Chunk> queue = QUEUES.computeIfAbsent(world, w -> new LinkedHashSet<>());
         if (queued == 0) {
@@ -55,8 +55,8 @@ public final class AutoSaveSpread {
             ticks = 0;
             startedNs = System.nanoTime();
         }
-        for (Chunk chunk : provider.func_189548_a()) {
-            if (chunk.func_76601_a(true) && queue.add(chunk)) queued++;
+        for (Chunk chunk : provider.getLoadedChunks()) {
+            if (chunk.needsSaving(true) && queue.add(chunk)) queued++;
         }
         return true;
     }
@@ -69,17 +69,17 @@ public final class AutoSaveSpread {
         ticks++;
         for (Iterator<Map.Entry<WorldServer, LinkedHashSet<Chunk>>> worlds = QUEUES.entrySet().iterator(); worlds.hasNext(); ) {
             Map.Entry<WorldServer, LinkedHashSet<Chunk>> e = worlds.next();
-            ChunkProviderServer provider = e.getKey().func_72863_F();
+            ChunkProviderServer provider = e.getKey().getChunkProvider();
             Iterator<Chunk> it = e.getValue().iterator();
             while (it.hasNext() && (first || System.nanoTime() < until)) {
                 Chunk chunk = it.next();
                 it.remove();
                 queued--;
-                if (provider.func_186026_b(chunk.field_76635_g, chunk.field_76647_h) != chunk || !chunk.func_76601_a(true)) {
+                if (provider.getLoadedChunk(chunk.x, chunk.z) != chunk || !chunk.needsSaving(true)) {
                     continue;
                 }
                 ((ChunkProviderServerSaveInvoker) provider).p2rcompat$saveChunkData(chunk);
-                chunk.func_177427_f(false);
+                chunk.setModified(false);
                 written++;
                 first = false;
             }

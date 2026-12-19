@@ -57,11 +57,11 @@ public final class Missiles {
 
     /** A message to everyone on the server, in gold. */
     static void announce(World world, String key, Object... args) {
-        MinecraftServer server = world.func_73046_m();
+        MinecraftServer server = world.getMinecraftServer();
         if (server == null) return;
         TextComponentTranslation c = new TextComponentTranslation(key, args);
-        c.func_150256_b().func_150238_a(TextFormatting.GOLD);
-        server.func_184103_al().func_148539_a(c);
+        c.getStyle().setColor(TextFormatting.GOLD);
+        server.getPlayerList().sendMessage(c);
     }
 
     /** A coordinate rounded to 50 blocks: the announcements tell the area, not the spot. */
@@ -70,13 +70,13 @@ public final class Missiles {
     }
 
     static TextComponentTranslation body(World world) {
-        return new TextComponentTranslation(bodyKey(world.field_73011_w.getDimension()));
+        return new TextComponentTranslation(bodyKey(world.provider.getDimension()));
     }
 
     static TextComponentTranslation warheadName(String id) {
         Block w = Warheads.block(id);
         return w == null ? new TextComponentTranslation("p2rcompat.missile.no_warhead")
-                : new TextComponentTranslation(w.func_149739_a() + ".name");
+                : new TextComponentTranslation(w.getTranslationKey() + ".name");
     }
 
     /** Translation key of the body a dimension belongs to (as Galacticraft names it). */

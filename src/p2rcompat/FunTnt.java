@@ -25,9 +25,9 @@ public final class FunTnt {
     /** Same fire values vanilla gives TNT; without them fire never takes the block at all. */
     static void init() {
         for (String id : IDS) {
-            Block block = Block.func_149684_b(id);
+            Block block = Block.getBlockFromName(id);
             if (block instanceof BlockTNT) {
-                Blocks.field_150480_ab.func_180686_a(block, 15, 100);
+                Blocks.FIRE.setFireInfo(block, 15, 100);
             }
         }
     }
@@ -36,9 +36,9 @@ public final class FunTnt {
     static void loadComplete() {
         int count = 0;
         for (String id : IDS) {
-            Block block = Block.func_149684_b(id);
+            Block block = Block.getBlockFromName(id);
             if (block instanceof BlockTNT) {
-                BlockDispenser.field_149943_a.func_82595_a(Item.func_150898_a(block), new Dispense((BlockTNT) block));
+                BlockDispenser.DISPENSE_BEHAVIOR_REGISTRY.putObject(Item.getItemFromBlock(block), new Dispense((BlockTNT) block));
                 count++;
             }
         }
@@ -47,12 +47,12 @@ public final class FunTnt {
 
     /** Lights a vanilla or modded TNT block that fire has just taken. */
     public static void ignite(World world, BlockPos pos, net.minecraft.block.state.IBlockState state) {
-        ((BlockTNT) state.func_177230_c()).func_180692_a(world, pos, state.func_177226_a(BlockTNT.field_176246_a, Boolean.TRUE), null);
+        ((BlockTNT) state.getBlock()).explode(world, pos, state.withProperty(BlockTNT.EXPLODE, Boolean.TRUE), null);
     }
 
     /** Modded TNT that vanilla code ignores: anything built on BlockTNT except the vanilla block itself. */
     public static boolean isModdedTnt(Block block) {
-        return block instanceof BlockTNT && block != Blocks.field_150335_W;
+        return block instanceof BlockTNT && block != Blocks.TNT;
     }
 
     private static final class Dispense extends BehaviorDefaultDispenseItem {
@@ -63,12 +63,12 @@ public final class FunTnt {
         }
 
         @Override
-        protected ItemStack func_82487_b(IBlockSource source, ItemStack stack) {
-            World world = source.func_82618_k();
-            EnumFacing facing = source.func_189992_e().func_177229_b(BlockDispenser.field_176441_a);
-            BlockPos pos = source.func_180699_d().func_177972_a(facing);
-            block.func_180692_a(world, pos, block.func_176223_P().func_177226_a(BlockTNT.field_176246_a, Boolean.TRUE), null);
-            stack.func_190918_g(1);
+        protected ItemStack dispenseStack(IBlockSource source, ItemStack stack) {
+            World world = source.getWorld();
+            EnumFacing facing = source.getBlockState().getValue(BlockDispenser.FACING);
+            BlockPos pos = source.getBlockPos().offset(facing);
+            block.explode(world, pos, block.getDefaultState().withProperty(BlockTNT.EXPLODE, Boolean.TRUE), null);
+            stack.shrink(1);
             return stack;
         }
     }

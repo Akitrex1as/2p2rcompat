@@ -14,21 +14,21 @@ import net.minecraft.world.World;
  * Operators and the server console only.
  */
 public final class GenCommand extends CommandBase {
-    @Override public String func_71517_b() { return "p2rgen"; }
-    @Override public String func_71518_a(ICommandSender sender) { return "/p2rgen <x> <z> <радіус у чанках, до 32>"; }
-    @Override public int func_82362_a() { return 4; }
+    @Override public String getName() { return "p2rgen"; }
+    @Override public String getUsage(ICommandSender sender) { return "/p2rgen <x> <z> <радіус у чанках, до 32>"; }
+    @Override public int getRequiredPermissionLevel() { return 4; }
 
     @Override
-    public void func_184881_a(MinecraftServer server, ICommandSender sender, String[] args) throws CommandException {
-        if (args.length < 3) throw new WrongUsageException(func_71518_a(sender));
-        int x = func_175755_a(args[0]) >> 4, z = func_175755_a(args[1]) >> 4, r = Math.min(32, func_175755_a(args[2]));
-        World w = server.func_71218_a(0);
+    public void execute(MinecraftServer server, ICommandSender sender, String[] args) throws CommandException {
+        if (args.length < 3) throw new WrongUsageException(getUsage(sender));
+        int x = parseInt(args[0]) >> 4, z = parseInt(args[1]) >> 4, r = Math.min(32, parseInt(args[2]));
+        World w = server.getWorld(0);
         int made = 0;
         for (int dx = -r; dx <= r; dx++) for (int dz = -r; dz <= r; dz++) {
-            boolean had = w.func_72863_F().func_191062_e(x + dx, z + dz);
-            w.func_72964_e(x + dx, z + dz);
+            boolean had = w.getChunkProvider().isChunkGeneratedAt(x + dx, z + dz);
+            w.getChunk(x + dx, z + dz);
             if (!had) made++;
         }
-        sender.func_145747_a(new TextComponentString("Згенеровано нових чанків: " + made + " з " + (2 * r + 1) * (2 * r + 1)));
+        sender.sendMessage(new TextComponentString("Згенеровано нових чанків: " + made + " з " + (2 * r + 1) * (2 * r + 1)));
     }
 }

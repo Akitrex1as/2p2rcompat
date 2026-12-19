@@ -22,8 +22,8 @@ public abstract class RadiationArmorMixin {
 
     @Inject(method = "getRadiationArmor", at = @At("HEAD"), cancellable = true)
     private static void p2rcompat$lightSuitIsNotEnough(EntityPlayerMP player, float level, CallbackInfoReturnable<Boolean> cir) {
-        for (ItemStack armor : player.field_71071_by.field_70460_b) {
-            if (!armor.func_190926_b() && armor.func_77973_b().getClass().getName().endsWith("ItemSpaceSuitLight")) {
+        for (ItemStack armor : player.inventory.armorInventory) {
+            if (!armor.isEmpty() && armor.getItem().getClass().getName().endsWith("ItemSpaceSuitLight")) {
                 cir.setReturnValue(false);
                 return;
             }

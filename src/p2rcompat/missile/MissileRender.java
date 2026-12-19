@@ -13,26 +13,26 @@ final class MissileRender extends Render<EntityMissile> {
 
     MissileRender(RenderManager manager) {
         super(manager);
-        field_76989_e = 0.5F;
+        shadowSize = 0.5F;
     }
 
     @Override
-    public ResourceLocation func_110775_a(EntityMissile entity) {
-        return TextureMap.field_110575_b;
+    public ResourceLocation getEntityTexture(EntityMissile entity) {
+        return TextureMap.LOCATION_BLOCKS_TEXTURE;
     }
 
     @Override
-    public void func_76986_a(EntityMissile entity, double x, double y, double z, float yaw, float partialTicks) {
-        float pitch = entity.field_70127_C + (entity.field_70125_A - entity.field_70127_C) * partialTicks;
-        GlStateManager.func_179101_C();
-        GlStateManager.func_179094_E();
-        GlStateManager.func_179109_b((float) x, (float) y + entity.getRenderOffsetY(), (float) z);
-        GlStateManager.func_179152_a(0.4F, 0.4F, 0.4F);
-        GlStateManager.func_179114_b(180.0F - yaw, 0.0F, 1.0F, 0.0F);
-        GlStateManager.func_179114_b(-pitch, 0.0F, 0.0F, 1.0F);
-        GlStateManager.func_179103_j(Minecraft.func_71379_u() ? 7425 : 7424);
+    public void doRender(EntityMissile entity, double x, double y, double z, float yaw, float partialTicks) {
+        float pitch = entity.prevRotationPitch + (entity.rotationPitch - entity.prevRotationPitch) * partialTicks;
+        GlStateManager.disableRescaleNormal();
+        GlStateManager.pushMatrix();
+        GlStateManager.translate((float) x, (float) y + entity.getRenderOffsetY(), (float) z);
+        GlStateManager.scale(0.4F, 0.4F, 0.4F);
+        GlStateManager.rotate(180.0F - yaw, 0.0F, 1.0F, 0.0F);
+        GlStateManager.rotate(-pitch, 0.0F, 0.0F, 1.0F);
+        GlStateManager.shadeModel(Minecraft.isAmbientOcclusionEnabled() ? 7425 : 7424);
         MissileLook.draw(entity.shownWarhead());
-        GlStateManager.func_179121_F();
-        RenderHelper.func_74519_b();
+        GlStateManager.popMatrix();
+        RenderHelper.enableStandardItemLighting();
     }
 }

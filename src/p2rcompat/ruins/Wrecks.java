@@ -16,8 +16,8 @@ final class Wrecks {
 
     private Wrecks() {}
 
-    static final IBlockState AIR = Blocks.field_150350_a.func_176223_P();
-    static IBlockState bars() { return Blocks.field_150411_aY.func_176223_P(); }
+    static final IBlockState AIR = Blocks.AIR.getDefaultState();
+    static IBlockState bars() { return Blocks.IRON_BARS.getDefaultState(); }
 
     static void set(World w, int x, int y, int z, IBlockState s) { SpaceRuins.set(w, x, y, z, s); }
 

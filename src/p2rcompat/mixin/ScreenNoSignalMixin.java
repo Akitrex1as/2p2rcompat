@@ -59,15 +59,15 @@ public abstract class ScreenNoSignalMixin {
         if (!SatelliteMap.mapUnlocked(dim)) { p2rcompat$static(ci); return; }
         CelestialBody body = SatelliteMap.bodyOf(dim);
         if (body == null || body.getBodyIcon() == null) return;   // Earth: Galacticraft's own globe of this world
-        GlStateManager.func_179094_E();
-        GlStateManager.func_179109_b(sizeX / 2.0F, sizeY / 2.0F, 0.0F);
+        GlStateManager.pushMatrix();
+        GlStateManager.translate(sizeX / 2.0F, sizeY / 2.0F, 0.0F);
         RenderPlanet.renderPlanet(body.getBodyIcon(), Math.min(sizeX, sizeY) - 0.2F, ticks, 45.0F);
-        GlStateManager.func_179121_F();
+        GlStateManager.popMatrix();
         ci.cancel();
     }
 
     private void p2rcompat$static(CallbackInfo ci) {
-        renderEngine.func_110577_a(SatelliteMap.noSignal());
+        renderEngine.bindTexture(SatelliteMap.noSignal());
         draw2DTexture();
         ci.cancel();
     }

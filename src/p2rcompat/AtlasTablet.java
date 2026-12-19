@@ -21,21 +21,21 @@ public final class AtlasTablet {
     private AtlasTablet() {}
 
     public static boolean active() {
-        EntityPlayerSP player = Minecraft.func_71410_x().field_71439_g;
+        EntityPlayerSP player = Minecraft.getMinecraft().player;
         return player != null && GameStageHelper.hasStage(player, STAGE);
     }
 
     /** antiqueatlas:textures/<path> -> p2rcompat:textures/atlas_tablet/<path> when that file exists, else unchanged */
     public static ResourceLocation swap(ResourceLocation loc) {
-        if (loc == null || !"antiqueatlas".equals(loc.func_110624_b()) || !active()) return loc;
+        if (loc == null || !"antiqueatlas".equals(loc.getNamespace()) || !active()) return loc;
         ResourceLocation to = SWAPS.get(loc);
         if (to == null) {
-            String path = loc.func_110623_a();
+            String path = loc.getPath();
             to = loc;
             if (path.startsWith("textures/")) {
                 ResourceLocation cand = new ResourceLocation("p2rcompat", "textures/atlas_tablet/" + path.substring("textures/".length()));
                 try {
-                    if (Minecraft.func_71410_x().func_110442_L().func_110536_a(cand) != null) to = cand;
+                    if (Minecraft.getMinecraft().getResourceManager().getResource(cand) != null) to = cand;
                 } catch (Exception missing) {
                     // no tablet version of this texture: keep the original
                 }
@@ -47,10 +47,10 @@ public final class AtlasTablet {
 
     /** name of a filled atlas: «Планшет-карта #3» */
     public static String name(int id) {
-        return I18n.func_135052_a("item.p2rcompat.tablet_map.name") + " #" + id;
+        return I18n.format("item.p2rcompat.tablet_map.name") + " #" + id;
     }
 
     public static String emptyName() {
-        return I18n.func_135052_a("item.p2rcompat.tablet_map_empty.name");
+        return I18n.format("item.p2rcompat.tablet_map_empty.name");
     }
 }

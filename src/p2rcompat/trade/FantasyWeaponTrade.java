@@ -59,16 +59,16 @@ final class FantasyWeaponTrade implements EntityVillager.ITradeList {
     };
 
     @Override
-    public void func_190888_a(IMerchant merchant, MerchantRecipeList recipes, Random random) {
+    public void addMerchantRecipe(IMerchant merchant, MerchantRecipeList recipes, Random random) {
         if (random.nextFloat() >= CHANCE) {
             return;
         }
         String[] weapon = WEAPONS[random.nextInt(WEAPONS.length)];
-        ItemStack stack = new ItemStack(Item.func_111206_d(weapon[1]));
-        stack.func_151001_c(weapon[0]);
-        EnchantmentHelper.func_77504_a(random, stack, MIN_LEVEL + random.nextInt(LEVEL_SPREAD), false);
+        ItemStack stack = new ItemStack(Item.getByNameOrId(weapon[1]));
+        stack.setStackDisplayName(weapon[0]);
+        EnchantmentHelper.addRandomEnchantment(random, stack, MIN_LEVEL + random.nextInt(LEVEL_SPREAD), false);
         int emeralds = Integer.parseInt(weapon[2]) + random.nextInt(PRICE_SPREAD);
-        ItemStack price = new ItemStack(Item.func_111206_d("minecraft:emerald"), emeralds);
+        ItemStack price = new ItemStack(Item.getByNameOrId("minecraft:emerald"), emeralds);
         recipes.add(new MerchantRecipe(price, stack));
     }
 }

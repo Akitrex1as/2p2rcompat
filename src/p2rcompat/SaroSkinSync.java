@@ -49,7 +49,7 @@ public final class SaroSkinSync {
 
         @SubscribeEvent
         public void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
-            due.put(event.player.func_110124_au(), tick + DELAY);
+            due.put(event.player.getUniqueID(), tick + DELAY);
         }
 
         @SubscribeEvent
@@ -65,7 +65,7 @@ public final class SaroSkinSync {
             if (server == null) {
                 return;
             }
-            List<EntityPlayerMP> online = new ArrayList<>(server.func_184103_al().func_181057_v());
+            List<EntityPlayerMP> online = new ArrayList<>(server.getPlayerList().getPlayers());
             for (Iterator<Map.Entry<UUID, Integer>> it = due.entrySet().iterator(); it.hasNext(); ) {
                 Map.Entry<UUID, Integer> entry = it.next();
                 if (entry.getValue() > tick) {
@@ -82,7 +82,7 @@ public final class SaroSkinSync {
         /** Null when the player has left again. */
         private static EntityPlayerMP find(UUID id, List<EntityPlayerMP> online) {
             for (EntityPlayerMP player : online) {
-                if (id.equals(player.func_110124_au())) {
+                if (id.equals(player.getUniqueID())) {
                     return player;
                 }
             }
@@ -116,9 +116,9 @@ public final class SaroSkinSync {
                 if (file == null || !file.isFile()) {
                     return null;
                 }
-                return new SkinSyncPacket(player.func_110124_au(), name, true, Files.readAllBytes(file.toPath()));
+                return new SkinSyncPacket(player.getUniqueID(), name, true, Files.readAllBytes(file.toPath()));
             } catch (Exception e) {
-                System.out.println("[2P2Rcompat] Could not send the skin of " + player.func_70005_c_() + ": " + e);
+                System.out.println("[2P2Rcompat] Could not send the skin of " + player.getName() + ": " + e);
                 return null;
             }
         }

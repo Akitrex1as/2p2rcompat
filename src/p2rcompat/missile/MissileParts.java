@@ -40,19 +40,19 @@ public final class MissileParts {
 
     static ItemStack stack(Object[] part) {
         Item it = net.minecraftforge.fml.common.registry.ForgeRegistries.ITEMS.getValue(new ResourceLocation((String) part[0]));
-        return it == null ? ItemStack.field_190927_a : new ItemStack(it, 1, (Integer) part[1]);
+        return it == null ? ItemStack.EMPTY : new ItemStack(it, 1, (Integer) part[1]);
     }
 
     /** The tier the item gives in that slot; 0 if it is not a missile part for that slot. */
     private static int tier(int index, ItemStack stack) {
-        if (stack == null || stack.func_190926_b()) return 0;
-        if (index == KEY) return Missiles.schematic != null && stack.func_77973_b() == Missiles.schematic ? 1 : 0;
+        if (stack == null || stack.isEmpty()) return 0;
+        if (index == KEY) return Missiles.schematic != null && stack.getItem() == Missiles.schematic ? 1 : 0;
         if (index == WARHEAD) return Warheads.of(stack) != null ? 1 : 0;
         Object[][] kind = kind(index);
         if (kind == null) return 0;
         for (Object[] part : kind) {
             ItemStack want = stack(part);
-            if (!want.func_190926_b() && stack.func_77973_b() == want.func_77973_b() && stack.func_77960_j() == want.func_77960_j()) {
+            if (!want.isEmpty() && stack.getItem() == want.getItem() && stack.getMetadata() == want.getMetadata()) {
                 return (Integer) part[2];
             }
         }
@@ -66,20 +66,20 @@ public final class MissileParts {
 
     /** The missile the assembler's matrix makes; empty if it is not a missile. */
     public static ItemStack match(IInventory matrix) {
-        if (Missiles.missile == null || matrix.func_70302_i_() < 14) return ItemStack.field_190927_a;
+        if (Missiles.missile == null || matrix.getSizeInventory() < 14) return ItemStack.EMPTY;
         int tier = MissileItem.TIERS;
         for (int i = 2; i <= WARHEAD; i++) {
-            int t = tier(i, matrix.func_70301_a(i));
-            if (t == 0) return ItemStack.field_190927_a;
+            int t = tier(i, matrix.getStackInSlot(i));
+            if (t == 0) return ItemStack.EMPTY;
             if (kind(i) == PLATE) tier = Math.min(tier, t);
         }
-        for (int i = WARHEAD + 1; i < matrix.func_70302_i_(); i++) {
-            if (!matrix.func_70301_a(i).func_190926_b()) return ItemStack.field_190927_a;
+        for (int i = WARHEAD + 1; i < matrix.getSizeInventory(); i++) {
+            if (!matrix.getStackInSlot(i).isEmpty()) return ItemStack.EMPTY;
         }
         for (int i = 0; i < 2; i++) {
-            if (!matrix.func_70301_a(i).func_190926_b()) return ItemStack.field_190927_a;
+            if (!matrix.getStackInSlot(i).isEmpty()) return ItemStack.EMPTY;
         }
-        Block tnt = Warheads.of(matrix.func_70301_a(WARHEAD));
+        Block tnt = Warheads.of(matrix.getStackInSlot(WARHEAD));
         return MissileItem.create(tier, String.valueOf(tnt.getRegistryName()));
     }
 
@@ -90,14 +90,14 @@ public final class MissileParts {
             ItemStack plate = stack(PLATE[tier - 1]);
             galaxyspace.systems.SolarSystem.planets.overworld.recipes.RocketAssemblyRecipes.addShapelessRecipe(
                     MissileItem.create(tier, "minecraft:tnt"),
-                    stack(NOSE[0]), plate, plate.func_77946_l(), stack(ENGINE[0]), stack(BOOSTER[0]), stack(BOOSTER[0]),
-                    stack(FIN[0]), stack(FIN[0]), new ItemStack(Missiles.schematic), new ItemStack(Block.func_149684_b("minecraft:tnt")));
+                    stack(NOSE[0]), plate, plate.copy(), stack(ENGINE[0]), stack(BOOSTER[0]), stack(BOOSTER[0]),
+                    stack(FIN[0]), stack(FIN[0]), new ItemStack(Missiles.schematic), new ItemStack(Block.getBlockFromName("minecraft:tnt")));
         }
     }
 
     /** The stack's tag, created if missing. */
     static NBTTagCompound tag(ItemStack stack) {
-        if (!stack.func_77942_o()) stack.func_77982_d(new NBTTagCompound());
-        return stack.func_77978_p();
+        if (!stack.hasTagCompound()) stack.setTagCompound(new NBTTagCompound());
+        return stack.getTagCompound();
     }
 }

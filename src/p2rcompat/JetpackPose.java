@@ -43,9 +43,9 @@ public final class JetpackPose {
         }
         float target = 0.0F;
         if (flying) {
-            double mx = player.field_70165_t - player.field_70169_q;
-            double my = player.field_70163_u - player.field_70167_r;
-            double mz = player.field_70161_v - player.field_70166_s;
+            double mx = player.posX - player.prevPosX;
+            double my = player.posY - player.prevPosY;
+            double mz = player.posZ - player.prevPosZ;
             double speed = Math.sqrt(mx * mx + my * my + mz * mz) * 20.0;
             if (speed >= FLIGHT) {
                 double horizontal = Math.sqrt(mx * mx + mz * mz);
@@ -65,31 +65,31 @@ public final class JetpackPose {
         float x = (float) event.getX();
         float y = (float) event.getY() + PIVOT;
         float z = (float) event.getZ();
-        GlStateManager.func_179094_E();
-        GlStateManager.func_179109_b(x, y, z);
+        GlStateManager.pushMatrix();
+        GlStateManager.translate(x, y, z);
         // tip the head toward the heading: about the axis up x heading
-        GlStateManager.func_179114_b(pose[0], (float) Math.cos(pose[1]), 0.0F, (float) Math.sin(pose[1]));
-        GlStateManager.func_179109_b(-x, -y, -z);
+        GlStateManager.rotate(pose[0], (float) Math.cos(pose[1]), 0.0F, (float) Math.sin(pose[1]));
+        GlStateManager.translate(-x, -y, -z);
         pushed = true;
     }
 
     @SubscribeEvent
     public void onPost(RenderPlayerEvent.Post event) {
         if (pushed) {
-            GlStateManager.func_179121_F();
+            GlStateManager.popMatrix();
             pushed = false;
         }
     }
 
     private static boolean flying(EntityPlayer player) {
-        if (player == Minecraft.func_71410_x().field_71439_g) {
+        if (player == Minecraft.getMinecraft().player) {
             return JetpackFlight.cruise;
         }
-        if (player.field_70122_E) {
+        if (player.onGround) {
             return false;
         }
-        ItemStack chest = player.func_184582_a(EntityEquipmentSlot.CHEST);
-        return chest != null && !chest.func_190926_b() && chest.func_77973_b() instanceof IJetpackArmor
-                && ((IJetpackArmor) chest.func_77973_b()).isActivated(chest);
+        ItemStack chest = player.getItemStackFromSlot(EntityEquipmentSlot.CHEST);
+        return chest != null && !chest.isEmpty() && chest.getItem() instanceof IJetpackArmor
+                && ((IJetpackArmor) chest.getItem()).isActivated(chest);
     }
 }

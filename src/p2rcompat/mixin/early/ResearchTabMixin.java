@@ -13,9 +13,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(value = GuiScreenAdvancements.class, remap = false)
 public abstract class ResearchTabMixin {
-    @Inject(method = "func_191931_a", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "rootAdvancementAdded", at = @At("HEAD"), cancellable = true)
     private void p2rcompat$skipResearchTab(Advancement root, CallbackInfo ci) {
-        if ("triumph:research/root".equals(root.func_192067_g().toString())) {
+        if ("triumph:research/root".equals(root.getId().toString())) {
             ci.cancel();
         }
     }

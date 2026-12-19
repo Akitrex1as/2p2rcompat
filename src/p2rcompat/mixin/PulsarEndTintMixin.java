@@ -16,8 +16,8 @@ public abstract class PulsarEndTintMixin {
     // Pulsar 0.7.3: tintAbgr(IDDD)I only delegates here, and the Celeritas renderer and particles call this one directly
     @Inject(method = "tintAbgr(IDDD[F)I", at = @At("HEAD"), cancellable = true)
     private static void p2rcompat$neutralInEnd(int color, double x, double y, double z, float[] dyn, CallbackInfoReturnable<Integer> cir) {
-        WorldClient world = Minecraft.func_71410_x().field_71441_e;
-        if (world != null && world.field_73011_w.getDimension() == 1) {
+        WorldClient world = Minecraft.getMinecraft().world;
+        if (world != null && world.provider.getDimension() == 1) {
             cir.setReturnValue(color);
         }
     }

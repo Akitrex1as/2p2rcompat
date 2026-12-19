@@ -14,10 +14,10 @@ import java.util.List;
 @Mixin(targets = "net.minecraft.server.MinecraftServer", remap = false)
 public abstract class MinecraftServerTabCompleteMixin {
 
-    @Redirect(method = "func_184104_a", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/command/ICommandManager;func_180524_a(Lnet/minecraft/command/ICommandSender;Ljava/lang/String;Lnet/minecraft/util/math/BlockPos;)Ljava/util/List;"))
+    @Redirect(method = "getTabCompletions", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/command/ICommandManager;getTabCompletions(Lnet/minecraft/command/ICommandSender;Ljava/lang/String;Lnet/minecraft/util/math/BlockPos;)Ljava/util/List;"))
     private List<String> p2rcompat$ignoreNullCompletions(ICommandManager manager, ICommandSender sender, String input, BlockPos pos) {
-        List<String> completions = manager.func_180524_a(sender, input, pos);
+        List<String> completions = manager.getTabCompletions(sender, input, pos);
         return completions != null ? completions : Collections.emptyList();
     }
 }

@@ -48,14 +48,14 @@ public final class VisualEffectsScreen extends GuiScreen {
     }
 
     @Override
-    public void func_73866_w_() {                                                       // initGui
-        field_146292_n.clear();
-        int x = field_146294_l / 2, y = field_146295_m / 6;
-        field_146292_n.add(new GuiButton(ALL, x - 155, y, 310, 20, ""));
+    public void initGui() {
+        buttonList.clear();
+        int x = width / 2, y = height / 6;
+        buttonList.add(new GuiButton(ALL, x - 155, y, 310, 20, ""));
         for (int i = 0; i < NAMES.length; i++) {
-            field_146292_n.add(new GuiButton(FIRST + i, i % 2 == 0 ? x - 155 : x + 5, y + 32 + i / 2 * 24, 150, 20, ""));
+            buttonList.add(new GuiButton(FIRST + i, i % 2 == 0 ? x - 155 : x + 5, y + 32 + i / 2 * 24, 150, 20, ""));
         }
-        field_146292_n.add(new GuiButton(DONE, x - 100, y + 140, 200, 20, I18n.func_135052_a("gui.done")));
+        buttonList.add(new GuiButton(DONE, x - 100, y + 140, 200, 20, I18n.format("gui.done")));
         label();
     }
 
@@ -65,23 +65,23 @@ public final class VisualEffectsScreen extends GuiScreen {
             all++;
             if (h.enabled) on++;
         }
-        for (GuiButton b : field_146292_n) {
-            if (b.field_146127_k == ALL) {
-                b.field_146126_j = I18n.func_135052_a("p2rcompat.effects.all") + ": "
-                        + I18n.func_135052_a(on == all ? "options.on" : on == 0 ? "options.off" : "p2rcompat.effects.some");
-            } else if (b.field_146127_k >= FIRST) {
-                int i = b.field_146127_k - FIRST;
-                b.field_146126_j = I18n.func_135052_a("p2rcompat.effects." + NAMES[i]) + ": "
-                        + I18n.func_135052_a(handler(i).enabled ? "options.on" : "options.off");
+        for (GuiButton b : buttonList) {
+            if (b.id == ALL) {
+                b.displayString = I18n.format("p2rcompat.effects.all") + ": "
+                        + I18n.format(on == all ? "options.on" : on == 0 ? "options.off" : "p2rcompat.effects.some");
+            } else if (b.id >= FIRST) {
+                int i = b.id - FIRST;
+                b.displayString = I18n.format("p2rcompat.effects." + NAMES[i]) + ": "
+                        + I18n.format(handler(i).enabled ? "options.on" : "options.off");
             }
         }
     }
 
     @Override
-    public void func_146284_a(GuiButton button) {                                       // actionPerformed
-        int id = button.field_146127_k;
+    public void actionPerformed(GuiButton button) {
+        int id = button.id;
         if (id == DONE) {
-            field_146297_k.func_147108_a(parent);
+            mc.displayGuiScreen(parent);
             return;
         }
         if (id == ALL) {
@@ -117,14 +117,14 @@ public final class VisualEffectsScreen extends GuiScreen {
     }
 
     @Override
-    public void func_73863_a(int mouseX, int mouseY, float partial) {                   // drawScreen
-        func_146276_q_();
-        func_73732_a(field_146289_q, I18n.func_135052_a("p2rcompat.effects.title"), field_146294_l / 2, 15, 0xFFFFFF);
-        super.func_73863_a(mouseX, mouseY, partial);
-        for (GuiButton b : field_146292_n) {
-            if (b.field_146127_k < FIRST || mouseX < b.field_146128_h || mouseY < b.field_146129_i
-                    || mouseX >= b.field_146128_h + b.field_146120_f || mouseY >= b.field_146129_i + 20) continue;
-            func_146283_a(field_146289_q.func_78271_c(I18n.func_135052_a("p2rcompat.effects." + NAMES[b.field_146127_k - FIRST] + ".tip"), 200),
+    public void drawScreen(int mouseX, int mouseY, float partial) {
+        drawDefaultBackground();
+        drawCenteredString(fontRenderer, I18n.format("p2rcompat.effects.title"), width / 2, 15, 0xFFFFFF);
+        super.drawScreen(mouseX, mouseY, partial);
+        for (GuiButton b : buttonList) {
+            if (b.id < FIRST || mouseX < b.x || mouseY < b.y
+                    || mouseX >= b.x + b.width || mouseY >= b.y + 20) continue;
+            drawHoveringText(fontRenderer.listFormattedStringToWidth(I18n.format("p2rcompat.effects." + NAMES[b.id - FIRST] + ".tip"), 200),
                     mouseX, mouseY);
         }
     }
@@ -136,22 +136,22 @@ public final class VisualEffectsScreen extends GuiScreen {
             GuiScreen s = event.getGui();
             if (s == null || !"net.minecraft.client.gui.GuiOptions".equals(s.getClass().getName())) return;
             List<GuiButton> buttons = (List<GuiButton>) event.getButtonList();
-            int x = s.field_146294_l / 2 + 5, y = s.field_146295_m / 6 + 114;
+            int x = s.width / 2 + 5, y = s.height / 6 + 114;
             for (GuiButton b : buttons) {
-                if (b.field_146125_m && b.field_146128_h < x + 150 && b.field_146128_h + b.field_146120_f > x
-                        && Math.abs(b.field_146129_i - y) < 20) {
+                if (b.visible && b.x < x + 150 && b.x + b.width > x
+                        && Math.abs(b.y - y) < 20) {
                     y += 24;                                                            // taken after all: the gap above "Done"
                     break;
                 }
             }
-            buttons.add(new GuiButton(OPEN, x, y, 150, 20, I18n.func_135052_a("p2rcompat.effects.open")));
+            buttons.add(new GuiButton(OPEN, x, y, 150, 20, I18n.format("p2rcompat.effects.open")));
         }
 
         @SubscribeEvent
         public void onClick(GuiScreenEvent.ActionPerformedEvent.Post event) {
             GuiScreen s = event.getGui();
-            if (event.getButton().field_146127_k == OPEN && "net.minecraft.client.gui.GuiOptions".equals(s.getClass().getName())) {
-                s.field_146297_k.func_147108_a(new VisualEffectsScreen(s));
+            if (event.getButton().id == OPEN && "net.minecraft.client.gui.GuiOptions".equals(s.getClass().getName())) {
+                s.mc.displayGuiScreen(new VisualEffectsScreen(s));
             }
         }
     }

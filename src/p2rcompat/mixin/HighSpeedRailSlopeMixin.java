@@ -31,18 +31,18 @@ public abstract class HighSpeedRailSlopeMixin {
         if (!HighSpeedRail.is(this)) {
             return;
         }
-        IBlockState state = world.func_180495_p(pos);
-        if (!state.func_177229_b(BlockRailPowered.field_176568_b).func_177018_c()) {
+        IBlockState state = world.getBlockState(pos);
+        if (!state.getValue(BlockRailPowered.SHAPE).isAscending()) {
             return;
         }
         ci.cancel();
-        if (!state.func_177229_b(BlockRailPowered.field_176569_M).booleanValue()) {
+        if (!state.getValue(BlockRailPowered.POWERED).booleanValue()) {
             return;
         }
-        double speed = Math.sqrt(cart.field_70159_w * cart.field_70159_w + cart.field_70179_y * cart.field_70179_y);
+        double speed = Math.sqrt(cart.motionX * cart.motionX + cart.motionZ * cart.motionZ);
         if (speed > 0.01) {
-            cart.field_70159_w += cart.field_70159_w / speed * 0.06;
-            cart.field_70179_y += cart.field_70179_y / speed * 0.06;
+            cart.motionX += cart.motionX / speed * 0.06;
+            cart.motionZ += cart.motionZ / speed * 0.06;
         }
     }
 }

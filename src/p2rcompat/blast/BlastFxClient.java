@@ -55,13 +55,13 @@ public final class BlastFxClient {
 
     /** From the network thread: queued for the client thread. */
     static void receive(byte kind, int id, double x, double y, double z, float size, float radius) {
-        Minecraft mc = Minecraft.func_71410_x();
-        mc.func_152344_a(() -> INSTANCE.handle(kind, id, x, y, z, size, radius));
+        Minecraft mc = Minecraft.getMinecraft();
+        mc.addScheduledTask(() -> INSTANCE.handle(kind, id, x, y, z, size, radius));
     }
 
     private void handle(byte kind, int id, double x, double y, double z, float size, float radius) {
-        Minecraft mc = Minecraft.func_71410_x();
-        if (mc.field_71441_e == null || broken) return;
+        Minecraft mc = Minecraft.getMinecraft();
+        if (mc.world == null || broken) return;
         if (kind == BlastFxNet.SETTLED) {
             for (Cover c : covers) c.settled(id);
             return;
@@ -184,8 +184,8 @@ public final class BlastFxClient {
             }
             if (burst || age - settledAt <= hold()) {
                 if ((age & 3) == 1) {
-                    World w = Minecraft.func_71410_x().field_71441_e;
-                    smokeLight = w.func_175626_b(new BlockPos(x, y + radius + 1, z), 0);
+                    World w = Minecraft.getMinecraft().world;
+                    smokeLight = w.getCombinedLight(new BlockPos(x, y + radius + 1, z), 0);
                 }
                 int n = room((int) Math.ceil(target(h) * 1.4 / 28.0));
                 for (int i = 0; i < n; i++) spawn(true, h);
@@ -247,9 +247,9 @@ public final class BlastFxClient {
         /** Far away the blast is heard when its front gets there (close by, the explosion's own sound plays). */
         private void boom() {
             if (boomed) return;
-            Entity view = Minecraft.func_71410_x().func_175606_aa();
+            Entity view = Minecraft.getMinecraft().getRenderViewEntity();
             if (view == null) return;
-            double d = Math.sqrt(view.func_70092_e(x, y, z));
+            double d = Math.sqrt(view.getDistanceSq(x, y, z));
             if ((age - lastJoin) * FRONT < d) return;
             boomed = true;
             double reach = radius * 12 + 48;
@@ -258,8 +258,8 @@ public final class BlastFxClient {
                     .getValue(new ResourceLocation("minecraft", "entity.generic.explode"));
             if (sound != null) {
                 float vol = (float) Math.max(0.3, Math.min(4.0, 4.0 * (1 - d / reach)));
-                Minecraft.func_71410_x().field_71441_e.func_184134_a(view.field_70165_t, view.field_70163_u,
-                        view.field_70161_v, sound, SoundCategory.BLOCKS, vol, 0.5F + rand.nextFloat() * 0.1F, false);
+                Minecraft.getMinecraft().world.playSound(view.posX, view.posY,
+                        view.posZ, sound, SoundCategory.BLOCKS, vol, 0.5F + rand.nextFloat() * 0.1F, false);
             }
         }
 
@@ -276,13 +276,13 @@ public final class BlastFxClient {
     @SubscribeEvent
     public void tick(TickEvent.ClientTickEvent event) {
         if (event.phase != TickEvent.Phase.END) return;
-        Minecraft mc = Minecraft.func_71410_x();
-        if (mc.field_71441_e != lastWorld) {
+        Minecraft mc = Minecraft.getMinecraft();
+        if (mc.world != lastWorld) {
             covers.clear();
             puffCount = 0;
-            lastWorld = mc.field_71441_e;
+            lastWorld = mc.world;
         }
-        if (covers.isEmpty() || mc.func_147113_T()) return;
+        if (covers.isEmpty() || mc.isGamePaused()) return;
         try {
             for (Iterator<Cover> it = covers.iterator(); it.hasNext(); ) {
                 Cover c = it.next();
@@ -310,15 +310,15 @@ public final class BlastFxClient {
     }
 
     private void drawPuffs(float pt) {
-        Minecraft mc = Minecraft.func_71410_x();
-        Entity view = mc.func_175606_aa();
+        Minecraft mc = Minecraft.getMinecraft();
+        Entity view = mc.getRenderViewEntity();
         if (view == null) return;
-        double cx = view.field_70142_S + (view.field_70165_t - view.field_70142_S) * pt;
-        double cy = view.field_70137_T + (view.field_70163_u - view.field_70137_T) * pt;
-        double cz = view.field_70136_U + (view.field_70161_v - view.field_70136_U) * pt;
+        double cx = view.lastTickPosX + (view.posX - view.lastTickPosX) * pt;
+        double cy = view.lastTickPosY + (view.posY - view.lastTickPosY) * pt;
+        double cz = view.lastTickPosZ + (view.posZ - view.lastTickPosZ) * pt;
         // camera-facing axes, as vanilla particles face the camera
-        float yawDeg = view.field_70177_z, pitchDeg = view.field_70125_A;
-        if (mc.field_71474_y.field_74320_O == 2) {
+        float yawDeg = view.rotationYaw, pitchDeg = view.rotationPitch;
+        if (mc.gameSettings.thirdPersonView == 2) {
             yawDeg += 180.0F;
             pitchDeg = -pitchDeg;
         }
@@ -338,13 +338,13 @@ public final class BlastFxClient {
         GL11.glDepthMask(true);
         GL11.glEnable(2929);   // GL_DEPTH_TEST
         GL11.glEnable(GL11.GL_TEXTURE_2D);
-        float sun = mc.field_71441_e.func_72971_b(pt);
-        Tessellator tes = Tessellator.func_178181_a();
-        BufferBuilder buf = tes.func_178180_c();
+        float sun = mc.world.getSunBrightness(pt);
+        Tessellator tes = Tessellator.getInstance();
+        BufferBuilder buf = tes.getBuffer();
         for (int pass = 0; pass < 2; pass++) {
             boolean smoke = pass == 1;
-            mc.func_110434_K().func_110577_a(smoke ? PARTICLES : EXPLOSION);
-            buf.func_181668_a(GL11.GL_QUADS, DefaultVertexFormats.field_181704_d);
+            mc.getTextureManager().bindTexture(smoke ? PARTICLES : EXPLOSION);
+            buf.begin(GL11.GL_QUADS, DefaultVertexFormats.PARTICLE_POSITION_TEX_COLOR_LMAP);
             for (Cover c : covers) {
                 // the lightmap may be off at this point of the frame, so smoke is shaded by its colour, as bright
                 // as the open air over the crater (the light inside is still being worked out); explosions glow
@@ -377,17 +377,17 @@ public final class BlastFxClient {
                     double ax = rx * h, az = rz * h;                       // right
                     double bx = ux * h, by = uy * h, bz = uz * h;          // up
                     float g = p.grey * shade;
-                    buf.func_181662_b(x - ax - bx, y - by, z - az - bz).func_187315_a(u1, v1).func_181666_a(g, g, g, 1.0F).func_187314_a(sky, block).func_181675_d();
-                    buf.func_181662_b(x - ax + bx, y + by, z - az + bz).func_187315_a(u1, v0).func_181666_a(g, g, g, 1.0F).func_187314_a(sky, block).func_181675_d();
-                    buf.func_181662_b(x + ax + bx, y + by, z + az + bz).func_187315_a(u0, v0).func_181666_a(g, g, g, 1.0F).func_187314_a(sky, block).func_181675_d();
-                    buf.func_181662_b(x + ax - bx, y - by, z + az - bz).func_187315_a(u0, v1).func_181666_a(g, g, g, 1.0F).func_187314_a(sky, block).func_181675_d();
+                    buf.pos(x - ax - bx, y - by, z - az - bz).tex(u1, v1).color(g, g, g, 1.0F).lightmap(sky, block).endVertex();
+                    buf.pos(x - ax + bx, y + by, z - az + bz).tex(u1, v0).color(g, g, g, 1.0F).lightmap(sky, block).endVertex();
+                    buf.pos(x + ax + bx, y + by, z + az + bz).tex(u0, v0).color(g, g, g, 1.0F).lightmap(sky, block).endVertex();
+                    buf.pos(x + ax - bx, y - by, z + az - bz).tex(u0, v1).color(g, g, g, 1.0F).lightmap(sky, block).endVertex();
                 }
             }
-            tes.func_78381_a();
+            tes.draw();
         }
-        OpenGlHelper.func_77475_a(OpenGlHelper.field_77476_b, lastX, lastY);
+        OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, lastX, lastY);
         GL11.glPopAttrib();
-        mc.func_110434_K().func_110577_a(net.minecraft.client.renderer.texture.TextureMap.field_110575_b);
+        mc.getTextureManager().bindTexture(net.minecraft.client.renderer.texture.TextureMap.LOCATION_BLOCKS_TEXTURE);
     }
 
     private void fail(Throwable t) {

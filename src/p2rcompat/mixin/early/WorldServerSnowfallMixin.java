@@ -11,11 +11,11 @@ import p2rcompat.SnowSteps;
 @Mixin(targets = "net.minecraft.world.WorldServer", remap = false)
 public abstract class WorldServerSnowfallMixin {
 
-    @Redirect(method = "func_147456_g", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/world/WorldServer;func_175708_f(Lnet/minecraft/util/math/BlockPos;Z)Z"),
+    @Redirect(method = "updateBlocks", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/WorldServer;canSnowAt(Lnet/minecraft/util/math/BlockPos;Z)Z"),
             require = 0)
     private boolean p2rcompat$snowOnSteps(WorldServer world, BlockPos pos, boolean checkLight) {
-        if (world.func_175708_f(pos, checkLight)) {
+        if (world.canSnowAt(pos, checkLight)) {
             return true;
         }
         SnowSteps.snowfall(world, pos);

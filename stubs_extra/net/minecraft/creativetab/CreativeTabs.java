@@ -1,7 +1,7 @@
 package net.minecraft.creativetab;
 
 public abstract class CreativeTabs {
-    public static net.minecraft.creativetab.CreativeTabs field_78030_b;
-    public static net.minecraft.creativetab.CreativeTabs field_78029_e;
-    public static net.minecraft.creativetab.CreativeTabs field_78037_j;
+    public static net.minecraft.creativetab.CreativeTabs BUILDING_BLOCKS;
+    public static net.minecraft.creativetab.CreativeTabs TRANSPORTATION;
+    public static net.minecraft.creativetab.CreativeTabs COMBAT;
 }

@@ -82,7 +82,7 @@ final class BlastPlan {
         this.size = size;
         this.maxReach = size * 1.3F / 0.22500001F * 0.3F + 1.0;
         for (int r = 0; r < RAYS; r++) {
-            power[r] = 0.7F + world.field_73012_v.nextFloat() * 0.6F;
+            power[r] = 0.7F + world.rand.nextFloat() * 0.6F;
         }
         moveTo(x, y, z);
     }
@@ -108,12 +108,12 @@ final class BlastPlan {
     }
 
     boolean contains(BlockPos pos) {
-        double dx = pos.func_177958_n() + 0.5 - x, dy = pos.func_177956_o() + 0.5 - y, dz = pos.func_177952_p() + 0.5 - z;
+        double dx = pos.getX() + 0.5 - x, dy = pos.getY() + 0.5 - y, dz = pos.getZ() + 0.5 - z;
         return dx * dx + dy * dy + dz * dz <= maxReach * maxReach;
     }
 
     void changed(BlockPos pos) {
-        changes.add(pos.func_177986_g());
+        changes.add(pos.toLong());
     }
 
     /** Sends the rays the pending changes touch back to be worked out. */
@@ -127,8 +127,8 @@ final class BlastPlan {
             return;
         }
         for (int c = 0; c < changes.size(); c++) {
-            BlockPos p = BlockPos.func_177969_a(changes.getLong(c));
-            double vx = p.func_177958_n() + 0.5 - x, vy = p.func_177956_o() + 0.5 - y, vz = p.func_177952_p() + 0.5 - z;
+            BlockPos p = BlockPos.fromLong(changes.getLong(c));
+            double vx = p.getX() + 0.5 - x, vy = p.getY() + 0.5 - y, vz = p.getZ() + 0.5 - z;
             double v2 = vx * vx + vy * vy + vz * vz;
             for (int r = 0; r < RAYS; r++) {
                 if (hits[r] == null) continue;
@@ -162,8 +162,8 @@ final class BlastPlan {
         applyChanges();
         for (int r = 0; r < RAYS; r++) {
             if (hits[r] != null && stoppedAt[r] != Long.MIN_VALUE) {
-                BlockPos p = BlockPos.func_177969_a(stoppedAt[r]);
-                if (loadedChunk(p.func_177958_n() >> 4, p.func_177952_p() >> 4) != null) {
+                BlockPos p = BlockPos.fromLong(stoppedAt[r]);
+                if (loadedChunk(p.getX() >> 4, p.getZ() >> 4) != null) {
                     hits[r] = null;
                     done--;
                 }
@@ -182,7 +182,7 @@ final class BlastPlan {
     }
 
     private Chunk loadedChunk(int cx, int cz) {
-        return world.func_72863_F().func_186026_b(cx, cz);
+        return world.getChunkProvider().getLoadedChunk(cx, cz);
     }
 
     /**
@@ -211,13 +211,13 @@ final class BlastPlan {
                     lastSy = -1;
                 }
                 if (chunk == null) {
-                    stop = new BlockPos(bx, by, bz).func_177986_g();
+                    stop = new BlockPos(bx, by, bz).toLong();
                     break;
                 }
                 if (by >> 4 != lastSy) {
                     lastSy = by >> 4;
-                    sec = chunk.func_76587_i()[lastSy];
-                    if (sec != null && sec.func_76663_a()) sec = null;
+                    sec = chunk.getBlockStorageArray()[lastSy];
+                    if (sec != null && sec.isEmpty()) sec = null;
                 }
                 if (sec == null) {
                     // empty section: air
@@ -227,15 +227,15 @@ final class BlastPlan {
                     steps++;
                     continue;
                 }
-                IBlockState state = sec.func_177485_a(bx & 15, by & 15, bz & 15);
-                if (state.func_185904_a() != Material.field_151579_a) {
+                IBlockState state = sec.get(bx & 15, by & 15, bz & 15);
+                if (state.getMaterial() != Material.AIR) {
                     BlockPos pos = new BlockPos(bx, by, bz);
                     float f2 = exploder != null
-                            ? exploder.func_180428_a(probe, world, pos, state)
-                            : state.func_177230_c().getExplosionResistance(world, pos, null, probe);
+                            ? exploder.getExplosionResistance(probe, world, pos, state)
+                            : state.getBlock().getExplosionResistance(world, pos, null, probe);
                     f -= (f2 + 0.3F) * 0.3F;
-                    if (f > 0.0F && (exploder == null || exploder.func_174816_a(probe, world, pos, state, f))) {
-                        out.add(pos.func_177986_g());
+                    if (f > 0.0F && (exploder == null || exploder.canExplosionDestroyBlock(probe, world, pos, state, f))) {
+                        out.add(pos.toLong());
                     }
                 }
             }

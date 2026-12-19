@@ -157,7 +157,7 @@ public class DiscoveryPlugin implements IModPlugin {
             List<String> keys = new ArrayList<>();
             if (options != null) {
                 for (ItemStack option : options) {
-                    if (option != null && !option.func_190926_b()) {
+                    if (option != null && !option.isEmpty()) {
                         keys.add(key(option));
                     }
                 }
@@ -170,9 +170,9 @@ public class DiscoveryPlugin implements IModPlugin {
     }
 
     private static String key(ItemStack stack) {
-        Item item = stack.func_77973_b();
-        int meta = stack.func_77960_j();
-        return item.getRegistryName() + (meta == WILDCARD ? ":*" : ":" + (item.func_77645_m() ? 0 : meta));
+        Item item = stack.getItem();
+        int meta = stack.getMetadata();
+        return item.getRegistryName() + (meta == WILDCARD ? ":*" : ":" + (item.isDamageable() ? 0 : meta));
     }
 
     private static String fluidKey(Fluid fluid) {
@@ -184,9 +184,9 @@ public class DiscoveryPlugin implements IModPlugin {
         if (event.phase != TickEvent.Phase.END || recipes == null) {
             return;
         }
-        Minecraft mc = Minecraft.func_71410_x();
-        EntityPlayerSP player = mc.field_71439_g;
-        NetHandlerPlayClient current = mc.func_147114_u();
+        Minecraft mc = Minecraft.getMinecraft();
+        EntityPlayerSP player = mc.player;
+        NetHandlerPlayClient current = mc.getConnection();
         if (player == null || current == null) {
             connection = null;
             return;
@@ -202,15 +202,15 @@ public class DiscoveryPlugin implements IModPlugin {
             restoreBookmarks();
         }
         trackBookmarks();
-        boolean creativeNow = player.field_71075_bZ.field_75098_d;
+        boolean creativeNow = player.capabilities.isCreativeMode;
         boolean changed = joined || creativeNow != creative;
         creative = creativeNow;
         if (!creative) {
             List<String> found = new ArrayList<>();
-            scan(player.field_71071_by.field_70462_a, found);
-            scan(player.field_71071_by.field_70460_b, found);
-            scan(player.field_71071_by.field_184439_c, found);
-            scan(player.field_71070_bA.func_75138_a(), found);
+            scan(player.inventory.mainInventory, found);
+            scan(player.inventory.armorInventory, found);
+            scan(player.inventory.offHandInventory, found);
+            scan(player.openContainer.getInventory(), found);
             see(player, found);
             if (!found.isEmpty()) {
                 save(found);
@@ -224,7 +224,7 @@ public class DiscoveryPlugin implements IModPlugin {
 
     private void scan(Collection<ItemStack> stacks, List<String> found) {
         for (ItemStack stack : stacks) {
-            if (!stack.func_190926_b()) {
+            if (!stack.isEmpty()) {
                 String key = key(stack);
                 if (remember(key)) {
                     found.add(key);
@@ -238,15 +238,15 @@ public class DiscoveryPlugin implements IModPlugin {
     }
 
     private void see(EntityPlayerSP player, List<String> found) {
-        Vec3d eyes = player.func_174824_e(1.0F);
-        Vec3d look = player.func_70676_i(1.0F);
-        Vec3d end = eyes.func_72441_c(look.field_72450_a * SIGHT, look.field_72448_b * SIGHT, look.field_72449_c * SIGHT);
-        RayTraceResult hit = player.field_70170_p.func_147447_a(eyes, end, true, false, false);
-        BlockPos pos = hit == null ? null : hit.func_178782_a();
+        Vec3d eyes = player.getPositionEyes(1.0F);
+        Vec3d look = player.getLook(1.0F);
+        Vec3d end = eyes.add(look.x * SIGHT, look.y * SIGHT, look.z * SIGHT);
+        RayTraceResult hit = player.world.rayTraceBlocks(eyes, end, true, false, false);
+        BlockPos pos = hit == null ? null : hit.getBlockPos();
         if (pos == null) {
             return;
         }
-        Fluid fluid = FluidRegistry.lookupFluidForBlock(player.field_70170_p.func_180495_p(pos).func_177230_c());
+        Fluid fluid = FluidRegistry.lookupFluidForBlock(player.world.getBlockState(pos).getBlock());
         if (fluid != null && remember(fluidKey(fluid))) {
             found.add(fluidKey(fluid));
         }
@@ -334,9 +334,9 @@ public class DiscoveryPlugin implements IModPlugin {
     private void load(Minecraft mc, EntityPlayerSP player) {
         known.clear();
         knownNames.clear();
-        String world = mc.func_71401_C() != null ? mc.func_71401_C().func_71270_I()
-                : mc.func_147104_D() != null ? mc.func_147104_D().field_78847_a : "server";
-        file = new File(new File(mc.field_71412_D, "p2r_discovery"), world.replaceAll("[^\\p{L}\\p{N}._-]", "_") + "-" + player.func_110124_au() + ".txt");
+        String world = mc.getIntegratedServer() != null ? mc.getIntegratedServer().getFolderName()
+                : mc.getCurrentServerData() != null ? mc.getCurrentServerData().serverName : "server";
+        file = new File(new File(mc.gameDir, "p2r_discovery"), world.replaceAll("[^\\p{L}\\p{N}._-]", "_") + "-" + player.getUniqueID() + ".txt");
         bookmarkFile = new File(file.getPath() + ".bookmarks");
         if (file.isFile()) {
             try {
@@ -429,9 +429,9 @@ public class DiscoveryPlugin implements IModPlugin {
     // JEI replaces the recipe book. Redstone++ has its own crafting screen, out of reach of the mods that remove the book
     @SubscribeEvent
     public void onScreenOpening(GuiScreenEvent.InitGuiEvent.Pre event) {
-        EntityPlayerSP player = Minecraft.func_71410_x().field_71439_g;
-        if (player != null && player.func_192035_E().func_192812_b()) {
-            player.func_192035_E().func_192813_a(false);
+        EntityPlayerSP player = Minecraft.getMinecraft().player;
+        if (player != null && player.getRecipeBook().isGuiOpen()) {
+            player.getRecipeBook().setGuiOpen(false);
         }
     }
 
@@ -440,7 +440,7 @@ public class DiscoveryPlugin implements IModPlugin {
         GuiScreen screen = event.getGui();
         if (!(screen instanceof GuiInventory) && screen.getClass().getName().contains("GuiCrafting")) {
             List<GuiButton> buttons = event.getButtonList();
-            buttons.removeIf(button -> button.field_146127_k == RECIPE_BUTTON);
+            buttons.removeIf(button -> button.id == RECIPE_BUTTON);
         }
     }
 

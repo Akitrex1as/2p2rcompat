@@ -12,6 +12,6 @@ final class ServerRules {
     /** Each player learns about planets on their own, so one player's advancements must not reach the others through chat. */
     static void apply() {
         MinecraftServer server = FMLCommonHandler.instance().getMinecraftServerInstance();
-        server.func_71218_a(0).func_82736_K().func_82764_b("announceAdvancements", "false");
+        server.getWorld(0).getGameRules().setOrCreateGameRule("announceAdvancements", "false");
     }
 }

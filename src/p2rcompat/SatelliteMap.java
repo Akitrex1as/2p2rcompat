@@ -85,7 +85,7 @@ public final class SatelliteMap {
     }
 
     private static List<String> missions() {
-        EntityPlayerSP player = Minecraft.func_71410_x().field_71439_g;
+        EntityPlayerSP player = Minecraft.getMinecraft().player;
         if (player == null || SpaceClientCapabilityHandler.PLAYER_SPACE_CLIENT_DATA == null) return null;
         PlayerClientSpaceData data = player.getCapability(SpaceClientCapabilityHandler.PLAYER_SPACE_CLIENT_DATA, null);
         return data == null ? null : data.getUnlockedMissions();

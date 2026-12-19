@@ -8,10 +8,10 @@ public abstract class TileBaseElectricBlock extends EnergyStorageTile {
     public abstract net.minecraft.util.EnumFacing getElectricInputDirection();
     public abstract net.minecraft.item.ItemStack getBatteryInSlot();
     public abstract net.minecraft.util.EnumFacing getFront();
-    public void func_73660_a() { }
+    public void update() { }
     public boolean getDisabled(int a0) { return false; }
     public java.util.EnumSet<net.minecraft.util.EnumFacing> getElectricalInputDirections() { return null; }
     public boolean canConnect(net.minecraft.util.EnumFacing a0, micdoodle8.mods.galacticraft.api.transmission.NetworkType a1) { return false; }
-    public net.minecraft.nbt.NBTTagCompound func_189515_b(net.minecraft.nbt.NBTTagCompound a0) { return null; }
-    public void func_145839_a(net.minecraft.nbt.NBTTagCompound a0) { }
+    public net.minecraft.nbt.NBTTagCompound writeToNBT(net.minecraft.nbt.NBTTagCompound a0) { return null; }
+    public void readFromNBT(net.minecraft.nbt.NBTTagCompound a0) { }
 }

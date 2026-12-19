@@ -28,6 +28,6 @@ public abstract class VillagerTradesMixin {
     @ModifyArg(method = "drawInfo", index = 5, at = @At(value = "INVOKE",
             target = "Ljeresources/util/RenderHelper;renderEntity(IIFFFLnet/minecraft/entity/EntityLivingBase;)V"))
     private EntityLivingBase p2rcompat$drawAlien(EntityLivingBase villager) {
-        return AlienTrades.NAME.equals(entry.getName()) ? new EntityAlienVillager(villager.field_70170_p) : villager;
+        return AlienTrades.NAME.equals(entry.getName()) ? new EntityAlienVillager(villager.world) : villager;
     }
 }

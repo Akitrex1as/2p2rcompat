@@ -4,11 +4,11 @@ public class EntityCargoRocket extends micdoodle8.mods.galacticraft.api.prefab.e
     public EntityCargoRocket(net.minecraft.world.World a0) {}
     public EntityCargoRocket(net.minecraft.world.World a0, double a1, double a2, double a3, micdoodle8.mods.galacticraft.api.entity.IRocketType.EnumRocketType a4) {}
     protected EntityCargoRocket() {}
-    public boolean func_184230_a(net.minecraft.entity.player.EntityPlayer a0, net.minecraft.util.EnumHand a1) { return false; }
-    public void func_70014_b(net.minecraft.nbt.NBTTagCompound a0) { }
-    public void func_70037_a(net.minecraft.nbt.NBTTagCompound a0) { }
-    public void func_70071_h_() { }
-    public void func_70088_a() { }
+    public boolean processInitialInteract(net.minecraft.entity.player.EntityPlayer a0, net.minecraft.util.EnumHand a1) { return false; }
+    public void writeEntityToNBT(net.minecraft.nbt.NBTTagCompound a0) { }
+    public void readEntityFromNBT(net.minecraft.nbt.NBTTagCompound a0) { }
+    public void onUpdate() { }
+    public void entityInit() { }
     public java.util.List<net.minecraft.item.ItemStack> getItemsDropped(java.util.List<net.minecraft.item.ItemStack> a0) { return null; }
     public double getOnPadYOffset() { return 0; }
     public net.minecraft.item.ItemStack getPickedResult(net.minecraft.util.math.RayTraceResult a0) { return null; }

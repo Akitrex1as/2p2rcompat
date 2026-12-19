@@ -70,22 +70,22 @@ public final class JetpackFx {
                 return;
             }
             EntityPlayer player = (EntityPlayer) entity;
-            ItemStack chest = player.func_184582_a(EntityEquipmentSlot.CHEST);
-            if (chest == null || chest.func_190926_b() || !(chest.func_77973_b() instanceof IJetpackArmor)) {
+            ItemStack chest = player.getItemStackFromSlot(EntityEquipmentSlot.CHEST);
+            if (chest == null || chest.isEmpty() || !(chest.getItem() instanceof IJetpackArmor)) {
                 return;
             }
-            IJetpackArmor jetpack = (IJetpackArmor) chest.func_77973_b();
-            if (player.field_70122_E || !jetpack.isActivated(chest) || !jetpack.canFly(chest, player)) {
+            IJetpackArmor jetpack = (IJetpackArmor) chest.getItem();
+            if (player.onGround || !jetpack.isActivated(chest) || !jetpack.canFly(chest, player)) {
                 return;
             }
             java.nio.FloatBuffer m = java.nio.ByteBuffer.allocateDirect(64).order(java.nio.ByteOrder.nativeOrder()).asFloatBuffer();
-            net.minecraft.client.renderer.GlStateManager.func_179111_a(2982 /* GL_MODELVIEW_MATRIX */, m);
+            net.minecraft.client.renderer.GlStateManager.getFloat(2982 /* GL_MODELVIEW_MATRIX */, m);
             for (Pending p : PENDING) {
                 if (p.matrix.equals(m)) {
                     return; // the same body again: the enchantment glint pass re-renders the armor model
                 }
             }
-            PENDING.add(new Pending(m, age, player.field_70163_u - player.field_70167_r > 0.02));
+            PENDING.add(new Pending(m, age, player.posY - player.prevPosY > 0.02));
         } catch (Throwable t) {
             broken = true;
             System.err.println("[2P2Rcompat] jetpack effect turned off: " + t);
@@ -117,8 +117,8 @@ public final class JetpackFx {
         try {
             for (Pending p : PENDING) {
                 GL11.glPushMatrix();
-                net.minecraft.client.renderer.GlStateManager.func_179096_D();
-                net.minecraft.client.renderer.GlStateManager.func_179110_a(p.matrix);
+                net.minecraft.client.renderer.GlStateManager.loadIdentity();
+                net.minecraft.client.renderer.GlStateManager.multMatrix(p.matrix);
                 draw(p.age, p.climbing);
                 GL11.glPopMatrix();
             }
@@ -165,26 +165,26 @@ public final class JetpackFx {
         GL11.glDepthMask(false);
         GL11.glEnable(2929); // GL_DEPTH_TEST
         GL11.glEnable(GL11.GL_TEXTURE_2D);
-        OpenGlHelper.func_77475_a(OpenGlHelper.field_77476_b, 240.0F, 240.0F);
-        Tessellator tessellator = Tessellator.func_178181_a();
-        BufferBuilder buffer = tessellator.func_178180_c();
+        OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, 240.0F, 240.0F);
+        Tessellator tessellator = Tessellator.getInstance();
+        BufferBuilder buffer = tessellator.getBuffer();
 
         // glowing shell just outside each emitter box, added on top of its texture
         float pulse = (float) Math.sin(age * 0.6F);
         float glow = (climbing ? 0.75F : 0.6F) + 0.15F * pulse;
         GL11.glDisable(GL11.GL_TEXTURE_2D);
-        buffer.func_181668_a(GL11.GL_TRIANGLES, DefaultVertexFormats.field_181706_f);
+        buffer.begin(GL11.GL_TRIANGLES, DefaultVertexFormats.POSITION_COLOR);
         for (int i = 0; i < GLOW.length; i += 3) {
-            buffer.func_181662_b(GLOW[i], GLOW[i + 1], GLOW[i + 2]).func_181666_a(0.2F, 0.95F, 0.95F, glow).func_181675_d();
+            buffer.pos(GLOW[i], GLOW[i + 1], GLOW[i + 2]).color(0.2F, 0.95F, 0.95F, glow).endVertex();
         }
-        tessellator.func_78381_a();
+        tessellator.draw();
         GL11.glEnable(GL11.GL_TEXTURE_2D);
 
         // the field: an orb at each emitter (three crossed squares, so it looks round from any side) and a column
         // fading out along the emitter axis (two crossed planes); additive, so the texture's black is see-through
         GL11.glBlendFunc(GL11.GL_ONE, GL11.GL_ONE);
-        Minecraft.func_71410_x().func_110434_K().func_110577_a(FIELD);
-        buffer.func_181668_a(GL11.GL_QUADS, DefaultVertexFormats.field_181709_i);
+        Minecraft.getMinecraft().getTextureManager().bindTexture(FIELD);
+        buffer.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION_TEX_COLOR);
         float bright = climbing ? 0.9F : 0.7F;
         for (int n = 0, k = 0; k < NOZZLES.length; n++, k += 7) {
             float ox = NOZZLES[k], oy = NOZZLES[k + 1], oz = NOZZLES[k + 2];
@@ -213,10 +213,10 @@ public final class JetpackFx {
             plane(buffer, ox, oy, oz, dx * len, dy * len, dz * len, ax * half, 0.0F, az * half, c * 0.8F);
             plane(buffer, ox, oy, oz, dx * len, dy * len, dz * len, bx * half, by * half, bz * half, c * 0.8F);
         }
-        tessellator.func_78381_a();
-        Minecraft.func_71410_x().func_110434_K().func_110577_a(TextureMap.field_110575_b);
+        tessellator.draw();
+        Minecraft.getMinecraft().getTextureManager().bindTexture(TextureMap.LOCATION_BLOCKS_TEXTURE);
 
-        OpenGlHelper.func_77475_a(OpenGlHelper.field_77476_b, lastX, lastY);
+        OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, lastX, lastY);
         GL11.glPopMatrix();
         GL11.glPopAttrib();
     }
@@ -224,19 +224,19 @@ public final class JetpackFx {
     /** A square centred on (cx, cy, cz) spanned by the half-sides a and b, showing the texture area u0..u1, v0..v1. */
     private static void quad(BufferBuilder b, float cx, float cy, float cz, float ax, float ay, float az,
                              float bx, float by, float bz, float u0, float u1, float v0, float v1, float c) {
-        b.func_181662_b(cx - ax - bx, cy - ay - by, cz - az - bz).func_187315_a(u0, v0).func_181666_a(c, c, c, 1.0F).func_181675_d();
-        b.func_181662_b(cx + ax - bx, cy + ay - by, cz + az - bz).func_187315_a(u1, v0).func_181666_a(c, c, c, 1.0F).func_181675_d();
-        b.func_181662_b(cx + ax + bx, cy + ay + by, cz + az + bz).func_187315_a(u1, v1).func_181666_a(c, c, c, 1.0F).func_181675_d();
-        b.func_181662_b(cx - ax + bx, cy - ay + by, cz - az + bz).func_187315_a(u0, v1).func_181666_a(c, c, c, 1.0F).func_181675_d();
+        b.pos(cx - ax - bx, cy - ay - by, cz - az - bz).tex(u0, v0).color(c, c, c, 1.0F).endVertex();
+        b.pos(cx + ax - bx, cy + ay - by, cz + az - bz).tex(u1, v0).color(c, c, c, 1.0F).endVertex();
+        b.pos(cx + ax + bx, cy + ay + by, cz + az + bz).tex(u1, v1).color(c, c, c, 1.0F).endVertex();
+        b.pos(cx - ax + bx, cy - ay + by, cz - az + bz).tex(u0, v1).color(c, c, c, 1.0F).endVertex();
     }
 
     /** A plane from the emitter (o) along l, half-width s, the orb's centre-to-rim strip: bright at the emitter, fading. */
     private static void plane(BufferBuilder b, float ox, float oy, float oz, float lx, float ly, float lz,
                               float sx, float sy, float sz, float c) {
-        b.func_181662_b(ox - sx, oy - sy, oz - sz).func_187315_a(TRAIL_U0, TRAIL_V0).func_181666_a(c, c, c, 1.0F).func_181675_d();
-        b.func_181662_b(ox + sx, oy + sy, oz + sz).func_187315_a(TRAIL_U1, TRAIL_V0).func_181666_a(c, c, c, 1.0F).func_181675_d();
-        b.func_181662_b(ox + sx + lx, oy + sy + ly, oz + sz + lz).func_187315_a(TRAIL_U1, TRAIL_V1).func_181666_a(c, c, c, 1.0F).func_181675_d();
-        b.func_181662_b(ox - sx + lx, oy - sy + ly, oz - sz + lz).func_187315_a(TRAIL_U0, TRAIL_V1).func_181666_a(c, c, c, 1.0F).func_181675_d();
+        b.pos(ox - sx, oy - sy, oz - sz).tex(TRAIL_U0, TRAIL_V0).color(c, c, c, 1.0F).endVertex();
+        b.pos(ox + sx, oy + sy, oz + sz).tex(TRAIL_U1, TRAIL_V0).color(c, c, c, 1.0F).endVertex();
+        b.pos(ox + sx + lx, oy + sy + ly, oz + sz + lz).tex(TRAIL_U1, TRAIL_V1).color(c, c, c, 1.0F).endVertex();
+        b.pos(ox - sx + lx, oy - sy + ly, oz - sz + lz).tex(TRAIL_U0, TRAIL_V1).color(c, c, c, 1.0F).endVertex();
     }
 
     // generated from galaxyspace models/jetpack.obj: nozzle box triangles (x, y, z), grown 6 % from each box centre

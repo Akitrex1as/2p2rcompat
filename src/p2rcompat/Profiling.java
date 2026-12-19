@@ -62,19 +62,19 @@ public final class Profiling {
 
     /** /p2rprofile [on|off]: shows or switches profiling; operators and the server console. */
     public static final class Command extends CommandBase {
-        @Override public String func_71517_b() { return "p2rprofile"; }
-        @Override public String func_71518_a(ICommandSender sender) { return "/p2rprofile [on|off]"; }
-        @Override public int func_82362_a() { return 2; }
+        @Override public String getName() { return "p2rprofile"; }
+        @Override public String getUsage(ICommandSender sender) { return "/p2rprofile [on|off]"; }
+        @Override public int getRequiredPermissionLevel() { return 2; }
 
         @Override
-        public void func_184881_a(MinecraftServer server, ICommandSender sender, String[] args) throws CommandException {
+        public void execute(MinecraftServer server, ICommandSender sender, String[] args) throws CommandException {
             if (args.length > 0) {
-                if (!args[0].equals("on") && !args[0].equals("off")) throw new WrongUsageException(func_71518_a(sender));
+                if (!args[0].equals("on") && !args[0].equals("off")) throw new WrongUsageException(getUsage(sender));
                 on = args[0].equals("on");
                 save();
                 System.out.println("[2P2Rcompat] Профілювання " + (on ? "увімкнено" : "вимкнено") + " командою");
             }
-            sender.func_145747_a(new TextComponentString("Профілювання 2P2Rcompat: " + (on ? "увімкнене" : "вимкнене")));
+            sender.sendMessage(new TextComponentString("Профілювання 2P2Rcompat: " + (on ? "увімкнене" : "вимкнене")));
         }
     }
 }

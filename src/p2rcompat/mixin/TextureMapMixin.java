@@ -26,26 +26,26 @@ public abstract class TextureMapMixin {
     /** mapRegisteredSprites */
     @Shadow
     @Final
-    private Map<String, TextureAtlasSprite> field_110574_e;
+    private Map<String, TextureAtlasSprite> mapRegisteredSprites;
 
     /** basePath: "textures" for the block and item atlas; mods have atlases of their own. */
     @Shadow
     @Final
-    private String field_94254_c;
+    private String basePath;
 
     /** registerSprite */
     @Shadow
-    public abstract TextureAtlasSprite func_174942_a(ResourceLocation location);
+    public abstract TextureAtlasSprite registerSprite(ResourceLocation location);
 
-    @Inject(method = "func_110571_b", at = @At("HEAD"))
+    @Inject(method = "loadTextureAtlas", at = @At("HEAD"))
     private void p2rcompat$stitchEmissiveTextures(IResourceManager resources, CallbackInfo ci) {
-        if (!"textures".equals(field_94254_c)) {
+        if (!"textures".equals(basePath)) {
             return;
         }
         // a copy: registering a sprite changes the map
-        for (ResourceLocation emissive : EmissiveTextures.collect(new ArrayList<>(field_110574_e.keySet()), resources)) {
-            func_174942_a(emissive);
+        for (ResourceLocation emissive : EmissiveTextures.collect(new ArrayList<>(mapRegisteredSprites.keySet()), resources)) {
+            registerSprite(emissive);
         }
-        func_174942_a(SnowStepsRender.DRIP);
+        registerSprite(SnowStepsRender.DRIP);
     }
 }

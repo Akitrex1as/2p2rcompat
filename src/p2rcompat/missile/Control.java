@@ -39,14 +39,14 @@ final class Control {
     }
 
     static boolean isStation(World world, BlockPos pos) {
-        return STATION.equals(String.valueOf(world.func_180495_p(pos).func_177230_c().getRegistryName()));
+        return STATION.equals(String.valueOf(world.getBlockState(pos).getBlock().getRegistryName()));
     }
 
     static List<EntityMissile> missiles(EntityPlayerMP player, BlockPos pos) {
-        AxisAlignedBB box = new AxisAlignedBB(pos).func_186662_g(RANGE);
-        List<EntityMissile> list = new ArrayList<>(player.field_70170_p.func_72872_a(EntityMissile.class, box));
-        list.removeIf(m -> m.field_70128_L);
-        list.sort((a, b) -> Double.compare(a.func_174831_c(pos), b.func_174831_c(pos)));
+        AxisAlignedBB box = new AxisAlignedBB(pos).grow(RANGE);
+        List<EntityMissile> list = new ArrayList<>(player.world.getEntitiesWithinAABB(EntityMissile.class, box));
+        list.removeIf(m -> m.isDead);
+        list.sort((a, b) -> Double.compare(a.getDistanceSqToCenter(pos), b.getDistanceSqToCenter(pos)));
         return list;
     }
 
@@ -80,7 +80,7 @@ final class Control {
 
     /** Bodies the missiles here can reach, each with the lowest tier that gets there; this body first, any tier. */
     static List<MissileNet.Body> bodies(EntityPlayerMP player) {
-        int here = player.field_70170_p.field_73011_w.getDimension();
+        int here = player.world.provider.getDimension();
         List<MissileNet.Body> list = new ArrayList<>();
         list.add(body(here, 1, Missiles.bodyKey(here)));
         for (MissileNet.Body b : allBodies()) if (b.dim != here) list.add(b);
@@ -99,15 +99,15 @@ final class Control {
     /** Opens the tab, or refreshes it, with the answer to the last order. */
     static void show(EntityPlayerMP player, BlockPos pos, String status, Object... args) {
         MissileNet.ToClient m = new MissileNet.ToClient();
-        m.pos = pos.func_177986_g();
-        m.here = player.field_70170_p.field_73011_w.getDimension();
-        EnergyStorage battery = Rules.station(player.field_70170_p, pos);
+        m.pos = pos.toLong();
+        m.here = player.world.provider.getDimension();
+        EnergyStorage battery = Rules.station(player.world, pos);
         if (battery != null) m.power = (int) battery.getEnergyStoredGC();
         m.status = status;
         for (Object a : args) m.args.add(String.valueOf(a));
         for (EntityMissile missile : missiles(player, pos)) {
             MissileNet.Entry e = new MissileNet.Entry();
-            e.id = missile.func_145782_y();
+            e.id = missile.getEntityId();
             e.tier = missile.tier;
             e.fuel = missile.fuelTank.getFluidAmount();
             e.capacity = missile.fuelTank.getCapacity();
@@ -134,26 +134,26 @@ final class Control {
         ModContainer mod = Loader.instance().getIndexedModList().get("galacticresearch");
         if (mod == null) return;
         if (locator) {
-            TileEntity tile = player.field_70170_p.func_175625_s(pos);
+            TileEntity tile = player.world.getTileEntity(pos);
             try {
                 tile.getClass().getMethod("fetchPlayerStations", EntityPlayer.class).invoke(tile, player);
             } catch (ReflectiveOperationException | RuntimeException e) {
                 System.out.println("[2P2Rcompat] Локатор станції: " + e);
             }
         }
-        player.openGui(mod.getMod(), locator ? 3 : 2, player.field_70170_p, pos.func_177958_n(), pos.func_177956_o(), pos.func_177952_p());
+        player.openGui(mod.getMod(), locator ? 3 : 2, player.world, pos.getX(), pos.getY(), pos.getZ());
     }
 
     // ------------------------------------------------------------------------------------------- orders
 
     static void request(EntityPlayerMP player, MissileNet.ToServer m) {
-        BlockPos pos = BlockPos.func_177969_a(m.pos);
-        if (player.func_174831_c(pos) > 64.0 || !isStation(player.field_70170_p, pos)) return;
+        BlockPos pos = BlockPos.fromLong(m.pos);
+        if (player.getDistanceSqToCenter(pos) > 64.0 || !isStation(player.world, pos)) return;
         switch (m.kind) {
             case MissileNet.ToServer.OPEN:
                 // leaving the station's own tab: close its container here, without the packet that would close the
                 // client's screen (and grab the mouse) before the «Пуск» tab opens
-                player.func_71128_l();
+                player.closeContainer();
                 show(player, pos, "");
                 return;
             case MissileNet.ToServer.REFRESH:
@@ -167,7 +167,7 @@ final class Control {
                 break;
         }
         EntityMissile missile = null;
-        for (EntityMissile e : missiles(player, pos)) if (e.func_145782_y() == m.id) missile = e;
+        for (EntityMissile e : missiles(player, pos)) if (e.getEntityId() == m.id) missile = e;
         if (missile == null) {
             show(player, pos, "p2rcompat.control.gone");
         } else if (missile.launchPhase != EntitySpaceshipBase.EnumLaunchPhase.UNIGNITED.ordinal()) {
@@ -197,7 +197,7 @@ final class Control {
     }
 
     private static void launch(EntityPlayerMP player, BlockPos pos, EntityMissile missile) {
-        EnergyStorage battery = Rules.station(player.field_70170_p, pos);
+        EnergyStorage battery = Rules.station(player.world, pos);
         float guidance = missile.creative || battery == null ? 0.0F : Rules.guidance(missile.warhead);
         Object[] why;
         if (missile.warhead.isEmpty()) {
@@ -214,13 +214,13 @@ final class Control {
             refuse(player, pos, why);
         } else {
             if (guidance > 0) battery.extractEnergyGCnoMax(guidance, false);
-            missile.launcherName = player.func_70005_c_();
-            missile.launcherId = player.func_110124_au().toString();
+            missile.launcherName = player.getName();
+            missile.launcherId = player.getUniqueID().toString();
             missile.threatKey = UUID.randomUUID().toString();
             missile.launch();
-            Threats.add(player.field_71133_b, missile.threatKey, missile.targetDim, missile.targetX, missile.targetZ);
+            Threats.add(player.server, missile.threatKey, missile.targetDim, missile.targetX, missile.targetZ);
             Defence.holdFor(missile);
-            Missiles.announce(player.field_70170_p, "p2rcompat.missile.announce.launch", missile.launcherName,
+            Missiles.announce(player.world, "p2rcompat.missile.announce.launch", missile.launcherName,
                     Missiles.warheadName(missile.warhead), new TextComponentTranslation(Missiles.bodyKey(missile.targetDim)),
                     Missiles.area(missile.targetX), Missiles.area(missile.targetZ));
             System.out.println("[2P2Rcompat] " + missile.launcherName + " запустив ракету (" + missile.warhead + ") на "

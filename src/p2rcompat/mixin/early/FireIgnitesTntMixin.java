@@ -22,14 +22,14 @@ public abstract class FireIgnitesTntMixin {
     private static BlockPos p2rcompat$pos;
     private static IBlockState p2rcompat$state;
 
-    @Redirect(method = {"func_176536_a", "tryCatchFire"}, require = 0,
-            at = @At(value = "INVOKE", target = "Lnet/minecraft/world/World;func_180495_p(Lnet/minecraft/util/math/BlockPos;)Lnet/minecraft/block/state/IBlockState;"))
+    @Redirect(method = {"catchOnFire", "tryCatchFire"}, require = 0,
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/world/World;getBlockState(Lnet/minecraft/util/math/BlockPos;)Lnet/minecraft/block/state/IBlockState;"))
     private IBlockState p2rcompat$noteTnt(World world, BlockPos pos) {
-        IBlockState state = world.func_180495_p(pos);
-        if (!world.field_72995_K) {
+        IBlockState state = world.getBlockState(pos);
+        if (!world.isRemote) {
             state = p2rcompat.Combustion.asFuel(world, pos, state);
         }
-        if (!world.field_72995_K && FunTnt.isModdedTnt(state.func_177230_c())) {
+        if (!world.isRemote && FunTnt.isModdedTnt(state.getBlock())) {
             p2rcompat$world = world;
             p2rcompat$pos = pos;
             p2rcompat$state = state;
@@ -37,7 +37,7 @@ public abstract class FireIgnitesTntMixin {
         return state;
     }
 
-    @Inject(method = {"func_176536_a", "tryCatchFire"}, at = @At("RETURN"), require = 0)
+    @Inject(method = {"catchOnFire", "tryCatchFire"}, at = @At("RETURN"), require = 0)
     private void p2rcompat$lightBurnedTnt(CallbackInfo ci) {
         World world = p2rcompat$world;
         if (world == null) {
@@ -48,7 +48,7 @@ public abstract class FireIgnitesTntMixin {
         p2rcompat$world = null;
         p2rcompat$pos = null;
         p2rcompat$state = null;
-        if (world.func_180495_p(pos).func_177230_c() != state.func_177230_c()) {
+        if (world.getBlockState(pos).getBlock() != state.getBlock()) {
             FunTnt.ignite(world, pos, state);
         }
     }

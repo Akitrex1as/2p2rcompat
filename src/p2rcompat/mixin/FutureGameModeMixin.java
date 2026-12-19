@@ -21,13 +21,13 @@ public abstract class FutureGameModeMixin {
     @SuppressWarnings("unchecked")
     @Inject(method = "onMessage", at = @At("HEAD"), cancellable = true)
     private void p2rcompat$onServerThread(GameModeSwitchPacket message, MessageContext ctx, CallbackInfoReturnable<IMessage> cir) {
-        EntityPlayerMP player = ctx.getServerHandler().field_147369_b;
-        MinecraftServer server = player.field_71133_b;
-        if (server == null || server.func_152345_ab()) {
+        EntityPlayerMP player = ctx.getServerHandler().player;
+        MinecraftServer server = player.server;
+        if (server == null || server.isCallingFromMinecraftThread()) {
             return;
         }
         IMessageHandler<GameModeSwitchPacket, IMessage> self = (IMessageHandler<GameModeSwitchPacket, IMessage>) (Object) this;
-        server.func_152344_a(() -> self.onMessage(message, ctx));
+        server.addScheduledTask(() -> self.onMessage(message, ctx));
         cir.setReturnValue(null);
     }
 }

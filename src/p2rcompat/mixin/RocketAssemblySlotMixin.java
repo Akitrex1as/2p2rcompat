@@ -14,7 +14,7 @@ import p2rcompat.missile.MissileParts;
 public abstract class RocketAssemblySlotMixin {
     @Shadow @Final private int index;
 
-    @Inject(method = {"func_75214_a"}, at = {@At("HEAD")}, cancellable = true)
+    @Inject(method = {"isItemValid"}, at = {@At("HEAD")}, cancellable = true)
     private void p2rcompat$missileParts(ItemStack stack, CallbackInfoReturnable<Boolean> cir) {
         if (MissileParts.accepts(index, stack)) cir.setReturnValue(true);
     }

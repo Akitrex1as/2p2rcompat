@@ -46,9 +46,9 @@ final class PlantSnow {
     static List<BakedQuad> quads(IBakedModel model, IBlockState plant, BlockPos pos, TextureAtlasSprite snow) {
         long rand = positionRandom(pos);
         List<BakedQuad> out = new ArrayList<>();
-        add(out, model.func_188616_a(plant, null, rand), snow);
+        add(out, model.getQuads(plant, null, rand), snow);
         for (EnumFacing f : EnumFacing.values()) {
-            add(out, model.func_188616_a(plant, f, rand), snow);
+            add(out, model.getQuads(plant, f, rand), snow);
         }
         return out;
     }
@@ -69,13 +69,13 @@ final class PlantSnow {
 
     /** vanilla's MathHelper.getPositionRandom */
     private static long positionRandom(BlockPos pos) {
-        long i = (long) (pos.func_177958_n() * 3129871) ^ (long) pos.func_177952_p() * 116129781L ^ (long) pos.func_177956_o();
+        long i = (long) (pos.getX() * 3129871) ^ (long) pos.getZ() * 116129781L ^ (long) pos.getY();
         return i * i * 42317861L + i * 11L;
     }
 
     private static List<BakedQuad> caps(BakedQuad q, TextureAtlasSprite snow) {
-        int[] data = q.func_178209_a();
-        TextureAtlasSprite sprite = q.func_187508_a();
+        int[] data = q.getVertexData();
+        TextureAtlasSprite sprite = q.getSprite();
         if (data == null || data.length != 28 || sprite == null || sprite == snow) {
             return Collections.emptyList();
         }
@@ -84,8 +84,8 @@ final class PlantSnow {
             return Collections.emptyList();
         }
         int g = (int) Math.round(Math.sqrt(solid.length));
-        float u0 = sprite.func_94209_e(), du = sprite.func_94212_f() - u0;
-        float v0 = sprite.func_94206_g(), dv = sprite.func_94210_h() - v0;
+        float u0 = sprite.getMinU(), du = sprite.getMaxU() - u0;
+        float v0 = sprite.getMinV(), dv = sprite.getMaxV() - v0;
         if (du == 0 || dv == 0) {
             return Collections.emptyList();
         }
@@ -169,12 +169,12 @@ final class PlantSnow {
                 data[o + c] = Float.floatToRawIntBits(p0[c] + a[c] * ss + b[c] * tt + n[c] * OUT);
             }
             data[o + 3] = -1;
-            data[o + 4] = Float.floatToRawIntBits(snow.func_94214_a(SNOW_TEXEL + (cs[i] ? 0.75 : 0.25)));
-            data[o + 5] = Float.floatToRawIntBits(snow.func_94207_b(SNOW_TEXEL + (ct[i] ? 0.75 : 0.25)));
+            data[o + 4] = Float.floatToRawIntBits(snow.getInterpolatedU(SNOW_TEXEL + (cs[i] ? 0.75 : 0.25)));
+            data[o + 5] = Float.floatToRawIntBits(snow.getInterpolatedV(SNOW_TEXEL + (ct[i] ? 0.75 : 0.25)));
             data[o + 6] = normal;
         }
-        return new BakedQuad(data, -1, q.func_178210_d(), snow, q.shouldApplyDiffuseLighting(),
-                DefaultVertexFormats.field_176599_b);
+        return new BakedQuad(data, -1, q.getFace(), snow, q.shouldApplyDiffuseLighting(),
+                DefaultVertexFormats.ITEM);
     }
 
     private static boolean solve(float[][] p, float[] s, float[] t, int j, int k, float[] a, float[] b) {
@@ -193,25 +193,25 @@ final class PlantSnow {
 
     /** Solid cells of the sprite on a 16x16 grid (its own size when smaller), NONE when unreadable. */
     private static boolean[] solid(TextureAtlasSprite sprite) {
-        String name = sprite.func_94215_i();
+        String name = sprite.getIconName();
         boolean[] cached = SOLID.get(name);
         if (cached != null) {
             return cached;
         }
         boolean[] result = NONE;
         try {
-            int w = sprite.func_94211_a(), h = sprite.func_94216_b();
+            int w = sprite.getIconWidth(), h = sprite.getIconHeight();
             int[] argb = null;
-            if (sprite.func_110970_k() > 0) {
-                int[][] frame = sprite.func_147965_a(0);
+            if (sprite.getFrameCount() > 0) {
+                int[][] frame = sprite.getFrameTextureData(0);
                 if (frame != null && frame.length > 0 && frame[0] != null && frame[0].length >= w * h) {
                     argb = frame[0];
                 }
             }
             if (argb == null) {
                 ResourceLocation id = new ResourceLocation(name);
-                ResourceLocation file = new ResourceLocation(id.func_110624_b(), "textures/" + id.func_110623_a() + ".png");
-                try (InputStream in = Minecraft.func_71410_x().func_110442_L().func_110536_a(file).func_110527_b()) {
+                ResourceLocation file = new ResourceLocation(id.getNamespace(), "textures/" + id.getPath() + ".png");
+                try (InputStream in = Minecraft.getMinecraft().getResourceManager().getResource(file).getInputStream()) {
                     BufferedImage img = ImageIO.read(in);
                     w = img.getWidth();
                     h = Math.min(img.getHeight(), w); // an animation's first frame

@@ -18,7 +18,7 @@ public final class MissileChunks implements ForgeChunkManager.LoadingCallback {
     private static final Map<String, ForgeChunkManager.Ticket> TICKETS = new HashMap<>();
 
     private static String key(World world, int cx, int cz, String missile) {
-        return world.field_73011_w.getDimension() + ":" + cx + ":" + cz + ":" + missile;
+        return world.provider.getDimension() + ":" + cx + ":" + cz + ":" + missile;
     }
 
     /** missile: its threat key. */
@@ -30,15 +30,15 @@ public final class MissileChunks implements ForgeChunkManager.LoadingCallback {
             if (ticket == null) {
                 System.out.println("[2P2Rcompat] Ракета: немає квитка на завантаження чанка " + key);
             } else {
-                ticket.getModData().func_74768_a("cx", cx);
-                ticket.getModData().func_74768_a("cz", cz);
-                ticket.getModData().func_74778_a("missile", missile);
-                ticket.getModData().func_74772_a("since", world.func_82737_E());
+                ticket.getModData().setInteger("cx", cx);
+                ticket.getModData().setInteger("cz", cz);
+                ticket.getModData().setString("missile", missile);
+                ticket.getModData().setLong("since", world.getTotalWorldTime());
                 ForgeChunkManager.forceChunk(ticket, new ChunkPos(cx, cz));
                 TICKETS.put(key, ticket);
             }
         }
-        world.func_72964_e(cx, cz);
+        world.getChunk(cx, cz);
     }
 
     static void release(World world, int cx, int cz, String missile) {
@@ -55,17 +55,17 @@ public final class MissileChunks implements ForgeChunkManager.LoadingCallback {
     public void ticketsLoaded(List<ForgeChunkManager.Ticket> tickets, World world) {
         for (ForgeChunkManager.Ticket ticket : tickets) {
             // a missile's defence chunks (Defence): it takes them again once it falls
-            if (ticket.getModData().func_74767_n("defence")) {
+            if (ticket.getModData().getBoolean("defence")) {
                 ForgeChunkManager.releaseTicket(ticket);
                 continue;
             }
-            int cx = ticket.getModData().func_74762_e("cx"), cz = ticket.getModData().func_74762_e("cz");
-            long since = ticket.getModData().func_74763_f("since");
-            if (world.func_82737_E() - since > MAX_AGE) {
+            int cx = ticket.getModData().getInteger("cx"), cz = ticket.getModData().getInteger("cz");
+            long since = ticket.getModData().getLong("since");
+            if (world.getTotalWorldTime() - since > MAX_AGE) {
                 ForgeChunkManager.releaseTicket(ticket);
             } else {
                 ForgeChunkManager.forceChunk(ticket, new ChunkPos(cx, cz));
-                TICKETS.put(key(world, cx, cz, ticket.getModData().func_74779_i("missile")), ticket);
+                TICKETS.put(key(world, cx, cz, ticket.getModData().getString("missile")), ticket);
             }
         }
     }

@@ -2,6 +2,7 @@
 /lib/
 /src2/
 /classes/
+/classes_readable/
 /dist/
 /files.txt
 __pycache__/

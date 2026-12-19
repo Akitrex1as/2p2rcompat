@@ -40,94 +40,94 @@ public final class OrientationContainer extends Container implements IInventoryC
         this.player = player;
         this.pos = pos;
         for (int i = 0; i < INPUTS; i++) {
-            func_75146_a(new PartSlot(inputs, i, POS[i][0], POS[i][1]));
+            addSlotToContainer(new PartSlot(inputs, i, POS[i][0], POS[i][1]));
         }
-        func_75146_a(new ResultSlot(output, 0, RESULT_X, RESULT_Y));
+        addSlotToContainer(new ResultSlot(output, 0, RESULT_X, RESULT_Y));
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
-                func_75146_a(new Slot(player.field_71071_by, col + row * 9 + 9, 8 + col * 18, 138 + row * 18));
+                addSlotToContainer(new Slot(player.inventory, col + row * 9 + 9, 8 + col * 18, 138 + row * 18));
             }
         }
         for (int col = 0; col < 9; col++) {
-            func_75146_a(new Slot(player.field_71071_by, col, 8 + col * 18, 196));
+            addSlotToContainer(new Slot(player.inventory, col, 8 + col * 18, 196));
         }
-        inputs.func_110134_a(this);
+        inputs.addInventoryChangeListener(this);
     }
 
     /** The part a slot takes, as a one-item stack; empty if its mod is missing. */
     static ItemStack part(int slot) {
         Item it = net.minecraftforge.fml.common.registry.ForgeRegistries.ITEMS.getValue(new ResourceLocation(PART[slot]));
-        return it == null ? ItemStack.field_190927_a : new ItemStack(it, 1, META[slot]);
+        return it == null ? ItemStack.EMPTY : new ItemStack(it, 1, META[slot]);
     }
 
     static boolean fits(int slot, ItemStack stack) {
-        if (stack == null || stack.func_190926_b()) {
+        if (stack == null || stack.isEmpty()) {
             return false;
         }
         ItemStack want = part(slot);
-        return !want.func_190926_b() && stack.func_77973_b() == want.func_77973_b()
-                && stack.func_77960_j() == want.func_77960_j();
+        return !want.isEmpty() && stack.getItem() == want.getItem()
+                && stack.getMetadata() == want.getMetadata();
     }
 
     /** Recomputes the result whenever the inputs change. */
-    public void func_76316_a(IInventory changed) {
+    public void onInventoryChanged(IInventory changed) {
         boolean full = OrientationModule.item != null;
         for (int i = 0; i < INPUTS && full; i++) {
-            full = fits(i, inputs.func_70301_a(i));
+            full = fits(i, inputs.getStackInSlot(i));
         }
-        output.func_70299_a(0, full ? new ItemStack(OrientationModule.item) : ItemStack.field_190927_a);
+        output.setInventorySlotContents(0, full ? new ItemStack(OrientationModule.item) : ItemStack.EMPTY);
     }
 
-    public boolean func_75145_c(EntityPlayer p) {
-        double dx = p.field_70165_t - (pos.func_177958_n() + 0.5);
-        double dy = p.field_70163_u - (pos.func_177956_o() + 0.5);
-        double dz = p.field_70161_v - (pos.func_177952_p() + 0.5);
+    public boolean canInteractWith(EntityPlayer p) {
+        double dx = p.posX - (pos.getX() + 0.5);
+        double dy = p.posY - (pos.getY() + 0.5);
+        double dz = p.posZ - (pos.getZ() + 0.5);
         return dx * dx + dy * dy + dz * dz <= 64.0;
     }
 
-    public void func_75134_a(EntityPlayer p) {
-        super.func_75134_a(p);
-        if (p.field_70170_p.field_72995_K) {
+    public void onContainerClosed(EntityPlayer p) {
+        super.onContainerClosed(p);
+        if (p.world.isRemote) {
             return;
         }
         for (int i = 0; i < INPUTS; i++) {
-            ItemStack left = inputs.func_70304_b(i);
-            if (!left.func_190926_b() && !p.field_71071_by.func_70441_a(left)) {
-                p.func_71019_a(left, false);
+            ItemStack left = inputs.removeStackFromSlot(i);
+            if (!left.isEmpty() && !p.inventory.addItemStackToInventory(left)) {
+                p.dropItem(left, false);
             }
         }
     }
 
-    public ItemStack func_82846_b(EntityPlayer p, int index) {
-        Slot slot = field_75151_b.get(index);
-        if (slot == null || !slot.func_75216_d()) {
-            return ItemStack.field_190927_a;
+    public ItemStack transferStackInSlot(EntityPlayer p, int index) {
+        Slot slot = inventorySlots.get(index);
+        if (slot == null || !slot.getHasStack()) {
+            return ItemStack.EMPTY;
         }
-        ItemStack stack = slot.func_75211_c();
-        ItemStack copy = stack.func_77946_l();
+        ItemStack stack = slot.getStack();
+        ItemStack copy = stack.copy();
         if (index == RESULT) {
-            if (!func_75135_a(stack, PLAYER_FIRST, PLAYER_END, true)) {
-                return ItemStack.field_190927_a;
+            if (!mergeItemStack(stack, PLAYER_FIRST, PLAYER_END, true)) {
+                return ItemStack.EMPTY;
             }
         } else if (index < INPUTS) {
-            if (!func_75135_a(stack, PLAYER_FIRST, PLAYER_END, false)) {
-                return ItemStack.field_190927_a;
+            if (!mergeItemStack(stack, PLAYER_FIRST, PLAYER_END, false)) {
+                return ItemStack.EMPTY;
             }
-        } else if (!func_75135_a(stack, 0, INPUTS, false)) {
+        } else if (!mergeItemStack(stack, 0, INPUTS, false)) {
             boolean main = index < PLAYER_END - 9;
-            if (!func_75135_a(stack, main ? PLAYER_END - 9 : PLAYER_FIRST, main ? PLAYER_END : PLAYER_END - 9, false)) {
-                return ItemStack.field_190927_a;
+            if (!mergeItemStack(stack, main ? PLAYER_END - 9 : PLAYER_FIRST, main ? PLAYER_END : PLAYER_END - 9, false)) {
+                return ItemStack.EMPTY;
             }
         }
-        if (stack.func_190926_b()) {
-            slot.func_75215_d(ItemStack.field_190927_a);
+        if (stack.isEmpty()) {
+            slot.putStack(ItemStack.EMPTY);
         } else {
-            slot.func_75218_e();
+            slot.onSlotChanged();
         }
-        if (stack.func_190916_E() == copy.func_190916_E()) {
-            return ItemStack.field_190927_a;
+        if (stack.getCount() == copy.getCount()) {
+            return ItemStack.EMPTY;
         }
-        slot.func_190901_a(p, stack);
+        slot.onTake(p, stack);
         return copy;
     }
 
@@ -140,11 +140,11 @@ public final class OrientationContainer extends Container implements IInventoryC
             this.index = index;
         }
 
-        public boolean func_75214_a(ItemStack stack) {
+        public boolean isItemValid(ItemStack stack) {
             return fits(index, stack);
         }
 
-        public int func_75219_a() {
+        public int getSlotStackLimit() {
             return 1;
         }
     }
@@ -155,15 +155,15 @@ public final class OrientationContainer extends Container implements IInventoryC
             super(inv, index, x, y);
         }
 
-        public boolean func_75214_a(ItemStack stack) {
+        public boolean isItemValid(ItemStack stack) {
             return false;
         }
 
-        public ItemStack func_190901_a(EntityPlayer p, ItemStack stack) {
+        public ItemStack onTake(EntityPlayer p, ItemStack stack) {
             for (int i = 0; i < INPUTS; i++) {
-                inputs.func_70298_a(i, 1);
+                inputs.decrStackSize(i, 1);
             }
-            func_76316_a(inputs);
+            onInventoryChanged(inputs);
             return stack;
         }
     }

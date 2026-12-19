@@ -39,9 +39,9 @@ python build.py
 
 Кожен міксин вписаний у `resources/mixins.2p2rcompat.json` або `mixins.2p2rcompat.early.json`. Якщо його там нема, він не працює.
 
-## Чому методи звуться `func_180495_p`
+## Імена методів Minecraft
 
-Це внутрішні (SRG) імена Minecraft 1.12.2, саме їх гра використовує під час роботи. Що означає ім'я, підкаже пошук на [Linkie](https://linkie.shedaniel.dev/mappings?namespace=mcp&version=1.12.2): `func_180495_p` – це `getBlockState`. Перехід на звичайні імена в планах.
+У коді пиши звичні імена (MCP): `world.getBlockState(pos)`, `player.posX`. Гра знає лише службові (`func_180495_p`), тому `build.py` сам замінює їх у готових класах (`reobf.py`). У журналах і звітах про збій трапляються саме службові: що вони означають, підкаже [Linkie](https://linkie.shedaniel.dev/mappings?namespace=mcp&version=1.12.2).
 
 ## Як допомогти
 

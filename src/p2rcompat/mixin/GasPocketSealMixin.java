@@ -18,14 +18,14 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 public abstract class GasPocketSealMixin {
 
     @Redirect(method = "generateOre", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/world/World;func_180501_a(Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/block/state/IBlockState;I)Z"))
+            target = "Lnet/minecraft/world/World;setBlockState(Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/block/state/IBlockState;I)Z"))
     private boolean p2rcompat$sealed(World world, BlockPos pos, IBlockState gas, int flags) {
         for (EnumFacing facing : EnumFacing.values()) {
-            BlockPos side = pos.func_177972_a(facing);
-            if (world.func_175667_e(side) && world.func_180495_p(side).func_185904_a().func_76224_d()) {
+            BlockPos side = pos.offset(facing);
+            if (world.isBlockLoaded(side) && world.getBlockState(side).getMaterial().isLiquid()) {
                 return false;
             }
         }
-        return world.func_180501_a(pos, gas, flags);
+        return world.setBlockState(pos, gas, flags);
     }
 }

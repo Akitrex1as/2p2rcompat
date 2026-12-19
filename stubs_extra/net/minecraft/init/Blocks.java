@@ -1,18 +1,18 @@
 package net.minecraft.init;
 
 public class Blocks {
-    public static net.minecraft.block.Block field_150335_W;
-    public static net.minecraft.block.Block field_150350_a;
-    public static net.minecraft.block.Block field_150359_w;
-    public static net.minecraft.block.Block field_150411_aY;
-    public static net.minecraft.block.Block field_150468_ap;
-    public static net.minecraft.block.Block field_150478_aa;
-    public static net.minecraft.block.BlockFire field_150480_ab;
-    public static net.minecraft.block.BlockChest field_150486_ae;
-    public static net.minecraft.block.Block field_189877_df;
-    public static net.minecraft.block.Block field_150431_aC;
-    public static net.minecraft.block.Block field_150433_aE;
-    public static net.minecraft.block.Block field_150432_aD;
-    public static net.minecraft.block.Block field_150403_cj;
-    public static net.minecraft.block.Block field_150357_h;
+    public static net.minecraft.block.Block TNT;
+    public static net.minecraft.block.Block AIR;
+    public static net.minecraft.block.Block GLASS;
+    public static net.minecraft.block.Block IRON_BARS;
+    public static net.minecraft.block.Block LADDER;
+    public static net.minecraft.block.Block TORCH;
+    public static net.minecraft.block.BlockFire FIRE;
+    public static net.minecraft.block.BlockChest CHEST;
+    public static net.minecraft.block.Block MAGMA;
+    public static net.minecraft.block.Block SNOW_LAYER;
+    public static net.minecraft.block.Block SNOW;
+    public static net.minecraft.block.Block ICE;
+    public static net.minecraft.block.Block PACKED_ICE;
+    public static net.minecraft.block.Block BEDROCK;
 }

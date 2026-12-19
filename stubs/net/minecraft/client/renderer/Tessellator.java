@@ -1,7 +1,7 @@
 package net.minecraft.client.renderer;
 
 public class Tessellator {
-    public net.minecraft.client.renderer.BufferBuilder func_178180_c() { return null; }
-    public static net.minecraft.client.renderer.Tessellator func_178181_a() { return null; }
-    public void func_78381_a() { }
+    public net.minecraft.client.renderer.BufferBuilder getBuffer() { return null; }
+    public static net.minecraft.client.renderer.Tessellator getInstance() { return null; }
+    public void draw() { }
 }

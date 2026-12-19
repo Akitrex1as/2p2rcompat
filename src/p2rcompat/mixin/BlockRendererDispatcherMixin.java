@@ -12,9 +12,9 @@ import p2rcompat.emissive.EmissiveTextures;
 @Mixin(value = BlockRendererDispatcher.class, remap = false)
 public abstract class BlockRendererDispatcherMixin {
 
-    @Redirect(method = "func_175018_a", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/client/renderer/BlockRendererDispatcher;func_184389_a(Lnet/minecraft/block/state/IBlockState;)Lnet/minecraft/client/renderer/block/model/IBakedModel;"))
+    @Redirect(method = "renderBlock", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/client/renderer/BlockRendererDispatcher;getModelForState(Lnet/minecraft/block/state/IBlockState;)Lnet/minecraft/client/renderer/block/model/IBakedModel;"))
     private IBakedModel p2rcompat$wrapModel(BlockRendererDispatcher dispatcher, IBlockState state) {
-        return EmissiveTextures.wrap(state, dispatcher.func_184389_a(state));
+        return EmissiveTextures.wrap(state, dispatcher.getModelForState(state));
     }
 }

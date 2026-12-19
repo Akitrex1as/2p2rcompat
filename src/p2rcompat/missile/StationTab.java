@@ -24,7 +24,7 @@ public final class StationTab {
 
     @SubscribeEvent
     public void rightClick(PlayerInteractEvent.RightClickBlock event) {
-        if (event.getWorld().field_72995_K && Control.isStation(event.getWorld(), event.getPos())) station = event.getPos();
+        if (event.getWorld().isRemote && Control.isStation(event.getWorld(), event.getPos())) station = event.getPos();
     }
 
     @SubscribeEvent
@@ -45,18 +45,18 @@ public final class StationTab {
         }
 
         @Override
-        public void func_191745_a(Minecraft mc, int mouseX, int mouseY, float partialTicks) {
-            if (!field_146125_m) return;
-            GlStateManager.func_179131_c(1.0F, 1.0F, 1.0F, 1.0F);
-            mc.func_110434_K().func_110577_a(ControlGui.STATION_TEXTURE);
-            ControlGui.stationTab(this, field_146128_h, field_146129_i, field_146120_f, false);
-            mc.field_71466_p.func_78276_b(I18n.func_135052_a("p2rcompat.control.tab"), field_146128_h + 5, field_146129_i + 4, 0x404040);
+        public void drawButton(Minecraft mc, int mouseX, int mouseY, float partialTicks) {
+            if (!visible) return;
+            GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+            mc.getTextureManager().bindTexture(ControlGui.STATION_TEXTURE);
+            ControlGui.stationTab(this, x, y, width, false);
+            mc.fontRenderer.drawString(I18n.format("p2rcompat.control.tab"), x + 5, y + 4, 0x404040);
         }
 
         @Override
-        public boolean func_146116_c(Minecraft mc, int mouseX, int mouseY) {
-            if (!super.func_146116_c(mc, mouseX, mouseY)) return false;
-            Missiles.net.sendToServer(new MissileNet.ToServer(MissileNet.ToServer.OPEN, pos.func_177986_g(), 0, 0, 0, 0));
+        public boolean mousePressed(Minecraft mc, int mouseX, int mouseY) {
+            if (!super.mousePressed(mc, mouseX, mouseY)) return false;
+            Missiles.net.sendToServer(new MissileNet.ToServer(MissileNet.ToServer.OPEN, pos.toLong(), 0, 0, 0, 0));
             return true;
         }
     }

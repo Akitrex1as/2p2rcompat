@@ -73,7 +73,7 @@ public final class SnowStepsRender {
      */
     public static Boolean render(BlockRendererDispatcher dispatcher, IBlockState state, BlockPos pos, IBlockAccess world,
             BufferBuilder buffer) {
-        if (state.func_177230_c() != Blocks.field_150431_aC) {
+        if (state.getBlock() != Blocks.SNOW_LAYER) {
             return null;
         }
         if (!SnowSteps.holds(state)) {
@@ -90,11 +90,11 @@ public final class SnowStepsRender {
         if (failed) {
             return null;
         }
-        int layers = state.func_177229_b(BlockSnow.field_176315_a);
+        int layers = state.getValue(BlockSnow.LAYERS);
         if (layers >= 8) {
             return null;
         }
-        TileEntity tile = world.func_175625_s(pos);
+        TileEntity tile = world.getTileEntity(pos);
         if (!(tile instanceof SnowTile)) {
             return null;
         }
@@ -106,20 +106,20 @@ public final class SnowStepsRender {
             IBlockState actual = actual(inside, world, pos);
             BlockRenderLayer layer = MinecraftForgeClient.getRenderLayer();
             boolean drawn = false;
-            if (inside.func_185901_i() == EnumBlockRenderType.MODEL
-                    && inside.func_177230_c().canRenderInLayer(inside, layer)) {
-                IBakedModel model = dispatcher.func_184389_a(actual);
-                IBlockState extended = actual.func_177230_c().getExtendedState(actual, world, pos);
-                drawn = dispatcher.func_175019_b().func_178267_a(world, model, extended, pos, buffer, true);
+            if (inside.getRenderType() == EnumBlockRenderType.MODEL
+                    && inside.getBlock().canRenderInLayer(inside, layer)) {
+                IBakedModel model = dispatcher.getModelForState(actual);
+                IBlockState extended = actual.getBlock().getExtendedState(actual, world, pos);
+                drawn = dispatcher.getBlockModelRenderer().renderModel(world, model, extended, pos, buffer, true);
             }
             if (layer == null || layer == BlockRenderLayer.SOLID) {
                 IBakedModel snow = stepModel(dispatcher, actual, layers, false);
-                drawn |= dispatcher.func_175019_b().func_178267_a(world, snow, state, pos, buffer, false);
+                drawn |= dispatcher.getBlockModelRenderer().renderModel(world, snow, state, pos, buffer, false);
             }
             if (layer == null || layer == BlockRenderLayer.CUTOUT_MIPPED) {
                 IBakedModel drip = stepModel(dispatcher, actual, layers, true);
                 if (drip != null) {
-                    drawn |= dispatcher.func_175019_b().func_178267_a(world, drip, state, pos, buffer, false);
+                    drawn |= dispatcher.getBlockModelRenderer().renderModel(world, drip, state, pos, buffer, false);
                 }
             }
             return drawn;
@@ -135,7 +135,7 @@ public final class SnowStepsRender {
      */
     public static boolean after(BlockRendererDispatcher dispatcher, IBlockState state, BlockPos pos, IBlockAccess world,
             BufferBuilder buffer) {
-        if (state.func_177230_c() != Blocks.field_150431_aC || failed || !SnowSteps.holds(state)) {
+        if (state.getBlock() != Blocks.SNOW_LAYER || failed || !SnowSteps.holds(state)) {
             return false;
         }
         BlockRenderLayer layer = MinecraftForgeClient.getRenderLayer();
@@ -148,15 +148,15 @@ public final class SnowStepsRender {
                 return false;
             }
         }
-        if (layer != null && layer != BlockRenderLayer.SOLID || state.func_177229_b(BlockSnow.field_176315_a) >= 8) {
+        if (layer != null && layer != BlockRenderLayer.SOLID || state.getValue(BlockSnow.LAYERS) >= 8) {
             return false;
         }
-        TileEntity tile = world.func_175625_s(pos);
+        TileEntity tile = world.getTileEntity(pos);
         if (!(tile instanceof SnowTile)) {
             return false;
         }
         IBlockState inside = ((SnowTile) tile).getState();
-        Block block = inside == null ? null : inside.func_177230_c();
+        Block block = inside == null ? null : inside.getBlock();
         int kind = block instanceof BlockFence ? 1 : block instanceof BlockWall ? 2 : block instanceof BlockPane ? 3 : 0;
         if (kind == 0) {
             return false;
@@ -171,7 +171,7 @@ public final class SnowStepsRender {
                 model = caps(kind, key, tex);
                 MODELS.put(key, model);
             }
-            return dispatcher.func_175019_b().func_178267_a(world, model, state, pos, buffer, false);
+            return dispatcher.getBlockModelRenderer().renderModel(world, model, state, pos, buffer, false);
         } catch (RuntimeException e) {
             fail(e);
             return false;
@@ -184,17 +184,17 @@ public final class SnowStepsRender {
      */
     private static boolean groundDrips(BlockRendererDispatcher dispatcher, IBlockState state, BlockPos pos,
             IBlockAccess world, BufferBuilder buffer) {
-        BlockPos below = pos.func_177977_b();
-        IBlockState ground = world.func_180495_p(below);
-        Block block = ground.func_177230_c();
-        if (block == Blocks.field_150350_a || block == Blocks.field_150433_aE || block == Blocks.field_150432_aD
-                || block == Blocks.field_150403_cj || block == Blocks.field_150431_aC
-                || ground.func_185901_i() != EnumBlockRenderType.MODEL || block.isLeaves(ground, world, below)) {
+        BlockPos below = pos.down();
+        IBlockState ground = world.getBlockState(below);
+        Block block = ground.getBlock();
+        if (block == Blocks.AIR || block == Blocks.SNOW || block == Blocks.ICE
+                || block == Blocks.PACKED_ICE || block == Blocks.SNOW_LAYER
+                || ground.getRenderType() != EnumBlockRenderType.MODEL || block.isLeaves(ground, world, below)) {
             return false;
         }
         int mask = 0;
         for (int i = 0; i < 4; i++) {
-            if (ground.func_185894_c(world, below, SIDES[i])) {
+            if (ground.shouldSideBeRendered(world, below, SIDES[i])) {
                 mask |= 1 << i;
             }
         }
@@ -225,16 +225,16 @@ public final class SnowStepsRender {
             model = model(quads, d);
             MODELS.put(key, model);
         }
-        return dispatcher.func_175019_b().func_178267_a(world, model, state, pos, buffer, false);
+        return dispatcher.getBlockModelRenderer().renderModel(world, model, state, pos, buffer, false);
     }
 
     /** Snow on the leaves of a plant standing in the snow (PlantSnow). */
     private static boolean plantSnow(BlockRendererDispatcher dispatcher, IBlockState state, BlockPos pos,
             IBlockAccess world, BufferBuilder buffer) {
-        if (state.func_177229_b(BlockSnow.field_176315_a) >= 8) {
+        if (state.getValue(BlockSnow.LAYERS) >= 8) {
             return false;
         }
-        TileEntity tile = world.func_175625_s(pos);
+        TileEntity tile = world.getTileEntity(pos);
         if (!(tile instanceof SnowTile)) {
             return false;
         }
@@ -242,25 +242,25 @@ public final class SnowStepsRender {
         if (inside == null) {
             return false;
         }
-        Block block = inside.func_177230_c();
-        if (block == Blocks.field_150350_a || block instanceof BlockFence || block instanceof BlockWall
+        Block block = inside.getBlock();
+        if (block == Blocks.AIR || block instanceof BlockFence || block instanceof BlockWall
                 || block instanceof BlockPane || SnowSteps.isStep(inside)
-                || inside.func_185901_i() != EnumBlockRenderType.MODEL) {
+                || inside.getRenderType() != EnumBlockRenderType.MODEL) {
             return false;
         }
         IBlockState actual = actual(inside, world, pos);
         TextureAtlasSprite tex = snow(dispatcher);
-        List<BakedQuad> quads = PlantSnow.quads(dispatcher.func_184389_a(actual), actual, pos, tex);
+        List<BakedQuad> quads = PlantSnow.quads(dispatcher.getModelForState(actual), actual, pos, tex);
         if (quads.isEmpty()) {
             return false;
         }
-        return dispatcher.func_175019_b().func_178267_a(world, model(quads, tex, false), actual, pos, buffer, false);
+        return dispatcher.getBlockModelRenderer().renderModel(world, model(quads, tex, false), actual, pos, buffer, false);
     }
 
     /** The drip texture, null if it did not get into the atlas. */
     private static TextureAtlasSprite drip() {
-        TextureAtlasSprite d = Minecraft.func_71410_x().func_147117_R().func_110572_b(DRIP.toString());
-        return d != null && DRIP.toString().equals(d.func_94215_i()) ? d : null;
+        TextureAtlasSprite d = Minecraft.getMinecraft().getTextureMapBlocks().getAtlasSprite(DRIP.toString());
+        return d != null && DRIP.toString().equals(d.getIconName()) ? d : null;
     }
 
     private static void fail(RuntimeException e) {
@@ -271,7 +271,7 @@ public final class SnowStepsRender {
 
     private static IBlockState actual(IBlockState inside, IBlockAccess world, BlockPos pos) {
         try {
-            return inside.func_185899_b(world, pos);
+            return inside.getActualState(world, pos);
         } catch (RuntimeException e) {
             return inside; // a neighbour it could not read: draw it straight
         }
@@ -279,16 +279,16 @@ public final class SnowStepsRender {
 
     /** 1 when the block has a true boolean property of that name (a fence's or wall's connections, a wall's post). */
     private static int flag(IBlockState state, String name) {
-        for (IProperty<?> p : state.func_177227_a()) {
-            if (name.equals(p.func_177701_a())) {
-                return Boolean.TRUE.equals(state.func_177229_b(p)) ? 1 : 0;
+        for (IProperty<?> p : state.getPropertyKeys()) {
+            if (name.equals(p.getName())) {
+                return Boolean.TRUE.equals(state.getValue(p)) ? 1 : 0;
             }
         }
         return 0;
     }
 
     private static TextureAtlasSprite snow(BlockRendererDispatcher dispatcher) {
-        TextureAtlasSprite tex = dispatcher.func_175023_a().func_178122_a(Blocks.field_150433_aE.func_176223_P());
+        TextureAtlasSprite tex = dispatcher.getBlockModelShapes().getTexture(Blocks.SNOW.getDefaultState());
         if (tex != snowSprite) {
             MODELS.clear(); // textures reloaded
             PlantSnow.clear();
@@ -322,7 +322,7 @@ public final class SnowStepsRender {
     private static int[] heights(IBlockState step) {
         List<AxisAlignedBB> boxes = new ArrayList<>();
         try {
-            step.func_185908_a(null, BlockPos.field_177992_a, AROUND, boxes, null, true);
+            step.addCollisionBoxToList(null, BlockPos.ORIGIN, AROUND, boxes, null, true);
         } catch (RuntimeException e) {
             boxes.clear();
         }
@@ -330,8 +330,8 @@ public final class SnowStepsRender {
         for (int q = 0; q < 4; q++) {
             double cx = (q & 1) == 0 ? 0.25 : 0.75, cz = (q & 2) == 0 ? 0.25 : 0.75, top = 0;
             for (AxisAlignedBB b : boxes) {
-                if (b.field_72340_a <= cx && cx <= b.field_72336_d && b.field_72339_c <= cz && cz <= b.field_72334_f) {
-                    top = Math.max(top, b.field_72337_e);
+                if (b.minX <= cx && cx <= b.maxX && b.minZ <= cz && cz <= b.maxZ) {
+                    top = Math.max(top, b.maxY);
                 }
             }
             h[q] = top <= 0 ? 8 : (int) Math.round(Math.min(top, 1.0) * 16);
@@ -474,8 +474,8 @@ public final class SnowStepsRender {
         for (EnumFacing f : EnumFacing.values()) {
             faces.put(f, Collections.<BakedQuad>emptyList());
         }
-        return new SimpleBakedModel(quads, faces, ao, false, tex, ItemCameraTransforms.field_178357_a,
-                ItemOverrideList.field_188022_a);
+        return new SimpleBakedModel(quads, faces, ao, false, tex, ItemCameraTransforms.DEFAULT,
+                ItemOverrideList.NONE);
     }
 
     /** The quarter next to q in that direction inside the block, or -1. */
@@ -504,7 +504,7 @@ public final class SnowStepsRender {
             case WEST: v = new float[][] {{x0, y1, z0}, {x0, y0, z0}, {x0, y0, z1}, {x0, y1, z1}}; break;
             default: v = new float[][] {{x1, y1, z1}, {x1, y0, z1}, {x1, y0, z0}, {x1, y1, z0}}; break;
         }
-        int normal = (f.func_82601_c() * 127 & 255) | (f.func_96559_d() * 127 & 255) << 8 | (f.func_82599_e() * 127 & 255) << 16;
+        int normal = (f.getXOffset() * 127 & 255) | (f.getYOffset() * 127 & 255) << 8 | (f.getZOffset() * 127 & 255) << 16;
         int[] data = new int[28];
         for (int i = 0; i < 4; i++) {
             float x = v[i][0], y = v[i][1], z = v[i][2], u, w;
@@ -523,10 +523,10 @@ public final class SnowStepsRender {
             data[o + 1] = Float.floatToRawIntBits(y);
             data[o + 2] = Float.floatToRawIntBits(z);
             data[o + 3] = -1;
-            data[o + 4] = Float.floatToRawIntBits(tex.func_94214_a(u * 16));
-            data[o + 5] = Float.floatToRawIntBits(tex.func_94207_b(w * 16));
+            data[o + 4] = Float.floatToRawIntBits(tex.getInterpolatedU(u * 16));
+            data[o + 5] = Float.floatToRawIntBits(tex.getInterpolatedV(w * 16));
             data[o + 6] = normal;
         }
-        return new BakedQuad(data, -1, f, tex, true, DefaultVertexFormats.field_176599_b);
+        return new BakedQuad(data, -1, f, tex, true, DefaultVertexFormats.ITEM);
     }
 }

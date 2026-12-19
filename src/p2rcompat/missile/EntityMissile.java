@@ -43,7 +43,7 @@ public class EntityMissile extends EntityCargoRocket {
     private static final int LASER_TICKS = 6;
     /** The warhead's registry name, synced to clients: the renderer paints that TNT on the cargo bay. */
     private static final DataParameter<String> WARHEAD =
-            EntityDataManager.func_187226_a(EntityMissile.class, DataSerializers.field_187194_d);
+            EntityDataManager.createKey(EntityMissile.class, DataSerializers.STRING);
 
     public int tier = 1;
     public String warhead = "";
@@ -77,29 +77,29 @@ public class EntityMissile extends EntityCargoRocket {
     }
 
     @Override
-    public void func_70088_a() {
-        super.func_70088_a();
-        field_70180_af.func_187214_a(WARHEAD, "");
+    public void entityInit() {
+        super.entityInit();
+        dataManager.register(WARHEAD, "");
     }
 
     void setWarhead(String id) {
         warhead = id == null ? "" : id;
-        field_70180_af.func_187227_b(WARHEAD, warhead);
+        dataManager.set(WARHEAD, warhead);
     }
 
     /** The warhead as the client sees it. */
     public String shownWarhead() {
-        return field_70170_p.field_72995_K ? field_70180_af.func_187225_a(WARHEAD) : warhead;
+        return world.isRemote ? dataManager.get(WARHEAD) : warhead;
     }
 
     // ------------------------------------------------------------------------------------------- on the pad
 
     /** Right-click: the missile's state in chat, at most every two seconds (filling it with a canister clicks it a lot). */
     @Override
-    public boolean func_184230_a(EntityPlayer player, EnumHand hand) {
-        if (!field_70170_p.field_72995_K && field_70170_p.func_82737_E() - lastStatus >= 40L) {
-            lastStatus = field_70170_p.func_82737_E();
-            player.func_145747_a(status());
+    public boolean processInitialInteract(EntityPlayer player, EnumHand hand) {
+        if (!world.isRemote && world.getTotalWorldTime() - lastStatus >= 40L) {
+            lastStatus = world.getTotalWorldTime();
+            player.sendMessage(status());
         }
         return true;
     }
@@ -128,17 +128,17 @@ public class EntityMissile extends EntityCargoRocket {
     /** On this body one unit per 20 blocks, to another body half a tank; nothing without a target. */
     private int travelFuel() {
         if (!hasTarget) return 0;
-        if (targetDim != field_70170_p.field_73011_w.getDimension()) return fuelTank.getCapacity() / 2;
-        double dx = targetX - field_70165_t, dz = targetZ - field_70161_v;
+        if (targetDim != world.provider.getDimension()) return fuelTank.getCapacity() / 2;
+        double dx = targetX - posX, dz = targetZ - posZ;
         return (int) (Math.sqrt(dx * dx + dz * dz) / 20.0);
     }
 
     /** Control has checked everything: the rest of the fuel is burnt now (the climb burns its own), and off it goes. */
     void launch() {
-        launchCX = (int) Math.floor(field_70165_t) >> 4;
-        launchCZ = (int) Math.floor(field_70161_v) >> 4;
+        launchCX = (int) Math.floor(posX) >> 4;
+        launchCZ = (int) Math.floor(posZ) >> 4;
         holdingLaunch = true;
-        MissileChunks.hold(field_70170_p, launchCX, launchCZ, threatKey);
+        MissileChunks.hold(world, launchCX, launchCZ, threatKey);
         int rest = fuelNeeded() - climbFuel();
         if (rest > 0) fuelTank.drain(rest, true);
         setLaunchPhase(EntitySpaceshipBase.EnumLaunchPhase.IGNITED);
@@ -158,7 +158,7 @@ public class EntityMissile extends EntityCargoRocket {
     private void releaseLaunch() {
         if (!holdingLaunch) return;
         holdingLaunch = false;
-        MissileChunks.release(field_70170_p, launchCX, launchCZ, threatKey);
+        MissileChunks.release(world, launchCX, launchCZ, threatKey);
     }
 
     // ------------------------------------------------------------------------------------------- flight
@@ -166,7 +166,7 @@ public class EntityMissile extends EntityCargoRocket {
     /** Space reached: on to the target, in this world or another. */
     @Override
     public void onReachAtmosphere() {
-        if (field_70170_p.field_72995_K) {
+        if (world.isRemote) {
             super.onReachAtmosphere();
             return;
         }
@@ -176,26 +176,26 @@ public class EntityMissile extends EntityCargoRocket {
             return;
         }
         WorldProvider provider = WorldUtil.getProviderForDimensionServer(targetDim);
-        if (provider == null || !(provider.field_76579_a instanceof WorldServer)) {
+        if (provider == null || !(provider.world instanceof WorldServer)) {
             System.out.println("[2P2Rcompat] Ракету втрачено: світ цілі " + targetDim + " недоступний");
             lost();
             return;
         }
-        WorldServer target = (WorldServer) provider.field_76579_a;
+        WorldServer target = (WorldServer) provider.world;
         MissileChunks.hold(target, targetX >> 4, targetZ >> 4, threatKey);
-        double y = target.func_175645_m(new BlockPos(targetX, 0, targetZ)).func_177956_o() + DROP_HEIGHT;
-        func_70107_b(targetX + 0.5, y, targetZ + 0.5);
-        if (targetDim == field_70170_p.field_73011_w.getDimension()) {
+        double y = target.getHeight(new BlockPos(targetX, 0, targetZ)).getY() + DROP_HEIGHT;
+        setPosition(targetX + 0.5, y, targetZ + 0.5);
+        if (targetDim == world.provider.getDimension()) {
             beginDrop();
             return;
         }
         Entity moved = WorldUtil.transferEntityToDimension(this, targetDim, target, false, null);
         if (moved instanceof EntityMissile) {
-            moved.func_70107_b(targetX + 0.5, y, targetZ + 0.5);
+            moved.setPosition(targetX + 0.5, y, targetZ + 0.5);
             ((EntityMissile) moved).beginDrop();
         } else {
             System.out.println("[2P2Rcompat] Ракета не змогла перейти у світ цілі " + targetDim);
-            if (moved != null) moved.func_70106_y();
+            if (moved != null) moved.setDead();
             MissileChunks.release(target, targetX >> 4, targetZ >> 4, threatKey);
             lost();
         }
@@ -203,8 +203,8 @@ public class EntityMissile extends EntityCargoRocket {
 
     /** Gone without going off: nobody is in danger any more, and the chunks loaded for it are let go. */
     private void lost() {
-        func_70106_y();
-        Threats.remove(field_70170_p.func_73046_m(), threatKey);
+        setDead();
+        Threats.remove(world.getMinecraftServer(), threatKey);
         Defence.release(threatKey);
     }
 
@@ -218,7 +218,7 @@ public class EntityMissile extends EntityCargoRocket {
         setLaunchPhase(EntitySpaceshipBase.EnumLaunchPhase.LANDING);
         targetVec = null;
         dropTicks = 0;
-        field_70125_A = 0.0F;
+        rotationPitch = 0.0F;
     }
 
     boolean dropping() {
@@ -231,25 +231,25 @@ public class EntityMissile extends EntityCargoRocket {
     }
 
     boolean gone() {
-        return exploded || field_70128_L;
+        return exploded || isDead;
     }
 
     @Override
-    public void func_70071_h_() {
+    public void onUpdate() {
         if (dropping()) {
             // no pad to steer to: straight down, faster and faster
             targetVec = null;
-            field_70125_A = 0.0F;
-            field_70181_x = -Math.min(5.0, 2.0 + dropTicks * 0.1);
+            rotationPitch = 0.0F;
+            motionY = -Math.min(5.0, 2.0 + dropTicks * 0.1);
         }
-        super.func_70071_h_();
-        if (field_70170_p.field_72995_K || !dropping() || field_70128_L) return;
+        super.onUpdate();
+        if (world.isRemote || !dropping() || isDead) return;
         dropTicks++;
         if (!defenceLoaded) {
             defenceLoaded = true;
-            Defence.hold(field_70170_p, threatKey, targetX, targetZ);
+            Defence.hold(world, threatKey, targetX, targetZ);
         }
-        boolean landed = field_70122_E || field_70124_G;
+        boolean landed = onGround || collidedVertically;
         if (laserHit > 0) {
             // hit by a laser: it bursts a moment later, or on landing, and never goes off
             if (--laserHit == 0 || landed) intercepted();
@@ -261,7 +261,7 @@ public class EntityMissile extends EntityCargoRocket {
     /** Any crash on the way: the warhead goes off where the missile is. */
     @Override
     public void failRocket() {
-        if (!field_70170_p.field_72995_K) detonate();
+        if (!world.isRemote) detonate();
     }
 
     // ------------------------------------------------------------------------------------------- the end
@@ -277,46 +277,46 @@ public class EntityMissile extends EntityCargoRocket {
         exploded = true;
         releaseLaunch();
         stopRocketSound();
-        func_70106_y();
-        MissileChunks.release(field_70170_p, (int) Math.floor(field_70165_t) >> 4, (int) Math.floor(field_70161_v) >> 4,
+        setDead();
+        MissileChunks.release(world, (int) Math.floor(posX) >> 4, (int) Math.floor(posZ) >> 4,
                 threatKey);
-        Threats.remove(field_70170_p.func_73046_m(), threatKey);
+        Threats.remove(world.getMinecraftServer(), threatKey);
         Defence.release(threatKey);
         return true;
     }
 
     /** Brought down by a laser: it bursts in the air, Minecraft style, breaking nothing; the warhead is lost. */
     private void intercepted() {
-        double x = field_70165_t, y = field_70163_u, z = field_70161_v;
+        double x = posX, y = posY, z = posZ;
         if (!end()) return;
-        if (field_70170_p instanceof WorldServer) {
-            WorldServer ws = (WorldServer) field_70170_p;
-            ws.func_180505_a(EnumParticleTypes.EXPLOSION_HUGE, true, x, y + 1.0, z, 2, 1.5, 1.5, 1.5, 0.0);
-            ws.func_180505_a(EnumParticleTypes.FLAME, true, x, y + 1.0, z, 40, 2.0, 2.0, 2.0, 0.05);
-            ws.func_180505_a(EnumParticleTypes.SMOKE_LARGE, true, x, y + 1.0, z, 40, 2.5, 2.5, 2.5, 0.03);
+        if (world instanceof WorldServer) {
+            WorldServer ws = (WorldServer) world;
+            ws.spawnParticle(EnumParticleTypes.EXPLOSION_HUGE, true, x, y + 1.0, z, 2, 1.5, 1.5, 1.5, 0.0);
+            ws.spawnParticle(EnumParticleTypes.FLAME, true, x, y + 1.0, z, 40, 2.0, 2.0, 2.0, 0.05);
+            ws.spawnParticle(EnumParticleTypes.SMOKE_LARGE, true, x, y + 1.0, z, 40, 2.5, 2.5, 2.5, 0.03);
         }
         SoundEvent boom = ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("entity.generic.explode"));
-        if (boom != null) field_70170_p.func_184148_a(null, x, y + 1.0, z, boom, SoundCategory.BLOCKS, 10.0F, 0.8F);
-        Missiles.announce(field_70170_p, "p2rcompat.missile.announce.intercepted", launcherName,
-                Missiles.area(x), Missiles.area(z), Missiles.body(field_70170_p));
+        if (boom != null) world.playSound(null, x, y + 1.0, z, boom, SoundCategory.BLOCKS, 10.0F, 0.8F);
+        Missiles.announce(world, "p2rcompat.missile.announce.intercepted", launcherName,
+                Missiles.area(x), Missiles.area(z), Missiles.body(world));
         System.out.println("[2P2Rcompat] Ракету (" + warhead + ") гравця " + launcherName + " перехоплено в "
-                + field_70170_p.field_73011_w.getDimension() + ": " + (int) x + " " + (int) y + " " + (int) z);
+                + world.provider.getDimension() + ": " + (int) x + " " + (int) y + " " + (int) z);
     }
 
     /** The warhead goes off as its TNT would (without one, a crashing rocket's small blast); NUKE! leaves radiation. */
     private void detonate() {
-        double x = field_70165_t, y = field_70163_u, z = field_70161_v;
+        double x = posX, y = posY, z = posZ;
         if (!end()) return;
         float strength = Warheads.strength(warhead);
-        field_70170_p.func_72885_a(this, x, y, z, strength > 0 ? strength : 5.0F, false, true);
+        world.newExplosion(this, x, y, z, strength > 0 ? strength : 5.0F, false, true);
         if (Warheads.nuclear(warhead)) {
-            RadiationZones.add(field_70170_p, x, y, z, Math.max(24.0F, 2.0F * p2rcompat.blast.BlastPlanner.lastRadius));
+            RadiationZones.add(world, x, y, z, Math.max(24.0F, 2.0F * p2rcompat.blast.BlastPlanner.lastRadius));
         }
         if (!launcherName.isEmpty()) {
-            Missiles.announce(field_70170_p, "p2rcompat.missile.announce.hit", launcherName, Missiles.warheadName(warhead),
-                    Missiles.area(x), Missiles.area(z), Missiles.body(field_70170_p));
+            Missiles.announce(world, "p2rcompat.missile.announce.hit", launcherName, Missiles.warheadName(warhead),
+                    Missiles.area(x), Missiles.area(z), Missiles.body(world));
         }
-        System.out.println("[2P2Rcompat] Ракета (" + warhead + ") вибухнула в " + field_70170_p.field_73011_w.getDimension()
+        System.out.println("[2P2Rcompat] Ракета (" + warhead + ") вибухнула в " + world.provider.getDimension()
                 + ": " + (int) x + " " + (int) y + " " + (int) z);
     }
 
@@ -334,51 +334,51 @@ public class EntityMissile extends EntityCargoRocket {
     @Override
     public List<ItemStack> getItemsDropped(List<ItemStack> list) {
         ItemStack rocket = asItem(warhead);
-        rocket.func_77978_p().func_74768_a("RocketFuel", fuelTank.getFluidAmount());
+        rocket.getTagCompound().setInteger("RocketFuel", fuelTank.getFluidAmount());
         list.add(rocket);
         return list;
     }
 
     @Override
-    public void func_70014_b(NBTTagCompound nbt) {
-        super.func_70014_b(nbt);
-        nbt.func_74768_a("P2RTier", tier);
-        nbt.func_74778_a("P2RWarhead", warhead);
-        nbt.func_74757_a("P2RHasTarget", hasTarget);
-        nbt.func_74768_a("P2RDim", targetDim);
-        nbt.func_74768_a("P2RX", targetX);
-        nbt.func_74768_a("P2RZ", targetZ);
-        nbt.func_74768_a("P2RDrop", dropTicks);
-        nbt.func_74778_a("P2RLauncher", launcherName);
-        nbt.func_74778_a("P2RLauncherId", launcherId);
-        nbt.func_74778_a("P2RThreat", threatKey);
-        nbt.func_74757_a("P2RCreative", creative);
-        nbt.func_74757_a("P2RHoldLaunch", holdingLaunch);
-        nbt.func_74768_a("P2RLaunchCX", launchCX);
-        nbt.func_74768_a("P2RLaunchCZ", launchCZ);
+    public void writeEntityToNBT(NBTTagCompound nbt) {
+        super.writeEntityToNBT(nbt);
+        nbt.setInteger("P2RTier", tier);
+        nbt.setString("P2RWarhead", warhead);
+        nbt.setBoolean("P2RHasTarget", hasTarget);
+        nbt.setInteger("P2RDim", targetDim);
+        nbt.setInteger("P2RX", targetX);
+        nbt.setInteger("P2RZ", targetZ);
+        nbt.setInteger("P2RDrop", dropTicks);
+        nbt.setString("P2RLauncher", launcherName);
+        nbt.setString("P2RLauncherId", launcherId);
+        nbt.setString("P2RThreat", threatKey);
+        nbt.setBoolean("P2RCreative", creative);
+        nbt.setBoolean("P2RHoldLaunch", holdingLaunch);
+        nbt.setInteger("P2RLaunchCX", launchCX);
+        nbt.setInteger("P2RLaunchCZ", launchCZ);
     }
 
     @Override
-    public void func_70037_a(NBTTagCompound nbt) {
-        super.func_70037_a(nbt);
-        tier = Math.max(1, nbt.func_74762_e("P2RTier"));
-        setWarhead(nbt.func_74779_i("P2RWarhead"));
-        hasTarget = nbt.func_74767_n("P2RHasTarget");
-        targetDim = nbt.func_74762_e("P2RDim");
-        targetX = nbt.func_74762_e("P2RX");
-        targetZ = nbt.func_74762_e("P2RZ");
-        dropTicks = nbt.func_74762_e("P2RDrop");
-        launcherName = nbt.func_74779_i("P2RLauncher");
-        launcherId = nbt.func_74779_i("P2RLauncherId");
-        threatKey = nbt.func_74779_i("P2RThreat");
-        creative = nbt.func_74767_n("P2RCreative");
-        holdingLaunch = nbt.func_74767_n("P2RHoldLaunch");
-        launchCX = nbt.func_74762_e("P2RLaunchCX");
-        launchCZ = nbt.func_74762_e("P2RLaunchCZ");
+    public void readEntityFromNBT(NBTTagCompound nbt) {
+        super.readEntityFromNBT(nbt);
+        tier = Math.max(1, nbt.getInteger("P2RTier"));
+        setWarhead(nbt.getString("P2RWarhead"));
+        hasTarget = nbt.getBoolean("P2RHasTarget");
+        targetDim = nbt.getInteger("P2RDim");
+        targetX = nbt.getInteger("P2RX");
+        targetZ = nbt.getInteger("P2RZ");
+        dropTicks = nbt.getInteger("P2RDrop");
+        launcherName = nbt.getString("P2RLauncher");
+        launcherId = nbt.getString("P2RLauncherId");
+        threatKey = nbt.getString("P2RThreat");
+        creative = nbt.getBoolean("P2RCreative");
+        holdingLaunch = nbt.getBoolean("P2RHoldLaunch");
+        launchCX = nbt.getInteger("P2RLaunchCX");
+        launchCZ = nbt.getInteger("P2RLaunchCZ");
         // back after a restart, or the copy made in the target's world: still in the air
-        if (!threatKey.isEmpty() && field_70170_p != null && !field_70170_p.field_72995_K && hasTarget
+        if (!threatKey.isEmpty() && world != null && !world.isRemote && hasTarget
                 && launchPhase != EntitySpaceshipBase.EnumLaunchPhase.UNIGNITED.ordinal()) {
-            Threats.add(field_70170_p.func_73046_m(), threatKey, targetDim, targetX, targetZ);
+            Threats.add(world.getMinecraftServer(), threatKey, targetDim, targetX, targetZ);
         }
     }
 }

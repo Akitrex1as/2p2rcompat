@@ -31,9 +31,9 @@ public final class OrientationSchematic {
     public static Item createItem() {
         item = new SchematicItem();
         item.setRegistryName("2p2rcompat", "schematic_orientation");
-        item.func_77655_b("p2rcompat.schematic_orientation");
-        item.func_77625_d(1);
-        item.func_77637_a(net.minecraft.creativetab.CreativeTabs.field_78029_e);
+        item.setTranslationKey("p2rcompat.schematic_orientation");
+        item.setMaxStackSize(1);
+        item.setCreativeTab(net.minecraft.creativetab.CreativeTabs.TRANSPORTATION);
         return item;
     }
 

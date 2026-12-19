@@ -1,7 +1,7 @@
 package net.minecraft.client.renderer;
 
 public class RenderHelper {
-    public static void func_74518_a() { }
-    public static void func_74519_b() { }
-    public static void func_74520_c() { }
+    public static void disableStandardItemLighting() { }
+    public static void enableStandardItemLighting() { }
+    public static void enableGUIStandardItemLighting() { }
 }

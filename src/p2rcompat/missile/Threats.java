@@ -88,8 +88,8 @@ public final class Threats {
     private static void releaseChunks(String key, Threat threat) {
         World world = DimensionManager.getWorld(threat.dim);
         if (world != null) {
-            for (Entity e : world.field_72996_f) {
-                if (e instanceof EntityMissile && key.equals(((EntityMissile) e).threatKey) && !e.field_70128_L) return;
+            for (Entity e : world.loadedEntityList) {
+                if (e instanceof EntityMissile && key.equals(((EntityMissile) e).threatKey) && !e.isDead) return;
             }
             MissileChunks.release(world, threat.x >> 4, threat.z >> 4, key);
         }
@@ -100,10 +100,10 @@ public final class Threats {
         /** Every half second, while something is in the air or an alarm still sounds. */
         @SubscribeEvent
         public void tick(TickEvent.WorldTickEvent event) {
-            if (event.phase != TickEvent.Phase.END || event.world.field_72995_K) return;
-            if (event.world.func_82737_E() % 10L != 0L) return;
+            if (event.phase != TickEvent.Phase.END || event.world.isRemote) return;
+            if (event.world.getTotalWorldTime() % 10L != 0L) return;
             if (ACTIVE.isEmpty() && !Alarm.sounding(event.world)) return;
-            if (event.world.field_73011_w.getDimension() == 0) expire(event.world.func_73046_m());
+            if (event.world.provider.getDimension() == 0) expire(event.world.getMinecraftServer());
             Alarm.update(event.world);
         }
 
@@ -111,15 +111,15 @@ public final class Threats {
         @SubscribeEvent
         public void unload(WorldEvent.Unload event) {
             World world = event.getWorld();
-            if (world.field_72995_K) return;
+            if (world.isRemote) return;
             MissileChunks.forget(world);
             Defence.forget(world);
-            if (world.field_73011_w.getDimension() == 0) ACTIVE.clear();
+            if (world.provider.getDimension() == 0) ACTIVE.clear();
         }
 
         @SubscribeEvent
         public void login(PlayerEvent.PlayerLoggedInEvent event) {
-            if (event.player instanceof EntityPlayerMP) sync(event.player.func_184102_h(), (EntityPlayerMP) event.player);
+            if (event.player instanceof EntityPlayerMP) sync(event.player.getServer(), (EntityPlayerMP) event.player);
         }
     }
 }

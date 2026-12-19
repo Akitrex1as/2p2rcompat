@@ -29,12 +29,12 @@ final class JetpackWorld {
 
     /** Space stations: Galacticraft runs its own free fall there, the jetpack does nothing. */
     static boolean zeroG(EntityPlayer player) {
-        return player.field_70170_p.field_73011_w instanceof IZeroGDimension;
+        return player.world.provider instanceof IZeroGDimension;
     }
 
     /** Air density relative to Earth's: Galacticraft's atmosphere density, none on airless worlds, 1 elsewhere. */
     static double airDensity(EntityPlayer player) {
-        WorldProvider provider = player.field_70170_p.field_73011_w;
+        WorldProvider provider = player.world.provider;
         if (provider != densityProvider.get()) {
             density = lookUpDensity(provider);
             densityProvider = new WeakReference<>(provider);

@@ -151,8 +151,8 @@ public final class MissileNet {
     public static final class ServerHandler implements IMessageHandler<ToServer, IMessage> {
         @Override
         public IMessage onMessage(ToServer m, MessageContext ctx) {
-            net.minecraft.entity.player.EntityPlayerMP player = ctx.getServerHandler().field_147369_b;
-            player.func_71121_q().func_152344_a(() -> Control.request(player, m));
+            net.minecraft.entity.player.EntityPlayerMP player = ctx.getServerHandler().player;
+            player.getServerWorld().addScheduledTask(() -> Control.request(player, m));
             return null;
         }
     }

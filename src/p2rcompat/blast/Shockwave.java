@@ -57,20 +57,20 @@ final class Shockwave {
         long[] keys = new long[n];
         for (int i = 0; i < n; i++) {
             BlockPos p = list.get(i);
-            double dx = p.func_177958_n() + 0.5 - x, dy = p.func_177956_o() + 0.5 - y, dz = p.func_177952_p() + 0.5 - z;
+            double dx = p.getX() + 0.5 - x, dy = p.getY() + 0.5 - y, dz = p.getZ() + 0.5 - z;
             keys[i] = ((long) Float.floatToIntBits((float) (dx * dx + dy * dy + dz * dz)) << 32) | i;
         }
         Arrays.sort(keys);
         radius = n == 0 ? 0.0F : (float) Math.sqrt(Float.intBitsToFloat((int) (keys[n - 1] >>> 32)));
         blocks = new long[n];
-        for (int i = 0; i < n; i++) blocks[i] = list.get((int) keys[i]).func_177986_g();
+        for (int i = 0; i < n; i++) blocks[i] = list.get((int) keys[i]).toLong();
         if (hit != null) {
             int m = hit.size();
             Entity[] e = hit.toArray(new Entity[0]);
             double[] ed = new double[m];
             Integer[] eo = new Integer[m];
             for (int i = 0; i < m; i++) {
-                ed[i] = e[i].func_70011_f(x, y, z);
+                ed[i] = e[i].getDistance(x, y, z);
                 eo[i] = i;
             }
             Arrays.sort(eo, (a, b) -> Double.compare(ed[a], ed[b]));
@@ -162,16 +162,16 @@ final class Shockwave {
         int i = start;
         for (; i < end; i++) {
             if ((i & 7) == 0 && i > start && System.nanoTime() > deadline) break;
-            BlockPos pos = BlockPos.func_177969_a(blocks[i]);
-            if (!world.func_175667_e(pos)) continue;
-            IBlockState state = world.func_180495_p(pos);
-            if (state.func_185904_a() == Material.field_151579_a) continue;
-            Block block = state.func_177230_c();
+            BlockPos pos = BlockPos.fromLong(blocks[i]);
+            if (!world.isBlockLoaded(pos)) continue;
+            IBlockState state = world.getBlockState(pos);
+            if (state.getMaterial() == Material.AIR) continue;
+            Block block = state.getBlock();
             // the drop chance is rolled first: vanilla builds the drop list and posts HarvestDropsEvent for every block,
             // then keeps each drop with this chance (1/1024 for the nuke); rolling first skips that for the blocks that
             // drop nothing, with the same number of drops on average
-            if (block.func_149659_a(explosion) && (dropChance >= 1.0F || world.field_73012_v.nextFloat() < dropChance)) {
-                block.func_180653_a(world, pos, state, 1.0F, 0);
+            if (block.canDropFromExplosion(explosion) && (dropChance >= 1.0F || world.rand.nextFloat() < dropChance)) {
+                block.dropBlockAsItemWithChance(world, pos, state, 1.0F, 0);
             }
             if (fastRemove(pos, state, block)) {
                 fastCount++;
@@ -189,10 +189,10 @@ final class Shockwave {
         }
         if (fire) {
             for (int k = start; k < i; k++) {
-                BlockPos pos = BlockPos.func_177969_a(blocks[k]);
-                if (world.func_180495_p(pos).func_185904_a() == Material.field_151579_a
-                        && world.func_180495_p(pos.func_177977_b()).func_185913_b() && world.field_73012_v.nextInt(3) == 0) {
-                    world.func_175656_a(pos, Blocks.field_150480_ab.func_176223_P());
+                BlockPos pos = BlockPos.fromLong(blocks[k]);
+                if (world.getBlockState(pos).getMaterial() == Material.AIR
+                        && world.getBlockState(pos.down()).isFullBlock() && world.rand.nextInt(3) == 0) {
+                    world.setBlockState(pos, Blocks.FIRE.getDefaultState());
                 }
             }
         }
@@ -240,25 +240,25 @@ final class Shockwave {
      * follow after the wave (relight). Anything else goes through onBlockExploded as vanilla does.
      */
     private boolean fastRemove(BlockPos pos, IBlockState state, Block block) {
-        if (!(world instanceof WorldServer) || block.hasTileEntity(state) || state.func_185906_d() > 0 || !plain(block)) {
+        if (!(world instanceof WorldServer) || block.hasTileEntity(state) || state.getLightValue() > 0 || !plain(block)) {
             return false;
         }
-        Chunk chunk = world.func_175726_f(pos);
-        ExtendedBlockStorage[] storage = chunk.func_76587_i();
-        int y = pos.func_177956_o();
+        Chunk chunk = world.getChunk(pos);
+        ExtendedBlockStorage[] storage = chunk.getBlockStorageArray();
+        int y = pos.getY();
         ExtendedBlockStorage sec = y >= 0 && y < 256 ? storage[y >> 4] : null;
         if (sec == null) return false;
-        sec.func_177484_a(pos.func_177958_n() & 15, y & 15, pos.func_177952_p() & 15, Blocks.field_150350_a.func_176223_P());
+        sec.set(pos.getX() & 15, y & 15, pos.getZ() & 15, Blocks.AIR.getDefaultState());
         touched.add(chunk);
         sections.merge(chunk, 1 << (y >> 4), (u, v) -> u | v);
-        ((WorldServer) world).func_184164_w().func_180244_a(pos);
-        BlastPlanner.onChange(world, pos, state, Blocks.field_150350_a.func_176223_P());
-        fast.add(pos.func_177986_g());
+        ((WorldServer) world).getPlayerChunkMap().markBlockForUpdate(pos);
+        BlastPlanner.onChange(world, pos, state, Blocks.AIR.getDefaultState());
+        fast.add(pos.toLong());
         // what the default onBlockExploded does besides setting air: Chunk.setBlockState calls the old block's
         // breakBlock (leaves and logs wake nearby leaves for decay, doors take their other half), then
         // onBlockDestroyedByExplosion (TNT lights up)
-        block.func_180663_b(world, pos, state);
-        block.func_180652_a(world, pos, explosion);
+        block.breakBlock(world, pos, state);
+        block.onExplosionDestroy(world, pos, explosion);
         return true;
     }
 
@@ -312,16 +312,16 @@ final class Shockwave {
         while (lightNext < fast.size()) {
             long s0 = System.nanoTime();
             if (s0 > deadline) return false;
-            BlockPos p = BlockPos.func_177969_a(fast.getLong(lightNext++));
-            if (!world.func_175667_e(p)) continue;
-            world.func_175664_x(p);
+            BlockPos p = BlockPos.fromLong(fast.getLong(lightNext++));
+            if (!world.isBlockLoaded(p)) continue;
+            world.checkLight(p);
             long s1 = System.nanoTime();
             lightCount++;
             nsLight += s1 - s0;
             maxLight = Math.max(maxLight, s1 - s0);
             for (net.minecraft.util.EnumFacing f : net.minecraft.util.EnumFacing.values()) {
-                if (world.func_180495_p(p.func_177972_a(f)).func_185904_a() != Material.field_151579_a) {
-                    world.func_175685_c(p, Blocks.field_150350_a, false);
+                if (world.getBlockState(p.offset(f)).getMaterial() != Material.AIR) {
+                    world.notifyNeighborsOfStateChange(p, Blocks.AIR, false);
                     long s2 = System.nanoTime();
                     notifyCount++;
                     nsNotify += s2 - s1;
@@ -343,9 +343,9 @@ final class Shockwave {
             java.util.Map.Entry<Chunk, Integer> e = sending.next();
             Chunk chunk = e.getKey();
             net.minecraft.server.management.PlayerChunkMapEntry entry =
-                    ((WorldServer) world).func_184164_w().func_187301_b(chunk.field_76635_g, chunk.field_76647_h);
+                    ((WorldServer) world).getPlayerChunkMap().getEntry(chunk.x, chunk.z);
             if (entry != null) {
-                entry.func_187267_a(new net.minecraft.network.play.server.SPacketChunkData(chunk, e.getValue()));
+                entry.sendPacket(new net.minecraft.network.play.server.SPacketChunkData(chunk, e.getValue()));
                 sentChunks++;
             }
         }
@@ -354,40 +354,40 @@ final class Shockwave {
     }
 
     private double distSq(long l) {
-        BlockPos p = BlockPos.func_177969_a(l);
-        double dx = p.func_177958_n() + 0.5 - x, dy = p.func_177956_o() + 0.5 - y, dz = p.func_177952_p() + 0.5 - z;
+        BlockPos p = BlockPos.fromLong(l);
+        double dx = p.getX() + 0.5 - x, dy = p.getY() + 0.5 - y, dz = p.getZ() + 0.5 - z;
         return dx * dx + dy * dy + dz * dz;
     }
 
     /** One entity, as Explosion.doExplosionA's entity loop treats it. */
     private void hit(Entity entity) {
-        if (entity.field_70128_L || entity.field_70170_p != world || entity.func_180427_aV()) return;
+        if (entity.isDead || entity.world != world || entity.isImmuneToExplosions()) return;
         float f3 = size * 2.0F;
-        double d12 = entity.func_70011_f(x, y, z) / (double) f3;
+        double d12 = entity.getDistance(x, y, z) / (double) f3;
         if (d12 > 1.0) return;
-        double d5 = entity.field_70165_t - x;
-        double d7 = entity.field_70163_u + (double) entity.func_70047_e() - y;
-        double d9 = entity.field_70161_v - z;
+        double d5 = entity.posX - x;
+        double d7 = entity.posY + (double) entity.getEyeHeight() - y;
+        double d9 = entity.posZ - z;
         double d13 = Math.sqrt(d5 * d5 + d7 * d7 + d9 * d9);
         if (d13 == 0.0) return;
         d5 /= d13;
         d7 /= d13;
         d9 /= d13;
-        double d14 = (double) world.func_72842_a(new Vec3d(x, y, z), entity.func_174813_aQ());
+        double d14 = (double) world.getBlockDensity(new Vec3d(x, y, z), entity.getEntityBoundingBox());
         double d10 = (1.0 - d12) * d14;
-        entity.func_70097_a(DamageSource.func_94539_a(explosion), (float) ((int) ((d10 * d10 + d10) / 2.0 * 7.0 * (double) f3 + 1.0)));
+        entity.attackEntityFrom(DamageSource.causeExplosionDamage(explosion), (float) ((int) ((d10 * d10 + d10) / 2.0 * 7.0 * (double) f3 + 1.0)));
         double d11 = d10;
         if (entity instanceof EntityLivingBase) {
-            d11 = EnchantmentProtection.func_92092_a((EntityLivingBase) entity, d10);
+            d11 = EnchantmentProtection.getBlastDamageReduction((EntityLivingBase) entity, d10);
         }
-        entity.field_70159_w += d5 * d11;
-        entity.field_70181_x += d7 * d11;
-        entity.field_70179_y += d9 * d11;
+        entity.motionX += d5 * d11;
+        entity.motionY += d7 * d11;
+        entity.motionZ += d9 * d11;
         if (entity instanceof EntityPlayer) {
             // vanilla sends players their push inside the explosion packet; that has long gone, so send it now
             EntityPlayer player = (EntityPlayer) entity;
-            if (!player.func_175149_v() && (!player.func_184812_l_() || !player.field_71075_bZ.field_75100_b)) {
-                entity.field_70133_I = true;
+            if (!player.isSpectator() && (!player.isCreative() || !player.capabilities.isFlying)) {
+                entity.velocityChanged = true;
             }
         }
     }

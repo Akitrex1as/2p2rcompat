@@ -26,23 +26,23 @@ public final class SnowFog {
 
     /** DS's combined fog distances for this frame: closer in falling snow. */
     public static void apply(FogResult fog, float far) {
-        Minecraft mc = Minecraft.func_71410_x();
-        World world = mc.field_71441_e;
-        Entity eye = mc.func_175606_aa();
+        Minecraft mc = Minecraft.getMinecraft();
+        World world = mc.world;
+        Entity eye = mc.getRenderViewEntity();
         if (world == null || eye == null) {
             return;
         }
-        float rain = world.func_72867_j(1F);
+        float rain = world.getRainStrength(1F);
         if (rain <= 0.01F) {
             return;
         }
-        BlockPos pos = new BlockPos((int) Math.floor(eye.field_70165_t),
-                (int) Math.floor(eye.field_70163_u + eye.func_70047_e()), (int) Math.floor(eye.field_70161_v));
-        float k = rain * snowShare(world, pos) * world.func_175642_b(EnumSkyBlock.SKY, pos) / 15F;
+        BlockPos pos = new BlockPos((int) Math.floor(eye.posX),
+                (int) Math.floor(eye.posY + eye.getEyeHeight()), (int) Math.floor(eye.posZ));
+        float k = rain * snowShare(world, pos) * world.getLightFor(EnumSkyBlock.SKY, pos) / 15F;
         if (k <= 0.01F) {
             return;
         }
-        float storm = world.func_72819_i(1F);
+        float storm = world.getThunderStrength(1F);
         float target = SNOWFALL_END + (STORM_END - SNOWFALL_END) * storm;
         float end = fog.getEnd(), start = fog.getStart();
         float newEnd = end + (Math.min(end, target) - end) * k;
@@ -54,16 +54,16 @@ public final class SnowFog {
 
     /** How much of the ground around (5x5 points 4 blocks apart) gets snow rather than rain. */
     private static float snowShare(World world, BlockPos pos) {
-        long key = (long) (pos.func_177958_n() >> 2) << 40 ^ (long) (pos.func_177952_p() >> 2) << 16 ^ pos.func_177956_o();
+        long key = (long) (pos.getX() >> 2) << 40 ^ (long) (pos.getZ() >> 2) << 16 ^ pos.getY();
         if (key == lastKey) {
             return lastShare;
         }
         int snow = 0;
         for (int dx = -8; dx <= 8; dx += 4) {
             for (int dz = -8; dz <= 8; dz += 4) {
-                BlockPos p = pos.func_177982_a(dx, 0, dz);
-                Biome biome = world.func_180494_b(p);
-                if ((biome.func_76738_d() || biome.func_76746_c()) && biome.func_180626_a(p) < 0.15F) {
+                BlockPos p = pos.add(dx, 0, dz);
+                Biome biome = world.getBiome(p);
+                if ((biome.canRain() || biome.getEnableSnow()) && biome.getTemperature(p) < 0.15F) {
                     snow++;
                 }
             }

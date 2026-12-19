@@ -37,11 +37,11 @@ public final class OrientationModule extends ItemModule {
 
     /** Whether the chest piece carries the module. */
     public static boolean installed(ItemStack stack) {
-        if (stack == null || stack.func_190926_b() || !stack.func_77942_o()) {
+        if (stack == null || stack.isEmpty() || !stack.hasTagCompound()) {
             return false;
         }
-        NBTTagCompound tag = stack.func_77978_p();
-        return tag.func_74764_b(NAME) && tag.func_74767_n(NAME);
+        NBTTagCompound tag = stack.getTagCompound();
+        return tag.hasKey(NAME) && tag.getBoolean(NAME);
     }
 
     @Override
@@ -53,15 +53,15 @@ public final class OrientationModule extends ItemModule {
     public static Item createItem() {
         item = new Item();
         item.setRegistryName("2p2rcompat", "orientation_module");
-        item.func_77655_b("p2rcompat.orientation_module");
-        item.func_77625_d(1);
-        item.func_77637_a(net.minecraft.creativetab.CreativeTabs.field_78029_e);
+        item.setTranslationKey("p2rcompat.orientation_module");
+        item.setMaxStackSize(1);
+        item.setCreativeTab(net.minecraft.creativetab.CreativeTabs.TRANSPORTATION);
         return item;
     }
 
     @Override
     public ItemStack getIcon() {
-        return item == null ? ItemStack.field_190927_a : new ItemStack(item);
+        return item == null ? ItemStack.EMPTY : new ItemStack(item);
     }
 
     @Override

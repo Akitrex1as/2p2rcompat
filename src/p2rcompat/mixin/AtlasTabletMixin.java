@@ -14,7 +14,7 @@ import p2rcompat.AtlasTablet;
 public abstract class AtlasTabletMixin {
 
     @ModifyArg(method = {"drawTexturedRect", "drawAutotileCorner"}, require = 1, at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/client/renderer/texture/TextureManager;func_110577_a(Lnet/minecraft/util/ResourceLocation;)V"))
+            target = "Lnet/minecraft/client/renderer/texture/TextureManager;bindTexture(Lnet/minecraft/util/ResourceLocation;)V"))
     private static ResourceLocation p2rcompat$tablet(ResourceLocation loc) {
         return AtlasTablet.swap(loc);
     }

@@ -17,18 +17,18 @@ public final class MissileSchematic {
     static Item createItem() {
         Item item = new SchematicItem();
         item.setRegistryName("2p2rcompat", "schematic_missile");
-        item.func_77655_b("p2rcompat.schematic_missile");
-        item.func_77625_d(1);
-        item.func_77637_a(net.minecraft.creativetab.CreativeTabs.field_78029_e);
+        item.setTranslationKey("p2rcompat.schematic_missile");
+        item.setMaxStackSize(1);
+        item.setCreativeTab(net.minecraft.creativetab.CreativeTabs.TRANSPORTATION);
         return item;
     }
 
     public static final class SchematicItem extends Item {
         @Override
         @SideOnly(Side.CLIENT)
-        public void func_77624_a(ItemStack stack, net.minecraft.world.World world, java.util.List<String> tooltip,
+        public void addInformation(ItemStack stack, net.minecraft.world.World world, java.util.List<String> tooltip,
                                  net.minecraft.client.util.ITooltipFlag flag) {
-            tooltip.add(net.minecraft.client.resources.I18n.func_135052_a("p2rcompat.schematic.missile.tip"));
+            tooltip.add(net.minecraft.client.resources.I18n.format("p2rcompat.schematic.missile.tip"));
         }
     }
 }

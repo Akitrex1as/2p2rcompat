@@ -15,22 +15,22 @@ public final class JetpackTooltip {
     @SubscribeEvent
     public void onTooltip(ItemTooltipEvent event) {
         ItemStack stack = event.getItemStack();
-        if (stack == null || stack.func_190926_b()) {
+        if (stack == null || stack.isEmpty()) {
             return;
         }
-        if (OrientationSchematic.item != null && stack.func_77973_b() == OrientationSchematic.item) {
+        if (OrientationSchematic.item != null && stack.getItem() == OrientationSchematic.item) {
             add(event, "p2rcompat.schematic.orientation.tip1");
             add(event, "p2rcompat.schematic.orientation.tip2");
-        } else if (stack.func_77973_b() instanceof IJetpackArmor) {
+        } else if (stack.getItem() instanceof IJetpackArmor) {
             if (OrientationModule.installed(stack)) {
                 add(event, "p2rcompat.jetpack.oriented");
-            } else if (stack.func_77973_b().getClass().getSimpleName().equals("ItemJetpack")) {
+            } else if (stack.getItem().getClass().getSimpleName().equals("ItemJetpack")) {
                 add(event, "p2rcompat.jetpack.vertical");
             }
         }
     }
 
     private static void add(ItemTooltipEvent event, String key) {
-        event.getToolTip().add(I18n.func_135052_a(key));
+        event.getToolTip().add(I18n.format(key));
     }
 }

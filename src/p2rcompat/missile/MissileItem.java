@@ -30,43 +30,43 @@ public final class MissileItem extends Item {
 
     MissileItem() {
         setRegistryName("2p2rcompat", "missile");
-        func_77655_b("p2rcompat.missile");
-        func_77627_a(true);
-        func_77625_d(1);
-        func_77637_a(CreativeTabs.field_78037_j);
+        setTranslationKey("p2rcompat.missile");
+        setHasSubtypes(true);
+        setMaxStackSize(1);
+        setCreativeTab(CreativeTabs.COMBAT);
     }
 
     /** A missile of the tier with the warhead (a TNT block's registry name). */
     public static ItemStack create(int tier, String warhead) {
         ItemStack stack = new ItemStack(Missiles.missile, 1, Math.max(0, Math.min(TIERS, tier) - 1));
-        MissileParts.tag(stack).func_74778_a("Warhead", warhead);
+        MissileParts.tag(stack).setString("Warhead", warhead);
         return stack;
     }
 
     /** The creative missile: tier 3, a full tank once on the pad, no fuel or energy rules. */
     public static ItemStack creative(String warhead) {
         ItemStack stack = create(TIERS, warhead);
-        stack.func_77978_p().func_74757_a("Creative", true);
+        stack.getTagCompound().setBoolean("Creative", true);
         return stack;
     }
 
     public static boolean isCreative(ItemStack stack) {
-        return stack.func_77942_o() && stack.func_77978_p().func_74767_n("Creative");
+        return stack.hasTagCompound() && stack.getTagCompound().getBoolean("Creative");
     }
 
     /** Its own name ("item.p2rcompat.missile_creative.name"). */
     @Override
-    public String func_77667_c(ItemStack stack) {
-        return isCreative(stack) ? "item.p2rcompat.missile_creative" : super.func_77667_c(stack);
+    public String getTranslationKey(ItemStack stack) {
+        return isCreative(stack) ? "item.p2rcompat.missile_creative" : super.getTranslationKey(stack);
     }
 
     public static String warhead(ItemStack stack) {
-        return stack.func_77942_o() ? stack.func_77978_p().func_74779_i("Warhead") : "";
+        return stack.hasTagCompound() ? stack.getTagCompound().getString("Warhead") : "";
     }
 
     @Override
-    public void func_150895_a(CreativeTabs tab, NonNullList<ItemStack> items) {
-        if (func_194125_a(tab)) {
+    public void getSubItems(CreativeTabs tab, NonNullList<ItemStack> items) {
+        if (isInCreativeTab(tab)) {
             for (int i = 1; i <= TIERS; i++) items.add(create(i, "minecraft:tnt"));
             if (Warheads.block("funtnt:tnt_nuke") != null) items.add(create(TIERS, "funtnt:tnt_nuke"));
             items.add(creative("minecraft:tnt"));
@@ -76,47 +76,47 @@ public final class MissileItem extends Item {
 
     @Override
     @SideOnly(Side.CLIENT)
-    public void func_77624_a(ItemStack stack, World world, List<String> tooltip, ITooltipFlag flag) {
-        tooltip.add(I18n.func_135052_a("p2rcompat.missile.tier", stack.func_77960_j() + 1));
+    public void addInformation(ItemStack stack, World world, List<String> tooltip, ITooltipFlag flag) {
+        tooltip.add(I18n.format("p2rcompat.missile.tier", stack.getMetadata() + 1));
         Block head = Warheads.block(warhead(stack));
-        tooltip.add(I18n.func_135052_a("p2rcompat.missile.warhead_item",
-                head == null ? I18n.func_135052_a("p2rcompat.missile.no_warhead") : new ItemStack(head).func_82833_r()));
-        if (stack.func_77942_o() && stack.func_77978_p().func_74764_b("RocketFuel")) {
-            tooltip.add(I18n.func_135052_a("p2rcompat.missile.fuel_item",
-                    stack.func_77978_p().func_74762_e("RocketFuel")));
+        tooltip.add(I18n.format("p2rcompat.missile.warhead_item",
+                head == null ? I18n.format("p2rcompat.missile.no_warhead") : new ItemStack(head).getDisplayName()));
+        if (stack.hasTagCompound() && stack.getTagCompound().hasKey("RocketFuel")) {
+            tooltip.add(I18n.format("p2rcompat.missile.fuel_item",
+                    stack.getTagCompound().getInteger("RocketFuel")));
         }
-        if (isCreative(stack)) tooltip.add(I18n.func_135052_a("p2rcompat.missile.creative_tip"));
-        tooltip.add(I18n.func_135052_a("p2rcompat.missile.tip"));
+        if (isCreative(stack)) tooltip.add(I18n.format("p2rcompat.missile.creative_tip"));
+        tooltip.add(I18n.format("p2rcompat.missile.tip"));
     }
 
     @Override
     public EnumActionResult onItemUseFirst(EntityPlayer player, World world, BlockPos pos, EnumFacing side,
                                            float hitX, float hitY, float hitZ, EnumHand hand) {
-        if (world.field_72995_K) return EnumActionResult.PASS;
-        ItemStack stack = player.func_184586_b(hand);
+        if (world.isRemote) return EnumActionResult.PASS;
+        ItemStack stack = player.getHeldItem(hand);
         // the pad's centre block, as Galacticraft's rocket items find it
         for (int i = -1; i <= 1; i++) {
             for (int j = -1; j <= 1; j++) {
-                BlockPos p = pos.func_177982_a(i, 0, j);
-                IBlockState state = world.func_180495_p(p);
-                Block block = state.func_177230_c();
-                if (block != GCBlocks.landingPadFull || block.func_176201_c(state) != 0) continue;
-                TileEntity tile = world.func_175625_s(p);
+                BlockPos p = pos.add(i, 0, j);
+                IBlockState state = world.getBlockState(p);
+                Block block = state.getBlock();
+                if (block != GCBlocks.landingPadFull || block.getMetaFromState(state) != 0) continue;
+                TileEntity tile = world.getTileEntity(p);
                 if (!(tile instanceof TileEntityLandingPad) || ((TileEntityLandingPad) tile).getDockedEntity() != null) {
                     return EnumActionResult.FAIL;
                 }
-                EntityMissile missile = new EntityMissile(world, p.func_177958_n() + 0.5, p.func_177956_o() + 0.4,
-                        p.func_177952_p() + 0.5, Math.min(TIERS, stack.func_77960_j() + 1));
-                missile.func_70107_b(missile.field_70165_t, missile.field_70163_u + missile.getOnPadYOffset(), missile.field_70161_v);
+                EntityMissile missile = new EntityMissile(world, p.getX() + 0.5, p.getY() + 0.4,
+                        p.getZ() + 0.5, Math.min(TIERS, stack.getMetadata() + 1));
+                missile.setPosition(missile.posX, missile.posY + missile.getOnPadYOffset(), missile.posZ);
                 missile.setWarhead(warhead(stack));
-                world.func_72838_d(missile);
+                world.spawnEntity(missile);
                 missile.creative = isCreative(stack);
                 if (missile.creative) {
                     missile.fuelTank.fill(new FluidStack(GCFluids.fluidFuel, missile.fuelTank.getCapacity()), true);
-                } else if (stack.func_77942_o() && stack.func_77978_p().func_74764_b("RocketFuel")) {
-                    missile.fuelTank.fill(new FluidStack(GCFluids.fluidFuel, stack.func_77978_p().func_74762_e("RocketFuel")), true);
+                } else if (stack.hasTagCompound() && stack.getTagCompound().hasKey("RocketFuel")) {
+                    missile.fuelTank.fill(new FluidStack(GCFluids.fluidFuel, stack.getTagCompound().getInteger("RocketFuel")), true);
                 }
-                if (!player.field_71075_bZ.field_75098_d) stack.func_190918_g(1);
+                if (!player.capabilities.isCreativeMode) stack.shrink(1);
                 return EnumActionResult.SUCCESS;
             }
         }

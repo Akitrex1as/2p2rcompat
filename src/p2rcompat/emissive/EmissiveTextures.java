@@ -76,16 +76,16 @@ public final class EmissiveTextures {
         List<ResourceLocation> found = new ArrayList<>();
         for (String name : sprites) {
             ResourceLocation sprite = new ResourceLocation(name);
-            String domain = sprite.func_110624_b();
+            String domain = sprite.getNamespace();
             String suffix = suffixes.get(domain);
             if (suffix == null) {
                 suffix = readSuffix(domain, resources);
                 suffixes.put(domain, suffix);
             }
-            if (suffix.isEmpty() || sprite.func_110623_a().endsWith(suffix)) {
+            if (suffix.isEmpty() || sprite.getPath().endsWith(suffix)) {
                 continue;
             }
-            String path = sprite.func_110623_a() + suffix;
+            String path = sprite.getPath() + suffix;
             if (!exists(new ResourceLocation(domain, "textures/" + path + ".png"), resources)) {
                 continue;
             }
@@ -104,9 +104,9 @@ public final class EmissiveTextures {
     private static String readSuffix(String domain, IResourceManager resources) {
         for (String folder : new String[]{"optifine", "mcpatcher"}) {
             ResourceLocation file = new ResourceLocation(domain, folder + "/emissive.properties");
-            try (IResource resource = resources.func_110536_a(file)) {
+            try (IResource resource = resources.getResource(file)) {
                 Properties properties = new Properties();
-                properties.load(resource.func_110527_b());
+                properties.load(resource.getInputStream());
                 return properties.getProperty("suffix.emissive", "").trim();
             } catch (IOException ignored) {
                 // no such file in this folder
@@ -120,8 +120,8 @@ public final class EmissiveTextures {
      * takes the larger of it and the light of the world, so it never darkens a block.
      */
     private static Integer readLight(ResourceLocation file, IResourceManager resources) {
-        try (IResource resource = resources.func_110536_a(file)) {
-            Scanner scanner = new Scanner(resource.func_110527_b(), "UTF-8").useDelimiter("\\A");   // the whole file
+        try (IResource resource = resources.getResource(file)) {
+            Scanner scanner = new Scanner(resource.getInputStream(), "UTF-8").useDelimiter("\\A");   // the whole file
             Matcher matcher = LIGHT_LEVEL.matcher(scanner.hasNext() ? scanner.next() : "");
             if (!matcher.find()) {
                 return null;
@@ -133,7 +133,7 @@ public final class EmissiveTextures {
     }
 
     private static boolean exists(ResourceLocation file, IResourceManager resources) {
-        try (IResource ignored = resources.func_110536_a(file)) {
+        try (IResource ignored = resources.getResource(file)) {
             return true;
         } catch (IOException e) {
             return false;
@@ -147,7 +147,7 @@ public final class EmissiveTextures {
 
     /** The model to draw a placed block with in the current pass. */
     public static IBakedModel wrap(IBlockState state, IBakedModel model) {
-        if (MinecraftForgeClient.getRenderLayer() == LAYER && hasEmissive(state.func_177230_c())) {
+        if (MinecraftForgeClient.getRenderLayer() == LAYER && hasEmissive(state.getBlock())) {
             return new EmissiveModel(model, state);
         }
         return model;
@@ -167,13 +167,13 @@ public final class EmissiveTextures {
     }
 
     private static boolean scan(Block block) {
-        BlockRendererDispatcher dispatcher = Minecraft.func_71410_x().func_175602_ab();
+        BlockRendererDispatcher dispatcher = Minecraft.getMinecraft().getBlockRendererDispatcher();
         BlockRenderLayer previous = MinecraftForgeClient.getRenderLayer();
         try {
-            List<IBlockState> states = block.func_176194_O().func_177619_a();
+            List<IBlockState> states = block.getBlockState().getValidStates();
             for (IBlockState state : states) {
-                if (state.func_185901_i() == EnumBlockRenderType.MODEL
-                        && hasEmissive(block, state, dispatcher.func_184389_a(state))) {
+                if (state.getRenderType() == EnumBlockRenderType.MODEL
+                        && hasEmissive(block, state, dispatcher.getModelForState(state))) {
                     return true;
                 }
             }
@@ -191,8 +191,8 @@ public final class EmissiveTextures {
             ForgeHooksClient.setRenderLayer(layer);
             for (EnumFacing side : SIDES) {
                 try {
-                    for (BakedQuad quad : model.func_188616_a(state, side, 0L)) {
-                        if (emissiveSprite(quad.func_187508_a()) != null) {
+                    for (BakedQuad quad : model.getQuads(state, side, 0L)) {
+                        if (emissiveSprite(quad.getSprite()) != null) {
                             return true;
                         }
                     }
@@ -208,23 +208,23 @@ public final class EmissiveTextures {
         if (sprite == null) {
             return null;
         }
-        String name = EMISSIVE_NAMES.get(sprite.func_94215_i());
-        return name == null ? null : Minecraft.func_71410_x().func_147117_R().func_110572_b(name);
+        String name = EMISSIVE_NAMES.get(sprite.getIconName());
+        return name == null ? null : Minecraft.getMinecraft().getTextureMapBlocks().getAtlasSprite(name);
     }
 
     /** The glowing copy of a quad, or null when its texture has no emissive part. */
     static BakedQuad emissiveQuad(BakedQuad quad) {
-        TextureAtlasSprite sprite = quad.func_187508_a();
+        TextureAtlasSprite sprite = quad.getSprite();
         TextureAtlasSprite emissive = emissiveSprite(sprite);
         if (emissive == null) {
             return null;
         }
         VertexFormat format = quad.getFormat();
-        int stride = format.func_181719_f();
-        int uv = format.func_177344_b(0) / 4;   // bytes -> ints
-        int[] from = quad.func_178209_a();
+        int stride = format.getIntegerSize();
+        int uv = format.getUvOffsetById(0) / 4;   // bytes -> ints
+        int[] from = quad.getVertexData();
         int[] to = new int[BLOCK_STRIDE * 4];
-        Integer level = LIGHT.get(sprite.func_94215_i());
+        Integer level = LIGHT.get(sprite.getIconName());
         int light = level == null ? FULL_BRIGHT : level * 16 << 16 | level * 16;
         for (int vertex = 0; vertex < 4; vertex++) {
             int in = vertex * stride;
@@ -234,12 +234,12 @@ public final class EmissiveTextures {
             to[out + 2] = from[in + 2];
             to[out + 3] = WHITE;
             // place in the atlas -> place inside the sprite -> the same place inside the emissive sprite
-            float u = sprite.func_188537_a(Float.intBitsToFloat(from[in + uv]));
-            float v = sprite.func_188536_b(Float.intBitsToFloat(from[in + uv + 1]));
-            to[out + 4] = Float.floatToRawIntBits(emissive.func_94214_a(u));
-            to[out + 5] = Float.floatToRawIntBits(emissive.func_94207_b(v));
+            float u = sprite.getUnInterpolatedU(Float.intBitsToFloat(from[in + uv]));
+            float v = sprite.getUnInterpolatedV(Float.intBitsToFloat(from[in + uv + 1]));
+            to[out + 4] = Float.floatToRawIntBits(emissive.getInterpolatedU(u));
+            to[out + 5] = Float.floatToRawIntBits(emissive.getInterpolatedV(v));
             to[out + 6] = light;
         }
-        return new BakedQuad(to, -1, quad.func_178210_d(), emissive, false, DefaultVertexFormats.field_176600_a);
+        return new BakedQuad(to, -1, quad.getFace(), emissive, false, DefaultVertexFormats.BLOCK);
     }
 }

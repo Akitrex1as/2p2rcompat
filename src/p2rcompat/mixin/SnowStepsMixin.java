@@ -56,18 +56,18 @@ public abstract class SnowStepsMixin {
     }
 
     /** useNeighborBrightness: a snow block holding something takes its light from around it, like stairs. */
-    public boolean func_185481_k(IBlockState state) {
+    public boolean isTopSolid(IBlockState state) {
         return SnowSteps.holds(state);
     }
 
-    @Redirect(method = "func_180645_a", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/world/World;func_175642_b(Lnet/minecraft/world/EnumSkyBlock;Lnet/minecraft/util/math/BlockPos;)I"),
+    @Redirect(method = "randomTick", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/World;getLightFor(Lnet/minecraft/world/EnumSkyBlock;Lnet/minecraft/util/math/BlockPos;)I"),
             require = 0)
     private int p2rcompat$meltLight(World world, EnumSkyBlock type, BlockPos pos) {
         return SnowSteps.meltLight(world, type, pos);
     }
     /** Snow covers the plants next to it in the cold (SnowSteps.spread). */
-    @Inject(method = "func_180645_a", at = @At("TAIL"), require = 0)
+    @Inject(method = "randomTick", at = @At("TAIL"), require = 0)
     private void p2rcompat$spread(World world, BlockPos pos, IBlockState state, Random random, CallbackInfo ci) {
         SnowSteps.spread(world, pos, state, random);
     }

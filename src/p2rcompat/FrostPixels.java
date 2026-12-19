@@ -37,7 +37,7 @@ public final class FrostPixels {
 
     /** The shader source DS asks for: ours for the frost's fragment shader. */
     public static String source(ResourceLocation res) throws Exception {
-        if ("dsurround".equals(res.func_110624_b()) && "shaders/frost.frag".equals(res.func_110623_a())) {
+        if ("dsurround".equals(res.getNamespace()) && "shaders/frost.frag".equals(res.getPath())) {
             try (InputStream in = FrostPixels.class.getResourceAsStream(SHADER)) {
                 if (in != null) {
                     ByteArrayOutputStream out = new ByteArrayOutputStream();
@@ -60,8 +60,8 @@ public final class FrostPixels {
     /** Snow in front of a window that DS took for a solid block. */
     public static boolean open(IFrostWorld world, BlockPos pos) {
         IBlockAccess blocks = world.blocks();
-        IBlockState state = blocks.func_180495_p(pos);
-        if (!(state.func_177230_c() instanceof BlockSnow)) {
+        IBlockState state = blocks.getBlockState(pos);
+        if (!(state.getBlock() instanceof BlockSnow)) {
             return false;
         }
         if (SnowSteps.holds(state)) {
@@ -69,10 +69,10 @@ public final class FrostPixels {
             if (inside == null) {
                 return false;
             }
-            AxisAlignedBB box = inside.func_185890_d(blocks, pos);
-            return box == null || box.field_72337_e - box.field_72338_b < 1.0E-4;
+            AxisAlignedBB box = inside.getCollisionBoundingBox(blocks, pos);
+            return box == null || box.maxY - box.minY < 1.0E-4;
         }
-        return state.func_177227_a().contains(BlockSnow.field_176315_a) && state.func_177229_b(BlockSnow.field_176315_a) < 8;
+        return state.getPropertyKeys().contains(BlockSnow.LAYERS) && state.getValue(BlockSnow.LAYERS) < 8;
     }
 
     /** DS's window check, and SRM's snow holding something (the pane is looked at in faces). */

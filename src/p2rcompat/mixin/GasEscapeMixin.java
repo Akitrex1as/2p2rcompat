@@ -14,7 +14,7 @@ import p2rcompat.GasEscape;
 @Mixin(targets = {"galaxyspace.core.prefab.blocks.BlockFluidGS", "galaxyspace.core.prefab.blocks.BlockFluidNatureGas"}, remap = false)
 public abstract class GasEscapeMixin {
 
-    @Inject(method = "func_180650_b", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "updateTick", at = @At("HEAD"), cancellable = true)
     private void p2rcompat$escape(World world, BlockPos pos, IBlockState state, Random rand, CallbackInfo ci) {
         if (GasEscape.escape(world, pos, state)) {
             ci.cancel();

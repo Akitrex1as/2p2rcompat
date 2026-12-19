@@ -52,8 +52,8 @@ public final class KeyDefaults {
     @SubscribeEvent
     public void onTick(TickEvent.ClientTickEvent event) {
         if (done || event.phase != TickEvent.Phase.END) return;
-        Minecraft mc = Minecraft.func_71410_x();
-        if (mc.field_71474_y == null || mc.field_71474_y.field_74324_K == null) return;
+        Minecraft mc = Minecraft.getMinecraft();
+        if (mc.gameSettings == null || mc.gameSettings.keyBindings == null) return;
         done = true;
         try {
             apply(mc);
@@ -77,13 +77,13 @@ public final class KeyDefaults {
             seen = 0;
         }
         int moved = 0;
-        for (KeyBinding kb : mc.field_71474_y.field_74324_K) {
+        for (KeyBinding kb : mc.gameSettings.keyBindings) {
             for (Object[] m : MOVES) {
-                if (!m[0].equals(kb.func_151464_g())) continue;
+                if (!m[0].equals(kb.getKeyDescription())) continue;
                 setDefault(kb, (Integer) m[1], (KeyModifier) m[2]);
                 if (seen >= LAYOUT) continue;
                 for (int i = 3; i + 1 < m.length; i += 2) {
-                    if (kb.func_151463_i() == (Integer) m[i] && kb.getKeyModifier() == m[i + 1]) {
+                    if (kb.getKeyCode() == (Integer) m[i] && kb.getKeyModifier() == m[i + 1]) {
                         kb.setKeyModifierAndCode((KeyModifier) m[2], (Integer) m[1]);
                         moved++;
                         break;
@@ -92,8 +92,8 @@ public final class KeyDefaults {
             }
         }
         if (moved > 0) {
-            KeyBinding.func_74508_b();
-            mc.field_71474_y.func_74303_b();
+            KeyBinding.resetKeyBindingArrayAndHash();
+            mc.gameSettings.saveOptions();
         }
         if (seen < LAYOUT) {
             p.setProperty("layout", String.valueOf(LAYOUT));

@@ -48,7 +48,7 @@ final class MissileLook {
 
     /** Forgets everything after a resource reload (the atlas and the models are new). */
     static void reset() {
-        for (ResourceLocation rl : TEXTURES.values()) Minecraft.func_71410_x().func_110434_K().func_147645_c(rl);
+        for (ResourceLocation rl : TEXTURES.values()) Minecraft.getMinecraft().getTextureManager().deleteTexture(rl);
         TEXTURES.clear();
         model = null;
         quads = null;
@@ -57,43 +57,43 @@ final class MissileLook {
 
     static IBakedModel cargoModel() {
         if (model == null) {
-            model = Minecraft.func_71410_x().func_175599_af().func_175037_a().func_178083_a().func_174953_a(CARGO);
+            model = Minecraft.getMinecraft().getRenderItem().getItemModelMesher().getModelManager().getModel(CARGO);
         }
         return model;
     }
 
     /** Draws the model at the current matrix: retextured for the warhead, or plain from the atlas without one. */
     static void draw(String warhead) {
-        Minecraft mc = Minecraft.func_71410_x();
+        Minecraft mc = Minecraft.getMinecraft();
         ResourceLocation texture = warhead == null || warhead.isEmpty() ? null : texture(warhead);
-        Tessellator tessellator = Tessellator.func_178181_a();
-        BufferBuilder buffer = tessellator.func_178180_c();
+        Tessellator tessellator = Tessellator.getInstance();
+        BufferBuilder buffer = tessellator.getBuffer();
         if (texture == null) {
-            mc.func_110434_K().func_110577_a(TextureMap.field_110575_b);
-            buffer.func_181668_a(7, DefaultVertexFormats.field_176599_b);
-            for (BakedQuad q : cargoModel().func_188616_a(null, null, 0L)) buffer.func_178981_a(q.func_178209_a());
-            tessellator.func_78381_a();
+            mc.getTextureManager().bindTexture(TextureMap.LOCATION_BLOCKS_TEXTURE);
+            buffer.begin(7, DefaultVertexFormats.ITEM);
+            for (BakedQuad q : cargoModel().getQuads(null, null, 0L)) buffer.addVertexData(q.getVertexData());
+            tessellator.draw();
             return;
         }
-        mc.func_110434_K().func_110577_a(texture);
-        buffer.func_181668_a(7, DefaultVertexFormats.field_176599_b);
-        for (int[] data : remapped()) buffer.func_178981_a(data);
-        tessellator.func_78381_a();
-        mc.func_110434_K().func_110577_a(TextureMap.field_110575_b);
+        mc.getTextureManager().bindTexture(texture);
+        buffer.begin(7, DefaultVertexFormats.ITEM);
+        for (int[] data : remapped()) buffer.addVertexData(data);
+        tessellator.draw();
+        mc.getTextureManager().bindTexture(TextureMap.LOCATION_BLOCKS_TEXTURE);
     }
 
     /** The model's quads with UVs taken from the atlas sprite to the whole of our texture (ITEM format: 7 ints a vertex). */
     private static List<int[]> remapped() {
         if (quads == null) {
             List<int[]> list = new ArrayList<>();
-            for (BakedQuad q : cargoModel().func_188616_a(null, null, 0L)) {
-                TextureAtlasSprite s = q.func_187508_a();
-                int[] data = q.func_178209_a().clone();
+            for (BakedQuad q : cargoModel().getQuads(null, null, 0L)) {
+                TextureAtlasSprite s = q.getSprite();
+                int[] data = q.getVertexData().clone();
                 for (int v = 0; v < 4; v++) {
                     int i = v * 7 + 4;
                     float u = Float.intBitsToFloat(data[i]), w = Float.intBitsToFloat(data[i + 1]);
-                    u = (u - s.func_94209_e()) / (s.func_94212_f() - s.func_94209_e());
-                    w = (w - s.func_94206_g()) / (s.func_94210_h() - s.func_94206_g());
+                    u = (u - s.getMinU()) / (s.getMaxU() - s.getMinU());
+                    w = (w - s.getMinV()) / (s.getMaxV() - s.getMinV());
                     data[i] = Float.floatToRawIntBits(u);
                     data[i + 1] = Float.floatToRawIntBits(w);
                 }
@@ -114,7 +114,7 @@ final class MissileLook {
             g.drawImage(base(), 0, 0, SIZE, SIZE, null);
             g.dispose();
             paintBay(image, warhead);
-            rl = Minecraft.func_71410_x().func_110434_K().func_110578_a("p2r_missile", new DynamicTexture(image));
+            rl = Minecraft.getMinecraft().getTextureManager().getDynamicTextureLocation("p2r_missile", new DynamicTexture(image));
         } catch (Exception e) {
             System.out.println("[2P2Rcompat] Текстура ракети для " + warhead + ": " + e);
             rl = null;
@@ -125,8 +125,8 @@ final class MissileLook {
 
     private static BufferedImage base() throws java.io.IOException {
         if (base == null) {
-            try (InputStream in = Minecraft.func_71410_x().func_110442_L().func_110536_a(CARGO_TEXTURE).func_110527_b()) {
-                base = TextureUtil.func_177053_a(in);
+            try (InputStream in = Minecraft.getMinecraft().getResourceManager().getResource(CARGO_TEXTURE).getInputStream()) {
+                base = TextureUtil.readBufferedImage(in);
             }
         }
         return base;
@@ -136,19 +136,19 @@ final class MissileLook {
     private static void paintBay(BufferedImage image, String warhead) {
         Block block = Warheads.block(warhead);
         if (block == null) return;
-        IBlockState state = block.func_176223_P();
-        IBakedModel m = Minecraft.func_71410_x().func_175602_ab().func_184389_a(state);
+        IBlockState state = block.getDefaultState();
+        IBakedModel m = Minecraft.getMinecraft().getBlockRendererDispatcher().getModelForState(state);
         TextureAtlasSprite sprite = null;
-        List<BakedQuad> side = m.func_188616_a(state, EnumFacing.NORTH, 0L);
-        if (!side.isEmpty()) sprite = side.get(0).func_187508_a();
-        if (sprite == null) sprite = m.func_177554_e();
+        List<BakedQuad> side = m.getQuads(state, EnumFacing.NORTH, 0L);
+        if (!side.isEmpty()) sprite = side.get(0).getSprite();
+        if (sprite == null) sprite = m.getParticleTexture();
         if (sprite == null) return;
         // the atlas drops a still sprite's pixels once it is uploaded: read its PNG (an animation's first frame)
         BufferedImage tex = null;
-        ResourceLocation name = new ResourceLocation(sprite.func_94215_i());
-        ResourceLocation file = new ResourceLocation(name.func_110624_b(), "textures/" + name.func_110623_a() + ".png");
-        try (InputStream in = Minecraft.func_71410_x().func_110442_L().func_110536_a(file).func_110527_b()) {
-            tex = TextureUtil.func_177053_a(in);
+        ResourceLocation name = new ResourceLocation(sprite.getIconName());
+        ResourceLocation file = new ResourceLocation(name.getNamespace(), "textures/" + name.getPath() + ".png");
+        try (InputStream in = Minecraft.getMinecraft().getResourceManager().getResource(file).getInputStream()) {
+            tex = TextureUtil.readBufferedImage(in);
         } catch (Exception e) {
             System.out.println("[2P2Rcompat] Текстура боєголовки " + file + ": " + e);
         }

@@ -34,27 +34,27 @@ public final class Alarm {
 
     /** For ScreenAlarmMixin: does the screen at pos give the signal. */
     public static boolean signal(IBlockAccess access, BlockPos pos) {
-        if (!(access instanceof World) || ((World) access).field_72995_K) return false;
-        Set<BlockPos> set = SIGNAL.get(((World) access).field_73011_w.getDimension());
+        if (!(access instanceof World) || ((World) access).isRemote) return false;
+        Set<BlockPos> set = SIGNAL.get(((World) access).provider.getDimension());
         return set != null && set.contains(pos);
     }
 
     static boolean sounding(World world) {
-        return SIGNAL.containsKey(world.field_73011_w.getDimension());
+        return SIGNAL.containsKey(world.provider.getDimension());
     }
 
     /** Server, every half second while needed (Threats.Handler): which screens give the signal now. */
     static void update(World world) {
-        int dim = world.field_73011_w.getDimension();
+        int dim = world.provider.getDimension();
         Set<BlockPos> now = new HashSet<>();
         List<Threats.Threat> here = new ArrayList<>();
         for (Threats.Threat t : Threats.ACTIVE.values()) if (t.dim == dim) here.add(t);
         if (!here.isEmpty()) {
             List<BlockPos> dishes = new ArrayList<>();
             List<BlockPos> screens = new ArrayList<>();
-            for (TileEntity te : world.field_147482_g) {
-                if (te instanceof TileEntityDish && !((TileEntityDish) te).disabled) dishes.add(te.func_174877_v());
-                if (te instanceof TileEntityScreen && ((TileEntityScreen) te).imageType == MAP) screens.add(te.func_174877_v());
+            for (TileEntity te : world.loadedTileEntityList) {
+                if (te instanceof TileEntityDish && !((TileEntityDish) te).disabled) dishes.add(te.getPos());
+                if (te instanceof TileEntityScreen && ((TileEntityScreen) te).imageType == MAP) screens.add(te.getPos());
             }
             for (BlockPos screen : screens) {
                 if (dishNear(dishes, screen) && targetNear(here, screen)) now.add(screen);
@@ -70,18 +70,18 @@ public final class Alarm {
         Set<BlockPos> touched = new HashSet<>(before);
         touched.addAll(now);
         for (BlockPos p : touched) {
-            if (world.func_175667_e(p)) world.func_175685_c(p, world.func_180495_p(p).func_177230_c(), false);
+            if (world.isBlockLoaded(p)) world.notifyNeighborsOfStateChange(p, world.getBlockState(p).getBlock(), false);
         }
     }
 
     private static boolean dishNear(List<BlockPos> dishes, BlockPos screen) {
-        for (BlockPos d : dishes) if (d.func_177951_i(screen) <= DISH * DISH) return true;
+        for (BlockPos d : dishes) if (d.distanceSq(screen) <= DISH * DISH) return true;
         return false;
     }
 
     private static boolean targetNear(List<Threats.Threat> threats, BlockPos screen) {
         for (Threats.Threat t : threats) {
-            double dx = screen.func_177958_n() - t.x, dz = screen.func_177952_p() - t.z;
+            double dx = screen.getX() - t.x, dz = screen.getZ() - t.z;
             if (dx * dx + dz * dz <= RANGE * RANGE) return true;
         }
         return false;
@@ -93,8 +93,8 @@ public final class Alarm {
         long[] seen = DISH_SEEN.get(screen);
         if (seen != null && seen[0] > now) return seen[1] != 0;
         boolean dish = false;
-        for (TileEntity te : world.field_147482_g) {
-            if (te instanceof TileEntityDish && te.func_174877_v().func_177951_i(screen) <= DISH * DISH) {
+        for (TileEntity te : world.loadedTileEntityList) {
+            if (te instanceof TileEntityDish && te.getPos().distanceSq(screen) <= DISH * DISH) {
                 dish = true;
                 break;
             }

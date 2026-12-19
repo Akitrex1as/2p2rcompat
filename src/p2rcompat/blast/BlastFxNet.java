@@ -54,8 +54,8 @@ public final class BlastFxNet {
     private static void send(World world, Msg m) {
         if (channel == null) return;
         double r = reach(m.radius);
-        for (EntityPlayer p : world.field_73010_i) {
-            if (p instanceof EntityPlayerMP && p.func_70092_e(m.x, m.y, m.z) < r * r) {
+        for (EntityPlayer p : world.playerEntities) {
+            if (p instanceof EntityPlayerMP && p.getDistanceSq(m.x, m.y, m.z) < r * r) {
                 channel.sendTo(m, (EntityPlayerMP) p);
             }
         }

@@ -38,19 +38,19 @@ public final class ExtraSettingsButton {
         for (GuiButton button : (List<GuiButton>) event.getButtonList()) {
             if (button.getClass().getName().endsWith("NothiriumOptionsAdapter$ExtraButton")) {
                 extra = button;
-            } else if (button.field_146127_k == DONE) {
+            } else if (button.id == DONE) {
                 done = button;
             }
         }
-        if (extra == null || done == null || extra.field_146129_i == done.field_146129_i) {
+        if (extra == null || done == null || extra.y == done.y) {
             return;
         }
-        int center = screen.field_146294_l / 2;
-        done.field_146128_h = center - 100;
-        done.field_146120_f = 98;
-        extra.field_146128_h = center + 2;
-        extra.field_146129_i = done.field_146129_i;
-        extra.field_146120_f = 98;
+        int center = screen.width / 2;
+        done.x = center - 100;
+        done.width = 98;
+        extra.x = center + 2;
+        extra.y = done.y;
+        extra.width = 98;
     }
 
     /**
@@ -63,26 +63,26 @@ public final class ExtraSettingsButton {
         GuiButton output = null;
         GuiButton done = null;
         for (GuiButton button : buttons) {
-            if (button.field_146127_k == SUBTITLES) {
+            if (button.id == SUBTITLES) {
                 subtitles = button;
-            } else if (button.field_146127_k == SOUND_OUTPUT) {
+            } else if (button.id == SOUND_OUTPUT) {
                 output = button;
-            } else if (button.field_146127_k == DONE) {
+            } else if (button.id == DONE) {
                 done = button;
             }
         }
         if (subtitles == null || output == null || done == null) {
             return;
         }
-        int center = screen.field_146294_l / 2;
-        subtitles.field_146128_h = center - 155;
-        subtitles.field_146120_f = 150;
-        output.field_146128_h = center + 5;
-        output.field_146129_i = subtitles.field_146129_i;
-        output.field_146120_f = 150;
-        output.field_146126_j = net.minecraft.client.Minecraft.func_71410_x().field_71466_p.func_78269_a(output.field_146126_j, 142);
-        done.field_146128_h = center - 100;
-        done.field_146129_i = subtitles.field_146129_i + 24;
-        done.field_146120_f = 200;
+        int center = screen.width / 2;
+        subtitles.x = center - 155;
+        subtitles.width = 150;
+        output.x = center + 5;
+        output.y = subtitles.y;
+        output.width = 150;
+        output.displayString = net.minecraft.client.Minecraft.getMinecraft().fontRenderer.trimStringToWidth(output.displayString, 142);
+        done.x = center - 100;
+        done.y = subtitles.y + 24;
+        done.width = 200;
     }
 }

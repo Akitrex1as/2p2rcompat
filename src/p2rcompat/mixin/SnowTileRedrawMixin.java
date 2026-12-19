@@ -22,10 +22,10 @@ public abstract class SnowTileRedrawMixin {
     @Inject(method = {"onDataPacket", "handleUpdateTag"}, at = @At("TAIL"))
     private void p2rcompat$redraw(CallbackInfo ci) {
         TileEntity tile = (TileEntity) (Object) this;
-        World world = tile.func_145831_w();
-        BlockPos pos = tile.func_174877_v();
-        if (world != null && world.field_72995_K && pos != null) {
-            world.func_175704_b(pos, pos);
+        World world = tile.getWorld();
+        BlockPos pos = tile.getPos();
+        if (world != null && world.isRemote && pos != null) {
+            world.markBlockRangeForRenderUpdate(pos, pos);
         }
     }
 
@@ -33,9 +33,9 @@ public abstract class SnowTileRedrawMixin {
     @Inject(method = "onDataPacket", at = @At("TAIL"))
     private void p2rcompat$relight(CallbackInfo ci) {
         TileEntity tile = (TileEntity) (Object) this;
-        World world = tile.func_145831_w();
-        if (world != null && world.field_72995_K) {
-            SnowSteps.received(world, tile.func_174877_v(), ((SnowTile) (Object) this).getState());
+        World world = tile.getWorld();
+        if (world != null && world.isRemote) {
+            SnowSteps.received(world, tile.getPos(), ((SnowTile) (Object) this).getState());
         }
     }
 }

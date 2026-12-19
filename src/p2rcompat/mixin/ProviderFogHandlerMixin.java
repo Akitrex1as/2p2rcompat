@@ -27,10 +27,10 @@ public abstract class ProviderFogHandlerMixin {
     }
 
     @Redirect(method = "getFogBlendColour", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/world/WorldProvider;func_76562_b(FF)Lnet/minecraft/util/math/Vec3d;"))
+            target = "Lnet/minecraft/world/WorldProvider;getFogColor(FF)Lnet/minecraft/util/math/Vec3d;"))
     private static Vec3d p2rcompat$reuseColor(WorldProvider provider, float celestialAngle, float partialTicks) {
         if (p2rcompat$color == null) {
-            p2rcompat$color = provider.func_76562_b(celestialAngle, partialTicks);
+            p2rcompat$color = provider.getFogColor(celestialAngle, partialTicks);
         }
         return p2rcompat$color;
     }

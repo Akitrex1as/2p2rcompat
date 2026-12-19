@@ -45,11 +45,11 @@ public abstract class ScreenCelestialResearchMixin {
         int n = 0;
         for (int i = 0; i < p2rcompat$SLIDES.length; i++)
             if (SatelliteMap.researchedName(p2rcompat$SLIDES[i][0], p2rcompat$SLIDES[i][1])) known[n++] = i;
-        GlStateManager.func_179094_E();
-        GlStateManager.func_179109_b(centreX, centreY, 0.0F);
+        GlStateManager.pushMatrix();
+        GlStateManager.translate(centreX, centreY, 0.0F);
         if (n == 0) RenderPlanet.renderPlanet(SatelliteMap.noSignal(), scale, ticks, 8.0F);
         else RenderPlanet.renderID(known[Math.floorMod((int) (ticks / 600.0F), n)], scale, ticks);
-        GlStateManager.func_179121_F();
+        GlStateManager.popMatrix();
         ci.cancel();
     }
 }

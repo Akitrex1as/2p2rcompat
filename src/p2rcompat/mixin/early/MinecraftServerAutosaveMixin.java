@@ -11,8 +11,8 @@ import p2rcompat.AutoSaveSpread;
 @Mixin(targets = "net.minecraft.server.MinecraftServer", remap = false)
 public abstract class MinecraftServerAutosaveMixin {
 
-    @Redirect(method = "func_71217_p", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/server/MinecraftServer;func_71267_a(Z)V"))
+    @Redirect(method = "tick", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/server/MinecraftServer;saveAllWorlds(Z)V"))
     private void p2rcompat$spreadAutosave(MinecraftServer server, boolean silent) {
         AutoSaveSpread.periodic(server, silent);
     }

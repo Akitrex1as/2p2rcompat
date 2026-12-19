@@ -34,7 +34,7 @@ final class ClientSetup {
         MinecraftForge.EVENT_BUS.register(new JetpackPose());
         MinecraftForge.EVENT_BUS.register(new JetpackFx.Deferred());
         MinecraftForge.EVENT_BUS.register(BlastFxClient.INSTANCE);
-        ClientCommandHandler.instance.func_71560_a(new MobShots());
+        ClientCommandHandler.instance.registerCommand(new MobShots());
     }
 
     static void postInit() {

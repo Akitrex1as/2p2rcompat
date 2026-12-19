@@ -77,23 +77,23 @@ public final class JetpackFlight {
         if (event.phase != TickEvent.Phase.START) {
             return;
         }
-        Minecraft mc = Minecraft.func_71410_x();
+        Minecraft mc = Minecraft.getMinecraft();
         EntityPlayer player = event.player;
-        if (player == null || player != mc.field_71439_g) {
+        if (player == null || player != mc.player) {
             return;
         }
         if ((engine || glide) && player != pilot.get()) {
             leaveWorld();
         }
-        GameSettings keys = mc.field_71474_y;
+        GameSettings keys = mc.gameSettings;
         boolean flying = engine || glide;
         // cheapest checks first: most ticks the engine is off and jump is not held mid-air
-        if (!flying && (player.field_70122_E || !keys.field_74314_A.func_151470_d())) {
+        if (!flying && (player.onGround || !keys.keyBindJump.isKeyDown())) {
             return;
         }
-        ItemStack chest = player.func_184582_a(EntityEquipmentSlot.CHEST);
-        boolean worn = chest != null && !chest.func_190926_b() && chest.func_77973_b() instanceof IJetpackArmor;
-        boolean charged = worn && ((IJetpackArmor) chest.func_77973_b()).canFly(chest, player);
+        ItemStack chest = player.getItemStackFromSlot(EntityEquipmentSlot.CHEST);
+        boolean worn = chest != null && !chest.isEmpty() && chest.getItem() instanceof IJetpackArmor;
+        boolean charged = worn && ((IJetpackArmor) chest.getItem()).canFly(chest, player);
         if (!flying && !charged) {
             return;
         }
@@ -108,8 +108,8 @@ public final class JetpackFlight {
             start(player);
         } else {
             double crash = crashSpeed(player);
-            if (player.field_70122_E || !free || !worn) {
-                stop(player, player.field_70122_E ? -lastVy : 0.0, crash);
+            if (player.onGround || !free || !worn) {
+                stop(player, player.onGround ? -lastVy : 0.0, crash);
                 return;
             }
             if (crash > 0.0) {
@@ -130,22 +130,22 @@ public final class JetpackFlight {
 
     /** Whether the jetpack may move the player: not in water or lava, riding, flying otherwise or weightless. */
     private static boolean freeInAir(EntityPlayer player) {
-        return !player.func_70090_H() && !player.func_180799_ab() && !player.func_184218_aH()
-                && !player.field_71075_bZ.field_75100_b && !player.func_184613_cA() && !JetpackWorld.zeroG(player);
+        return !player.isInWater() && !player.isInLava() && !player.isRiding()
+                && !player.capabilities.isFlying && !player.isElytraFlying() && !JetpackWorld.zeroG(player);
     }
 
     /** The velocity the model left, before Minecraft's own friction and gravity of the last tick. */
     private void readVelocity(EntityPlayer player, double gravity) {
-        physics.vx = player.field_70159_w / FRICTION * TICKS_PER_SECOND;
-        physics.vz = player.field_70179_y / FRICTION * TICKS_PER_SECOND;
-        physics.vy = (player.field_70181_x / FRICTION_UP + gravity) * TICKS_PER_SECOND;
+        physics.vx = player.motionX / FRICTION * TICKS_PER_SECOND;
+        physics.vz = player.motionZ / FRICTION * TICKS_PER_SECOND;
+        physics.vy = (player.motionY / FRICTION_UP + gravity) * TICKS_PER_SECOND;
     }
 
     private void writeVelocity(EntityPlayer player) {
-        player.field_70159_w = physics.vx / TICKS_PER_SECOND;
-        player.field_70179_y = physics.vz / TICKS_PER_SECOND;
-        player.field_70181_x = physics.vy / TICKS_PER_SECOND;
-        player.field_70143_R = 0.0F;
+        player.motionX = physics.vx / TICKS_PER_SECOND;
+        player.motionZ = physics.vz / TICKS_PER_SECOND;
+        player.motionY = physics.vy / TICKS_PER_SECOND;
+        player.fallDistance = 0.0F;
         lastVx = physics.vx;
         lastVy = physics.vy;
         lastVz = physics.vz;
@@ -156,9 +156,9 @@ public final class JetpackFlight {
      * restored each tick, so a block on an axis shows as that axis' velocity gone.
      */
     private double crashSpeed(EntityPlayer player) {
-        double dx = player.field_70123_F ? lastVx - physics.vx : 0.0;
-        double dz = player.field_70123_F ? lastVz - physics.vz : 0.0;
-        double dy = (player.field_70124_G || player.field_70122_E) ? lastVy - physics.vy : 0.0;
+        double dx = player.collidedHorizontally ? lastVx - physics.vx : 0.0;
+        double dz = player.collidedHorizontally ? lastVz - physics.vz : 0.0;
+        double dy = (player.collidedVertically || player.onGround) ? lastVy - physics.vy : 0.0;
         double crash = Math.sqrt(dx * dx + dy * dy + dz * dz);
         return crash < CRASH_REPORT ? 0.0 : crash;
     }
@@ -209,26 +209,26 @@ public final class JetpackFlight {
     }
 
     private void readInput(EntityPlayer player, GameSettings keys, ItemStack chest, double gravity) {
-        if (lookAround == null || !lookAround.func_151470_d()) {
+        if (lookAround == null || !lookAround.isKeyDown()) {
             aim(player);
         }
         input.engine = engine;
         input.oriented = OrientationModule.installed(chest);
-        input.jump = keys.field_74314_A.func_151470_d();
-        input.sneak = keys.field_74311_E.func_151470_d();
-        input.forward = keys.field_74351_w.func_151470_d();
-        input.back = keys.field_74368_y.func_151470_d();
-        input.left = keys.field_74370_x.func_151470_d();
-        input.right = keys.field_74366_z.func_151470_d();
-        input.height = player.field_70163_u;
+        input.jump = keys.keyBindJump.isKeyDown();
+        input.sneak = keys.keyBindSneak.isKeyDown();
+        input.forward = keys.keyBindForward.isKeyDown();
+        input.back = keys.keyBindBack.isKeyDown();
+        input.left = keys.keyBindLeft.isKeyDown();
+        input.right = keys.keyBindRight.isKeyDown();
+        input.height = player.posY;
         input.gravity = JetpackPhysics.G_EARTH * gravity / JetpackWorld.VANILLA_G;
         input.airDensity = JetpackPhysics.RHO * JetpackWorld.airDensity(player);
     }
 
     /** The jetpack flies where the player looks. */
     private void aim(EntityPlayer player) {
-        input.yaw = player.field_70177_z;
-        input.pitch = player.field_70125_A;
+        input.yaw = player.rotationYaw;
+        input.pitch = player.rotationPitch;
     }
 
     private void countPower(double watts) {

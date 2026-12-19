@@ -20,12 +20,12 @@ public abstract class ScreenAlarmMixin extends Block {
     }
 
     @Override
-    public boolean func_149744_f(IBlockState state) {
+    public boolean canProvidePower(IBlockState state) {
         return true;
     }
 
     @Override
-    public int func_180656_a(IBlockState state, IBlockAccess world, BlockPos pos, EnumFacing side) {
+    public int getWeakPower(IBlockState state, IBlockAccess world, BlockPos pos, EnumFacing side) {
         return Alarm.signal(world, pos) ? 15 : 0;
     }
 

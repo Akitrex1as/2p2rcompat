@@ -47,13 +47,13 @@ public class DustStormSound {
         if (event.phase != TickEvent.Phase.END) {
             return;
         }
-        Minecraft mc = Minecraft.func_71410_x();
-        World world = mc.field_71441_e;
-        Entity viewer = mc.func_175606_aa();
-        if (world == null || viewer == null || mc.func_147113_T() || Sounds.DUST == null) {
+        Minecraft mc = Minecraft.getMinecraft();
+        World world = mc.world;
+        Entity viewer = mc.getRenderViewEntity();
+        if (world == null || viewer == null || mc.isGamePaused() || Sounds.DUST == null) {
             return;
         }
-        if (!MARS_DIMENSION.equals(world.field_73011_w.func_186058_p().func_186065_b())) {
+        if (!MARS_DIMENSION.equals(world.provider.getDimensionType().getName())) {
             return;
         }
         float strength = Math.min(DustStormSaveData.get(world, MARS).getStormStrength(1.0F), 1.0F);
@@ -63,7 +63,7 @@ public class DustStormSound {
         BlockPos source = findSource(world, viewer, strength);
         if (source != null && random.nextInt(RARITY) < soundCounter++) {
             soundCounter = 0;
-            if (canHear(mc.field_71439_g, world, source)) {
+            if (canHear(mc.player, world, source)) {
                 playDust(world, viewer, source, strength);
             }
         }
@@ -74,15 +74,15 @@ public class DustStormSound {
      * deep underground hears nothing. Any spot will do, so the search stops at the first.
      */
     private BlockPos findSource(World world, Entity viewer, float strength) {
-        int viewerX = (int) Math.floor(viewer.field_70165_t);
-        int viewerY = (int) Math.floor(viewer.field_70163_u);
-        int viewerZ = (int) Math.floor(viewer.field_70161_v);
+        int viewerX = (int) Math.floor(viewer.posX);
+        int viewerY = (int) Math.floor(viewer.posY);
+        int viewerZ = (int) Math.floor(viewer.posZ);
         int samples = (int) (MAX_SAMPLES * strength * strength);
         for (int i = 0; i < samples; i++) {
             int x = viewerX + random.nextInt(RADIUS) - random.nextInt(RADIUS);
             int z = viewerZ + random.nextInt(RADIUS) - random.nextInt(RADIUS);
-            BlockPos top = world.func_175725_q(new BlockPos(x, 0, z));
-            if (Math.abs(top.func_177956_o() - viewerY) <= RADIUS) {
+            BlockPos top = world.getPrecipitationHeight(new BlockPos(x, 0, z));
+            if (Math.abs(top.getY() - viewerY) <= RADIUS) {
                 return top;
             }
         }
@@ -98,9 +98,9 @@ public class DustStormSound {
         if (gear != null && gear.getFrequencyModule() != GEAR_NOT_PRESENT) {
             return true;
         }
-        double x = source.func_177958_n() + 0.5D;
-        double y = source.func_177956_o() + 0.5D;
-        double z = source.func_177952_p() + 0.5D;
+        double x = source.getX() + 0.5D;
+        double y = source.getY() + 0.5D;
+        double z = source.getZ() + 0.5D;
         AxisAlignedBB box = new AxisAlignedBB(x - SOUND_BOX, y - SOUND_BOX, z - SOUND_BOX,
                 x + SOUND_BOX, y + SOUND_BOX, z + SOUND_BOX);
         return OxygenUtil.isAABBInBreathableAirBlock(player) && OxygenUtil.isAABBInBreathableAirBlock(world, box);
@@ -108,11 +108,11 @@ public class DustStormSound {
 
     /** The pitch is lower when the storm is above the viewer's roof, as with vanilla rain. */
     private void playDust(World world, Entity viewer, BlockPos source, float strength) {
-        BlockPos column = new BlockPos((int) Math.floor(viewer.field_70165_t), 0, (int) Math.floor(viewer.field_70161_v));
-        boolean overhead = source.func_177956_o() > viewer.field_70163_u + 1.0D
-                && world.func_175725_q(column).func_177956_o() > (int) Math.floor(viewer.field_70163_u);
+        BlockPos column = new BlockPos((int) Math.floor(viewer.posX), 0, (int) Math.floor(viewer.posZ));
+        boolean overhead = source.getY() > viewer.posY + 1.0D
+                && world.getPrecipitationHeight(column).getY() > (int) Math.floor(viewer.posY);
         float pitch = (overhead ? 0.5F : 1.0F) - (random.nextFloat() - random.nextFloat()) * 0.1F;
-        world.func_184134_a(source.func_177958_n() + 0.5D, source.func_177956_o() + 0.5D, source.func_177952_p() + 0.5D,
+        world.playSound(source.getX() + 0.5D, source.getY() + 0.5D, source.getZ() + 0.5D,
                 Sounds.DUST, SoundCategory.WEATHER, strength * STORM_VOLUME, pitch, false);
     }
 }

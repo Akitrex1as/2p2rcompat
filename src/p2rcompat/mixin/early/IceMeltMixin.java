@@ -18,7 +18,7 @@ import p2rcompat.IceMelt;
 @Mixin(targets = "net.minecraft.block.Block", remap = false)
 public abstract class IceMeltMixin {
 
-    @Inject(method = {"func_180645_a", "randomTick"}, at = @At("HEAD"), cancellable = true, require = 0)
+    @Inject(method = "randomTick", at = @At("HEAD"), cancellable = true, require = 0)
     private void p2rcompat$meltInHeat(World world, BlockPos pos, IBlockState state, Random rand, CallbackInfo ci) {
         if (IceMelt.melt((Block) (Object) this, world, pos, state, rand)) {
             ci.cancel();

@@ -11,8 +11,8 @@ import p2rcompat.AutoSaveSpread;
 @Mixin(targets = "net.minecraft.world.WorldServer", remap = false)
 public abstract class WorldServerAutosaveMixin {
 
-    @Redirect(method = "func_73044_a", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/world/gen/ChunkProviderServer;func_186027_a(Z)Z"))
+    @Redirect(method = "saveAllChunks", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/gen/ChunkProviderServer;saveChunks(Z)Z"))
     private boolean p2rcompat$queueChunks(ChunkProviderServer provider, boolean all) {
         return AutoSaveSpread.saveChunks((WorldServer) (Object) this, provider, all);
     }

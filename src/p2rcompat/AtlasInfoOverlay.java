@@ -29,15 +29,15 @@ public final class AtlasInfoOverlay {
             if (!(event.getGui() instanceof GuiAtlas)) return;
             GuiAtlas gui = (GuiAtlas) event.getGui();
             int x = gui.getGuiX() + 20, y = gui.getGuiY() + 14;
-            int step = font.field_78288_b + 2;
+            int step = font.FONT_HEIGHT + 2;
             int width = 0, count = 0;
-            for (String s : LINES) if (s != null) { width = Math.max(width, font.func_78256_a(s)); count++; }
+            for (String s : LINES) if (s != null) { width = Math.max(width, font.getStringWidth(s)); count++; }
             if (count == 0) return;
-            Gui.func_73734_a(x - 3, y - 3, x + width + 3, y + count * step + 1, 0x90000000);
+            Gui.drawRect(x - 3, y - 3, x + width + 3, y + count * step + 1, 0x90000000);
             int row = 0;
             for (String s : LINES) {
                 if (s == null) continue;
-                font.func_175065_a(s, x, y + row * step, Configuration.HUD.RGB, true);
+                font.drawString(s, x, y + row * step, Configuration.HUD.RGB, true);
                 row++;
             }
         } finally {

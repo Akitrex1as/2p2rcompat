@@ -33,7 +33,7 @@ public abstract class GuiTeleportingMixin {
         message = HardcodedText.translate("teleport", message);
     }
 
-    @Inject(method = "func_73876_c", at = @At("RETURN"))
+    @Inject(method = "updateScreen", at = @At("RETURN"))
     private void p2rcompat$closeIfStuck(CallbackInfo ci) {
         p2rcompat$waited = TravelScreen.tick(targetDimensionID, p2rcompat$waited);
     }

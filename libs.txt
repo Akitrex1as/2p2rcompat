@@ -1,5 +1,6 @@
 # Libraries the mod is compiled against: file name, SHA-1, address. fetch_libs.py downloads them to lib/.
-# The order is the class path's. The last one, after the word stubs, is only for gen_stubs.py.
+# The order is the class path's. After the word names: the readable names of Minecraft's methods and fields (names.py).
+# After the word stubs: only for gen_stubs.py.
 cleanmix-0.9.0.jar ff362d6091772d816873457336659c8f6f29e70c https://maven.cleanroommc.com/com/cleanroommc/cleanmix/0.9.0/cleanmix-0.9.0.jar
 asm-9.9.jar c29635c8a7afa03d74b33c1884df8abb2b3f3dcc https://repo.maven.apache.org/maven2/org/ow2/asm/asm/9.9/asm-9.9.jar
 guava-33.6.0-jre.jar c376b13067cc99a5774403530953f7b05a91e218 https://repo.maven.apache.org/maven2/com/google/guava/guava/33.6.0-jre/guava-33.6.0-jre.jar
@@ -15,5 +16,7 @@ launchwrapper-1.12.jar 111e7bea9c968cdb3d06ef4632bf7ff0824d0f36 https://librarie
 foundation-0.22.2.jar 8a019e945e97d800d9ed23a598034eb3cbf480cc https://maven.cleanroommc.com/top/outlands/foundation/0.22.2/foundation-0.22.2.jar
 cleanroom-0.7.14-alpha-universal.jar 9e7ed10176074d58903f72358d4f54dba0c50677 https://maven.cleanroommc.com/com/cleanroommc/cleanroom/0.7.14-alpha/cleanroom-0.7.14-alpha-universal.jar
 vecmath-1.5.2.jar 79846ba34cbd89e2422d74d53752f993dcc2ccaf https://libraries.minecraft.net/java3d/vecmath/1.5.2/vecmath-1.5.2.jar
+names
+mcp_stable-39-1.12.zip eead02d7aea31dcd0e2080cac702720a0b979a6e https://maven.minecraftforge.net/de/oceanlabs/mcp/mcp_stable/39-1.12/mcp_stable-39-1.12.zip
 stubs
 minecraft-1.12.2-client.jar 0f275bc1547d01fa5f56ba34bdc87d981ee12daf https://launcher.mojang.com/v1/objects/0f275bc1547d01fa5f56ba34bdc87d981ee12daf/client.jar

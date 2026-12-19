@@ -2,6 +2,8 @@ package net.minecraft.inventory;
 
 public abstract class Container {
     public Container() {}
-    public void func_75134_a(net.minecraft.entity.player.EntityPlayer a0) { }
-    public net.minecraft.util.NonNullList<net.minecraft.item.ItemStack> func_75138_a() { return null; }
+    public void onContainerClosed(net.minecraft.entity.player.EntityPlayer a0) { }
+    public net.minecraft.util.NonNullList<net.minecraft.item.ItemStack> getInventory() { return null; }
+    public boolean canInteractWith(net.minecraft.entity.player.EntityPlayer a0) { return false; }
+    public net.minecraft.item.ItemStack transferStackInSlot(net.minecraft.entity.player.EntityPlayer a0, int a1) { return null; }
 }

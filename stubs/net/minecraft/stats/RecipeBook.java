@@ -1,6 +1,6 @@
 package net.minecraft.stats;
 
 public class RecipeBook {
-    public boolean func_192812_b() { return false; }
-    public void func_192813_a(boolean a0) { }
+    public boolean isGuiOpen() { return false; }
+    public void setGuiOpen(boolean a0) { }
 }

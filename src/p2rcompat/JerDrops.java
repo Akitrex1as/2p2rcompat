@@ -23,12 +23,12 @@ final class JerDrops {
 
     static void register() {
         try {
-            Item scale = Item.func_111206_d("quark:enderdragon_scale");
+            Item scale = Item.getByNameOrId("quark:enderdragon_scale");
             if (scale == null) {
                 return;
             }
             IJERAPI api = JERAPI.getInstance();
-            Entity dragon = EntityList.func_188429_b(new ResourceLocation("minecraft:ender_dragon"), api.getWorld());
+            Entity dragon = EntityList.createEntityByIDFromName(new ResourceLocation("minecraft:ender_dragon"), api.getWorld());
             if (!(dragon instanceof EntityLivingBase)) {
                 return;
             }

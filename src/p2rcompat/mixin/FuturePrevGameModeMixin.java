@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class FuturePrevGameModeMixin {
     @Inject(method = "sendSetPrevGameMode", at = @At("HEAD"), cancellable = true)
     private void p2rcompat$notWhileJoining(EntityPlayerMP player, GameType type, CallbackInfo ci) {
-        if (player.field_70173_aa < 40) {
+        if (player.ticksExisted < 40) {
             ci.cancel();
         }
     }

@@ -8,6 +8,6 @@ import org.spongepowered.asm.mixin.gen.Invoker;
 @Mixin(targets = "net.minecraft.world.gen.ChunkProviderServer", remap = false)
 public interface ChunkProviderServerSaveInvoker {
 
-    @Invoker(value = "func_73242_b", remap = false)
+    @Invoker(value = "saveChunkData", remap = false)
     void p2rcompat$saveChunkData(Chunk chunk);
 }

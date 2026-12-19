@@ -33,16 +33,16 @@ public final class GasEscape {
 
     /** Called from the gas block's scheduled tick; true when the block was removed and the tick should stop. */
     public static boolean escape(World world, BlockPos pos, IBlockState state) {
-        if (world.field_72995_K || !airless(world) || !isGas(state.func_177230_c()) || !openToSpace(world, pos)) {
+        if (world.isRemote || !airless(world) || !isGas(state.getBlock()) || !openToSpace(world, pos)) {
             return false;
         }
-        world.func_175698_g(pos);
+        world.setBlockToAir(pos);
         return true;
     }
 
     /** Called from AdPother's pollutant ticks (scheduled and random); true when the block was removed. */
     public static boolean escapePollutant(Block block, World world, BlockPos pos) {
-        if (world.field_72995_K) {
+        if (world.isRemote) {
             return false;
         }
         int kind = kind(block);
@@ -50,31 +50,31 @@ public final class GasEscape {
             return false;
         }
         if (kind == 2) {
-            int x = pos.func_177958_n(), y = pos.func_177956_o(), z = pos.func_177952_p();
+            int x = pos.getX(), y = pos.getY(), z = pos.getZ();
             if (OxygenUtil.isAABBInBreathableAirBlock(world, new AxisAlignedBB(x, y, z, x + 1, y + 1, z + 1))) {
                 return false;
             }
         } else if (!openToSpace(world, pos)) {
             return false;
         }
-        world.func_175698_g(pos);
+        world.setBlockToAir(pos);
         return true;
     }
 
     private static boolean airless(World world) {
-        return world.field_73011_w instanceof IGalacticraftWorldProvider
-                && ((IGalacticraftWorldProvider) world.field_73011_w).hasNoAtmosphere();
+        return world.provider instanceof IGalacticraftWorldProvider
+                && ((IGalacticraftWorldProvider) world.provider).hasNoAtmosphere();
     }
 
     /** Nothing but air or more gas above, up to the top of the world. */
     private static boolean openToSpace(World world, BlockPos pos) {
-        if (!world.func_175678_i(pos)) {
+        if (!world.canSeeSky(pos)) {
             return false;
         }
         // nothing but air above the chunk's highest filled 16-block section: no need to look further up
-        int top = Math.min(world.func_72800_K(), world.func_175726_f(pos).func_76625_h() + 16);
-        for (BlockPos p = pos.func_177984_a(); p.func_177956_o() < top; p = p.func_177984_a()) {
-            if (!world.func_175623_d(p) && !isGas(world.func_180495_p(p).func_177230_c())) {
+        int top = Math.min(world.getHeight(), world.getChunk(pos).getTopFilledSegment() + 16);
+        for (BlockPos p = pos.up(); p.getY() < top; p = p.up()) {
+            if (!world.isAirBlock(p) && !isGas(world.getBlockState(p).getBlock())) {
                 return false;
             }
         }

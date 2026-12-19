@@ -62,7 +62,7 @@ public final class PicStore {
             }
             final String result = link;
             final String problem = error;
-            Minecraft.func_71410_x().func_152344_a(() -> {
+            Minecraft.getMinecraft().addScheduledTask(() -> {
                 if (result != null) {
                     GuiMain.setContentId(result);
                     Log.notice(okText + result);
@@ -103,9 +103,9 @@ public final class PicStore {
 
     private static String host() {
         try {
-            ServerData server = Minecraft.func_71410_x().func_147104_D();
-            if (server != null && server.field_78845_b != null && !server.field_78845_b.isEmpty()) {
-                String ip = server.field_78845_b.trim();
+            ServerData server = Minecraft.getMinecraft().getCurrentServerData();
+            if (server != null && server.serverIP != null && !server.serverIP.isEmpty()) {
+                String ip = server.serverIP.trim();
                 if (ip.startsWith("[")) {
                     return ip.substring(0, ip.indexOf(']') + 1);
                 }

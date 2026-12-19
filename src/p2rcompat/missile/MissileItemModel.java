@@ -27,38 +27,38 @@ final class MissileItemModel implements IBakedModel {
     }
 
     @Override
-    public List<BakedQuad> func_188616_a(IBlockState state, EnumFacing side, long rand) {
+    public List<BakedQuad> getQuads(IBlockState state, EnumFacing side, long rand) {
         return Collections.emptyList();
     }
 
     @Override
-    public boolean func_177555_b() {
-        return cargo.func_177555_b();
+    public boolean isAmbientOcclusion() {
+        return cargo.isAmbientOcclusion();
     }
 
     @Override
-    public boolean func_177556_c() {
-        return cargo.func_177556_c();
+    public boolean isGui3d() {
+        return cargo.isGui3d();
     }
 
     @Override
-    public boolean func_188618_c() {
+    public boolean isBuiltInRenderer() {
         return true;
     }
 
     @Override
-    public TextureAtlasSprite func_177554_e() {
-        return cargo.func_177554_e();
+    public TextureAtlasSprite getParticleTexture() {
+        return cargo.getParticleTexture();
     }
 
     @Override
-    public ItemCameraTransforms func_177552_f() {
-        return cargo.func_177552_f();
+    public ItemCameraTransforms getItemCameraTransforms() {
+        return cargo.getItemCameraTransforms();
     }
 
     @Override
-    public ItemOverrideList func_188617_f() {
-        return ItemOverrideList.field_188022_a;
+    public ItemOverrideList getOverrides() {
+        return ItemOverrideList.NONE;
     }
 
     @Override
@@ -70,7 +70,7 @@ final class MissileItemModel implements IBakedModel {
     /** Draws the missile item: the model already stands where RenderItem put it. */
     static final class Renderer extends TileEntityItemStackRenderer {
         @Override
-        public void func_179022_a(ItemStack stack) {
+        public void renderByItem(ItemStack stack) {
             MissileLook.draw(MissileItem.warhead(stack));
         }
     }

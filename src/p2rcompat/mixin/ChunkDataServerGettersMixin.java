@@ -11,16 +11,16 @@ import org.spongepowered.asm.mixin.Shadow;
  */
 @Mixin(targets = "net.minecraft.network.play.server.SPacketChunkData", remap = false)
 public abstract class ChunkDataServerGettersMixin {
-    @Shadow private int field_149284_a;
-    @Shadow private int field_149282_b;
+    @Shadow private int chunkX;
+    @Shadow private int chunkZ;
 
     /** getChunkX */
-    public int func_149273_e() {
-        return this.field_149284_a;
+    public int getChunkX() {
+        return this.chunkX;
     }
 
     /** getChunkZ */
-    public int func_149271_f() {
-        return this.field_149282_b;
+    public int getChunkZ() {
+        return this.chunkZ;
     }
 }

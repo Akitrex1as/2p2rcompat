@@ -24,8 +24,8 @@ public final class TorchLight {
         }
         ItemLightSources.registerItemLightSource(new ItemLightSource.StaticItemLightSource(
                 new ResourceLocation("2p2rcompat:unlit_torch_lit"), ForgeRegistries.ITEMS.getValue(TORCH), 0));
-        // The static map only becomes active on load(); func_71410_x = getMinecraft, func_110442_L = getResourceManager
-        ItemLightSources.load(Minecraft.func_71410_x().func_110442_L());
+        // The static map only becomes active on load()
+        ItemLightSources.load(Minecraft.getMinecraft().getResourceManager());
         System.out.println("[2P2Rcompat] Held light disabled for " + TORCH);
     }
 }

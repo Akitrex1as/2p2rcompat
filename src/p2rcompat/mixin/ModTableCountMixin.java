@@ -19,24 +19,24 @@ public abstract class ModTableCountMixin {
 
     private static final String COUNT = "modification_count";
 
-    @Inject(method = "func_73660_a", at = @At("TAIL"))
+    @Inject(method = "update", at = @At("TAIL"))
     private void p2rcompat$slots(CallbackInfo ci) {
-        ItemStack stack = ((net.minecraft.inventory.IInventory) this).func_70301_a(0);
-        if (stack == null || stack.func_190926_b() || !(stack.func_77973_b() instanceof IModificationItem)
-                || !stack.func_77942_o()) {
+        ItemStack stack = ((net.minecraft.inventory.IInventory) this).getStackInSlot(0);
+        if (stack == null || stack.isEmpty() || !(stack.getItem() instanceof IModificationItem)
+                || !stack.hasTagCompound()) {
             return;
         }
-        NBTTagCompound tag = stack.func_77978_p();
-        if (tag.func_74764_b(COUNT)) {
+        NBTTagCompound tag = stack.getTagCompound();
+        if (tag.hasKey(COUNT)) {
             return;
         }
-        IModificationItem item = (IModificationItem) stack.func_77973_b();
+        IModificationItem item = (IModificationItem) stack.getItem();
         int free = item.getModificationCount(stack);
         for (ItemModule module : item.getAvailableModules()) {
-            if (tag.func_74764_b(module.getName())) {
+            if (tag.hasKey(module.getName())) {
                 free--;
             }
         }
-        tag.func_74768_a(COUNT, Math.max(0, free));
+        tag.setInteger(COUNT, Math.max(0, free));
     }
 }

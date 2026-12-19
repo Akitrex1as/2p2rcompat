@@ -22,15 +22,15 @@ public abstract class FunTntBlockMixin extends BlockTNT implements IFuseIgnitabl
 
     /** Chain reaction: its own charge and strength, with the short random fuse vanilla gives TNT caught in a blast. */
     @Override
-    public void func_180652_a(World world, BlockPos pos, Explosion explosion) {
-        if (world.field_72995_K) {
+    public void onExplosionDestroy(World world, BlockPos pos, Explosion explosion) {
+        if (world.isRemote) {
             return;
         }
-        NewTNT tnt = new NewTNT(world, pos.func_177958_n() + 0.5F, pos.func_177956_o(), pos.func_177952_p() + 0.5F,
-                explosion.func_94613_c(), this.strength);
+        NewTNT tnt = new NewTNT(world, pos.getX() + 0.5F, pos.getY(), pos.getZ() + 0.5F,
+                explosion.getExplosivePlacedBy(), this.strength);
         int fuse = tnt.getFuse();
-        tnt.setFuse(world.field_73012_v.nextInt(Math.max(1, fuse / 4)) + fuse / 8);
-        world.func_72838_d(tnt);
+        tnt.setFuse(world.rand.nextInt(Math.max(1, fuse / 4)) + fuse / 8);
+        world.spawnEntity(tnt);
     }
 
     /** Quark gunpowder: what it does for vanilla TNT, clear the block and light it. */
@@ -38,8 +38,8 @@ public abstract class FunTntBlockMixin extends BlockTNT implements IFuseIgnitabl
     public void onIgnitedByFuse(IBlockAccess access, BlockPos pos, IBlockState state) {
         if (access instanceof World) {
             World world = (World) access;
-            world.func_175698_g(pos);
-            this.func_180692_a(world, pos, state.func_177226_a(BlockTNT.field_176246_a, Boolean.TRUE), null);
+            world.setBlockToAir(pos);
+            this.explode(world, pos, state.withProperty(BlockTNT.EXPLODE, Boolean.TRUE), null);
         }
     }
 }

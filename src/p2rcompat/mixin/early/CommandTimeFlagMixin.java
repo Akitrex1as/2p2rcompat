@@ -14,12 +14,12 @@ import p2rcompat.TimeCommand;
 @Mixin(targets = "net.minecraft.command.CommandTime", remap = false)
 public abstract class CommandTimeFlagMixin {
 
-    @Inject(method = "func_184881_a", at = @At("HEAD"))
+    @Inject(method = "execute", at = @At("HEAD"))
     private void p2rcompat$start(CallbackInfo ci) {
         TimeCommand.set(true);
     }
 
-    @Inject(method = "func_184881_a", at = @At("RETURN"))
+    @Inject(method = "execute", at = @At("RETURN"))
     private void p2rcompat$end(CallbackInfo ci) {
         TimeCommand.set(false);
     }

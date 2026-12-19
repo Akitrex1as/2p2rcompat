@@ -47,15 +47,15 @@ final class MissileClient {
         @SubscribeEvent(priority = EventPriority.LOWEST)
         public void bake(ModelBakeEvent event) {
             MissileLook.reset();
-            IBakedModel cargo = event.getModelRegistry().func_82594_a(MissileLook.CARGO);
-            if (cargo != null) event.getModelRegistry().func_82595_a(ITEM, new MissileItemModel(cargo));
+            IBakedModel cargo = event.getModelRegistry().getObject(MissileLook.CARGO);
+            if (cargo != null) event.getModelRegistry().putObject(ITEM, new MissileItemModel(cargo));
         }
 
         @SubscribeEvent
         public void colors(ColorHandlerEvent.Item event) {
-            event.getItemColors().func_186730_a(new net.minecraft.client.renderer.color.IItemColor() {
+            event.getItemColors().registerItemColorHandler(new net.minecraft.client.renderer.color.IItemColor() {
                 @Override
-                public int func_186726_a(net.minecraft.item.ItemStack stack, int layer) {
+                public int colorMultiplier(net.minecraft.item.ItemStack stack, int layer) {
                     return layer == 0 ? SCHEMATIC_TINT : -1;
                 }
             }, Missiles.schematic);

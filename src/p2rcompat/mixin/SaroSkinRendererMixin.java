@@ -48,7 +48,7 @@ public abstract class SaroSkinRendererMixin {
         if (info != null) {
             ((SaroTexturesAccessor) info).p2rcompat$textures().remove(MinecraftProfileTexture.Type.SKIN);
         }
-        removeSkinTexture(player.func_110124_au());
+        removeSkinTexture(player.getUniqueID());
         ci.cancel();
     }
 }

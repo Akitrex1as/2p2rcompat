@@ -20,14 +20,14 @@ public final class Warheads {
 
     /** The block a stack would arm the missile with, or null if it is no TNT. */
     public static Block of(ItemStack stack) {
-        if (stack == null || stack.func_190926_b()) return null;
-        Block block = Block.func_149634_a(stack.func_77973_b());
+        if (stack == null || stack.isEmpty()) return null;
+        Block block = Block.getBlockFromItem(stack.getItem());
         return block instanceof BlockTNT ? block : null;
     }
 
     public static Block block(String id) {
         if (id == null || id.isEmpty()) return null;
-        Block block = Block.func_149684_b(id);
+        Block block = Block.getBlockFromName(id);
         return block instanceof BlockTNT ? block : null;
     }
 
@@ -35,7 +35,7 @@ public final class Warheads {
     public static float strength(String id) {
         Block block = block(id);
         if (block == null) return 0.0F;
-        if (block == Blocks.field_150335_W) return 4.0F;
+        if (block == Blocks.TNT) return 4.0F;
         // Fun TNT keeps it in TNTBase.strength (already times four); other modded TNT counts as vanilla
         for (Class<?> c = block.getClass(); c != null && c != Block.class; c = c.getSuperclass()) {
             try {

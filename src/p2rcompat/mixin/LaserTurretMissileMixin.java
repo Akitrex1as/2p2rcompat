@@ -30,8 +30,8 @@ public abstract class LaserTurretMissileMixin {
     }
 
     private boolean aimsAtMissile() {
-        World world = self().func_145831_w();
-        return world != null && targettedEntity != -1 && Turrets.isMissile(world.func_73045_a(targettedEntity));
+        World world = self().getWorld();
+        return world != null && targettedEntity != -1 && Turrets.isMissile(world.getEntityByID(targettedEntity));
     }
 
     /**
@@ -39,16 +39,16 @@ public abstract class LaserTurretMissileMixin {
      * every tick, so it fires as soon as a missile comes below its ceiling. While one is still above, it drops any
      * other target, keeping its charge for the missile.
      */
-    @Inject(method = "func_73660_a", at = @At("HEAD"))
+    @Inject(method = "update", at = @At("HEAD"))
     private void p2rcompat$watch(CallbackInfo ci) {
-        World world = self().func_145831_w();
-        if (world == null || world.field_72995_K) return;
-        Defence.noteTicking(world, self().func_174877_v(), Defence.TURRET);
+        World world = self().getWorld();
+        if (world == null || world.isRemote) return;
+        Defence.noteTicking(world, self().getPos(), Defence.TURRET);
         if (aimsAtMissile()) return;
         Entity missile = Turrets.target(self(), ownerUUID);
         if (missile != null) {
             active = true;
-            targettedEntity = missile.func_145782_y();
+            targettedEntity = missile.getEntityId();
         } else if (targettedEntity != -1 && Turrets.waiting(self(), ownerUUID)) {
             active = false;
             targettedEntity = -1;
@@ -64,8 +64,8 @@ public abstract class LaserTurretMissileMixin {
     }
 
     /** The shot: its sound plays right after the turret has hit its target. */
-    @Inject(method = "func_73660_a", at = @At(value = "INVOKE", ordinal = 0,
-            target = "Lnet/minecraft/world/World;func_184133_a(Lnet/minecraft/entity/player/EntityPlayer;Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/util/SoundEvent;Lnet/minecraft/util/SoundCategory;FF)V"))
+    @Inject(method = "update", at = @At(value = "INVOKE", ordinal = 0,
+            target = "Lnet/minecraft/world/World;playSound(Lnet/minecraft/entity/player/EntityPlayer;Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/util/SoundEvent;Lnet/minecraft/util/SoundCategory;FF)V"))
     private void p2rcompat$shot(CallbackInfo ci) {
         Turrets.shot(self(), targettedEntity);
     }

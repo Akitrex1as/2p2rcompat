@@ -1,9 +1,10 @@
 """Generates compile stubs for everything 2P2Rcompat uses from Minecraft, Forge and other mods.
 
 Reads the compiled 2P2Rcompat jar, collects every external class, field, method and constructor its bytecode
-references (with static/interface information from the opcodes), looks up each class's real kind and parents in
-the vanilla client jar (notch names mapped through Cleanroom's tsrg), the Cleanroom jar and the mod jars, and
-writes Java stubs to stubs/. Libraries that are fine on the classpath (mixin, asm, guava, ...) are not stubbed.
+references (with static/interface information from the opcodes) or overrides, looks up each class's real kind and
+parents in the vanilla client jar (notch names mapped through Cleanroom's tsrg), the Cleanroom jar and the mod jars,
+and writes Java stubs to stubs/, with the readable names the sources use (names.py). Libraries that are fine on the
+classpath (mixin, asm, guava, ...) are not stubbed.
 Needs an installed 2P2R (local.properties, see settings.py); stubs/ is kept in git, so only new calls need this.
 
   python gen_stubs.py
@@ -12,13 +13,14 @@ import glob, os, re, struct, sys, zipfile
 from collections import defaultdict
 
 from fetch_libs import fetch
+from names import CLEANROOM, Names, load_tsrg, params
 from settings import HERE, LIB, installed_jar, need_minecraft
 
 MC = need_minecraft()
 OWN = installed_jar() or sys.exit("У теці mods немає 2P2Rcompat")
-CLEANROOM = os.path.join(LIB, "cleanroom-0.7.14-alpha-universal.jar")
 CLIENT = os.path.join(LIB, "minecraft-1.12.2-client.jar")
 fetch(with_stubs=True)
+NAMES = Names()
 STUB_PREFIXES = ("net/minecraft/", "net/minecraftforge/", "com/mojang/authlib/")  # authlib is real, see below
 KEEP_REAL = ("java/", "javax/", "org/spongepowered/", "org/objectweb/", "com/google/", "io/netty/", "org/apache/",
              "org/lwjgl/", "it/unimi/", "com/mojang/authlib/", "com/llamalad7/", "kotlin/", "sun/", "jdk/",
@@ -132,19 +134,6 @@ def parse(data):
     return out
 
 # ---------------------------------------------------------------- real class index
-def load_tsrg():
-    z = zipfile.ZipFile(CLEANROOM)
-    cmap, fmap, mmap = {}, defaultdict(dict), defaultdict(dict)
-    cur = None
-    for line in z.read("deobf_data-1.12.2.tsrg").decode("utf8").splitlines():
-        if not line.startswith("\t"):
-            a, b = line.split(); cmap[a] = b; cur = a
-        else:
-            p = line.split()
-            if len(p) == 2: fmap[cur][p[0]] = p[1]
-            else: mmap[cur][(p[0], p[1])] = p[2]
-    return cmap, fmap, mmap
-
 CMAP, FMAP, MMAP = load_tsrg()
 def mapname(n): return CMAP.get(n, n)
 def mapdesc(d): return re.sub(r"L([\w/$]+)(?=[;<.])", lambda m: "L" + mapname(m.group(1)), d) if d else d
@@ -187,8 +176,10 @@ own = zipfile.ZipFile(OWN)
 OWNCLS = {}
 for n in own.namelist():
     if n.endswith(".class"): OWNCLS[n[:-6]] = parse(own.read(n))
-need = defaultdict(lambda: {"fields": {}, "methods": {}, "ctors": set(), "iface": False, "used": True})
-def is_ext(n): return bool(n) and "/" in n and not n.startswith(("p2rcompat/", "[")) and not n.startswith(KEEP_REAL)
+need = defaultdict(lambda: {"fields": {}, "methods": {}, "ctors": set(), "iface": False, "protected": set()})
+def is_ext(n):
+    return bool(n) and "/" in n and not n.startswith(("p2rcompat/", "[")) and not n.startswith(KEEP_REAL) \
+        and not re.search(r"\$\d+$", n)  # anonymous classes cannot be named in a source
 
 def add_type(t):
     t = t.lstrip("[")
@@ -211,7 +202,32 @@ for c in OWNCLS.values():
             else: e["methods"][(nm, desc)] = op == 0xb8
         for t in re.findall(r"L([\w/$]+);", desc or ""): add_type("L" + t + ";")
 
-# extra_needs.txt: members new code uses that the installed jar never did ("owner/Class name" or "owner/Class name desc";
+# what the mod's classes override, so that @Override compiles, and the classes mixins change
+def parents(n):
+    r = REAL.get(n) or OWNCLS.get(n)
+    return [p for p in [r["super"]] + r["interfaces"] if p] if r else []
+def overridden(n, m):
+    """Every class above n that declares the method m."""
+    queue, seen = parents(n), set()
+    while queue:
+        c = queue.pop(0)
+        if c in seen: continue
+        seen.add(c); queue += parents(c)
+        for (name, desc), access in REAL.get(c, {"methods": {}})["methods"].items():
+            if name == m["name"] and params(desc) == params(m["desc"]) and not access & 0x100A: yield c, (name, desc), access
+for n, c in OWNCLS.items():
+    for m in c["methods"]:
+        if m["name"].startswith("<") or m["access"] & 0x100A: continue
+        for owner, key, access in overridden(n, m):
+            if not is_ext(owner): continue
+            need[owner]["methods"].setdefault(key, False)
+            if m["access"] & 0x4 and access & 0x4: need[owner]["protected"].add(key)
+            for t in re.findall(r"L([\w/$]+);", key[1]): add_type("L" + t + ";")
+    for e in c["cp"]:
+        if e and e[0] == "utf" and re.fullmatch(r"[a-z]\w*(\.[\w$]+)+", e[1]) and e[1].replace(".", "/") in REAL:
+            add_type("L" + e[1].replace(".", "/") + ";")
+
+# extra_needs.txt: members new code uses that the installed jar never did, by their readable names ("owner/Class name" or "owner/Class name desc";
 # name <init> = all constructors, a bare class name = just the type). They are looked up in the real jars.
 def _declaring(owner, pred):
     seen = owner
@@ -234,15 +250,16 @@ if os.path.exists(_ex):
             for (m, d) in REAL[owner]["methods"]:
                 if m == "<init>" and (not want or d == want): need[owner]["ctors"].add(d)
             continue
-        cls, hits = _declaring(owner, lambda r: [k for k in r["methods"] if k[0] == nm and (not want or k[1] == want) and not r["methods"][k] & 0x1040])
+        cls, hits = _declaring(owner, lambda r: [k for k in r["methods"] if nm in (k[0], NAMES.readable.get(k[0])) and (not want or k[1] == want) and not r["methods"][k] & 0x1040])
         if hits:
             for k in hits:
                 need[cls]["methods"][k] = bool(REAL[cls]["methods"][k] & 0x8)
                 if REAL[cls]["access"] & 0x200: need[cls]["iface"] = True
                 for t in re.findall(r"L([\w/$]+);", k[1]): add_type("L" + t + ";")
             continue
-        cls, hit = _declaring(owner, lambda r: r["fields"].get(nm))
+        cls, hit = _declaring(owner, lambda r: [f for f in r["fields"] if nm in (f, NAMES.readable.get(f))])
         if hit:
+            nm = hit[0]; hit = REAL[cls]["fields"][nm]
             need[cls]["fields"][nm] = (bool(hit[0] & 0x8), hit[1]); add_type(hit[1]); continue
         if want and want.startswith("("):
             # Forge patches to vanilla classes live in Cleanroom's binpatches, not as classes: trust the given descriptor
@@ -402,7 +419,8 @@ def body(n, indent):
         if k == "interface":
             out.append(pad + ("    %s%s%s %s(%s) {%s }" % ("static " if st else "default ", f, ret, m, args, default(ret))).replace(" () {", " {"))
         else:
-            out.append(pad + ("    public %s%s%s %s(%s) {%s }" % ("static " if st else "", f, ret, m, args, default(ret))).replace(" () {", " {"))
+            access = "protected" if (m, d) in e["protected"] else "public"
+            out.append(pad + ("    %s %s%s%s %s(%s) {%s }" % (access, "static " if st else "", f, ret, m, args, default(ret))).replace(" () {", " {"))
     for inner in sorted(x for x in need if x.startswith(n + "$") and "$" not in x[len(n) + 1:]):
         out += decl(inner, indent + 4, nested=True)
     return out
@@ -458,7 +476,7 @@ for top, members in tops.items():
     os.makedirs(os.path.dirname(path), exist_ok=True)
     pkg = "/".join(top.split("/")[:-1]).replace("/", ".")
     with open(path, "w", encoding="utf8") as f:
-        f.write("package %s;\n\n" % pkg + "\n".join(decl(top, 0)) + "\n")
+        f.write(NAMES.to_readable("package %s;\n\n" % pkg + "\n".join(decl(top, 0)) + "\n"))
     count += 1
 print("заготовок:", count, "класів (разом із вкладеними):", len(need))
 missing = sorted(n for n in need if n not in REAL)

@@ -27,13 +27,13 @@ final class EmissiveModel implements IBakedModel {
     EmissiveModel(IBakedModel model, IBlockState state) {
         this.model = model;
         this.state = state;
-        this.drawsInLayer = state.func_177230_c().canRenderInLayer(state, EmissiveTextures.LAYER);
+        this.drawsInLayer = state.getBlock().canRenderInLayer(state, EmissiveTextures.LAYER);
     }
 
     /** getQuads. A model may answer differently in each pass, so every pass of the block is set in turn. */
     @Override
-    public List<BakedQuad> func_188616_a(IBlockState extendedState, EnumFacing side, long rand) {
-        Block block = state.func_177230_c();
+    public List<BakedQuad> getQuads(IBlockState extendedState, EnumFacing side, long rand) {
+        Block block = state.getBlock();
         List<BakedQuad> quads = new ArrayList<>();
         try {
             for (BlockRenderLayer layer : BlockRenderLayer.values()) {
@@ -41,7 +41,7 @@ final class EmissiveModel implements IBakedModel {
                     continue;
                 }
                 ForgeHooksClient.setRenderLayer(layer);
-                for (BakedQuad quad : model.func_188616_a(extendedState, side, rand)) {
+                for (BakedQuad quad : model.getQuads(extendedState, side, rand)) {
                     if (layer == EmissiveTextures.LAYER) {
                         quads.add(quad);
                     }
@@ -59,8 +59,8 @@ final class EmissiveModel implements IBakedModel {
 
     /** Ambient occlusion would darken the corners of the glow, so a block that is here only to glow has none. */
     @Override
-    public boolean func_177555_b() {
-        return drawsInLayer && model.func_177555_b();
+    public boolean isAmbientOcclusion() {
+        return drawsInLayer && model.isAmbientOcclusion();
     }
 
     @Override
@@ -71,27 +71,27 @@ final class EmissiveModel implements IBakedModel {
     // The rest is the block's own model.
 
     @Override
-    public boolean func_177556_c() {
-        return model.func_177556_c();
+    public boolean isGui3d() {
+        return model.isGui3d();
     }
 
     @Override
-    public boolean func_188618_c() {
-        return model.func_188618_c();
+    public boolean isBuiltInRenderer() {
+        return model.isBuiltInRenderer();
     }
 
     @Override
-    public TextureAtlasSprite func_177554_e() {
-        return model.func_177554_e();
+    public TextureAtlasSprite getParticleTexture() {
+        return model.getParticleTexture();
     }
 
     @Override
-    public ItemCameraTransforms func_177552_f() {
-        return model.func_177552_f();
+    public ItemCameraTransforms getItemCameraTransforms() {
+        return model.getItemCameraTransforms();
     }
 
     @Override
-    public ItemOverrideList func_188617_f() {
-        return model.func_188617_f();
+    public ItemOverrideList getOverrides() {
+        return model.getOverrides();
     }
 }

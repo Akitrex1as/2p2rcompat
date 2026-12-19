@@ -7,9 +7,9 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 @Mixin(targets = "net.minecraft.entity.player.EntityPlayer", remap = false)
 public interface PlayerAirSpeedAccessor {
 
-    @Accessor(value = "field_71102_ce", remap = false)
+    @Accessor(value = "speedInAir", remap = false)
     float p2rcompat$getAirSpeed();
 
-    @Accessor(value = "field_71102_ce", remap = false)
+    @Accessor(value = "speedInAir", remap = false)
     void p2rcompat$setAirSpeed(float speed);
 }

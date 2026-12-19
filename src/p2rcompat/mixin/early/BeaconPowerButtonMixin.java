@@ -10,6 +10,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /** Quark's button hook reads the outer screen through this name, which the class has no field for at runtime. */
 @Mixin(targets = "net.minecraft.client.gui.inventory.GuiBeacon$PowerButton", remap = false)
 public abstract class BeaconPowerButtonMixin {
+    /** Not a field of Minecraft's: the name Quark asks for, so it has to stay like this. */
     private GuiBeacon field_146150_o;
 
     @Inject(method = "<init>", at = @At("RETURN"))

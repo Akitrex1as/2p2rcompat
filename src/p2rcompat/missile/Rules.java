@@ -35,11 +35,11 @@ public final class Rules {
     /** Null if a missile may be aimed there, else the refusal: a status key and its arguments. */
     static Object[] checkTarget(int dim, int x, int z) {
         WorldProvider provider = WorldUtil.getProviderForDimensionServer(dim);
-        if (provider == null || !(provider.field_76579_a instanceof WorldServer)) {
+        if (provider == null || !(provider.world instanceof WorldServer)) {
             return new Object[] {"p2rcompat.control.unknown_world"};
         }
-        ChunkProviderServer chunks = ((WorldServer) provider.field_76579_a).func_72863_F();
-        if (!chunks.func_191062_e(x >> 4, z >> 4)) return new Object[] {"p2rcompat.control.unexplored"};
+        ChunkProviderServer chunks = ((WorldServer) provider.world).getChunkProvider();
+        if (!chunks.isChunkGeneratedAt(x >> 4, z >> 4)) return new Object[] {"p2rcompat.control.unexplored"};
         return null;
     }
 
@@ -54,7 +54,7 @@ public final class Rules {
 
     /** The station's battery; null if the block at pos has none. */
     static EnergyStorage station(World world, BlockPos pos) {
-        TileEntity tile = world.func_175625_s(pos);
+        TileEntity tile = world.getTileEntity(pos);
         return tile instanceof TileBaseElectricBlock ? ((TileBaseElectricBlock) tile).storage : null;
     }
 }

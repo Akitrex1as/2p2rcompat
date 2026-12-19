@@ -18,15 +18,15 @@ public abstract class AtmosphericDamageTextMixin {
     // A sealed room or an oxygen bubble counts as safe. The mod only acts every 60 ticks, so the check runs as rarely.
     @Inject(method = "onPlayerTick", at = @At("HEAD"), cancellable = true)
     private void p2rcompat$safeInBreathableAir(TickEvent.PlayerTickEvent event, CallbackInfo ci) {
-        if (event.player.field_70173_aa % 60 == 0 && OxygenUtil.isAABBInBreathableAirBlock(event.player)) {
+        if (event.player.ticksExisted % 60 == 0 && OxygenUtil.isAABBInBreathableAirBlock(event.player)) {
             ci.cancel();
         }
     }
 
     @Redirect(method = "onPlayerTick", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/entity/player/EntityPlayer;func_145747_a(Lnet/minecraft/util/text/ITextComponent;)V"))
+            target = "Lnet/minecraft/entity/player/EntityPlayer;sendMessage(Lnet/minecraft/util/text/ITextComponent;)V"))
     private void p2rcompat$translateWarning(EntityPlayer player, ITextComponent message) {
-        String key = message.func_150260_c().contains("too high") ? "p2rcompat.atmosphere.high_pressure" : "p2rcompat.atmosphere.vacuum";
-        player.func_145747_a(new TextComponentTranslation(key));
+        String key = message.getUnformattedText().contains("too high") ? "p2rcompat.atmosphere.high_pressure" : "p2rcompat.atmosphere.vacuum";
+        player.sendMessage(new TextComponentTranslation(key));
     }
 }

@@ -20,14 +20,14 @@ import p2rcompat.GasEscape;
         "com.endertech.minecraft.mods.adpother.blocks.GasEmission"}, remap = false)
 public abstract class PollutantEscapeMixin {
 
-    @Inject(method = "func_180650_b", at = @At("HEAD"), cancellable = true, require = 0)
+    @Inject(method = "updateTick", at = @At("HEAD"), cancellable = true, require = 0)
     private void p2rcompat$escapeOnTick(World world, BlockPos pos, IBlockState state, Random rand, CallbackInfo ci) {
         if (GasEscape.escapePollutant((Block) (Object) this, world, pos)) {
             ci.cancel();
         }
     }
 
-    @Inject(method = "func_180645_a", at = @At("HEAD"), cancellable = true, require = 0)
+    @Inject(method = "randomTick", at = @At("HEAD"), cancellable = true, require = 0)
     private void p2rcompat$escapeOnRandomTick(World world, BlockPos pos, IBlockState state, Random rand, CallbackInfo ci) {
         if (GasEscape.escapePollutant((Block) (Object) this, world, pos)) {
             ci.cancel();

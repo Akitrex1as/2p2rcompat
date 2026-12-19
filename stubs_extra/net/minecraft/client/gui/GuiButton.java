@@ -2,15 +2,15 @@ package net.minecraft.client.gui;
 
 public class GuiButton extends net.minecraft.client.gui.Gui {
     public GuiButton(int a0, int a1, int a2, int a3, int a4, java.lang.String a5) {}
-    public boolean field_146124_l;
-    public int field_146127_k;
-    public int field_146128_h;
-    public int field_146129_i;
-    public int field_146120_f;
-    public java.lang.String field_146126_j;
-    public boolean field_146125_m;
+    public boolean enabled;
+    public int id;
+    public int x;
+    public int y;
+    public int width;
+    public java.lang.String displayString;
+    public boolean visible;
     public GuiButton(int a0, int a1, int a2, java.lang.String a3) {}
     protected GuiButton() {}
-    public boolean func_146116_c(net.minecraft.client.Minecraft a0, int a1, int a2) { return false; }
-    public void func_191745_a(net.minecraft.client.Minecraft a0, int a1, int a2, float a3) { }
+    public boolean mousePressed(net.minecraft.client.Minecraft a0, int a1, int a2) { return false; }
+    public void drawButton(net.minecraft.client.Minecraft a0, int a1, int a2, float a3) { }
 }

@@ -15,6 +15,6 @@ public abstract class RocketAssemblyRecipesMixin {
     @Inject(method = {"findMatchingRecipe"}, at = {@At("HEAD")}, cancellable = true)
     private static void p2rcompat$missile(IInventory inventory, World world, CallbackInfoReturnable<ItemStack> cir) {
         ItemStack missile = MissileParts.match(inventory);
-        if (!missile.func_190926_b()) cir.setReturnValue(missile);
+        if (!missile.isEmpty()) cir.setReturnValue(missile);
     }
 }

@@ -11,9 +11,9 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 /** NetworkPlayerInfo.playerTextures and playerTexturesLoaded, for the Saro's Skin Changer fix. */
 @Mixin(value = NetworkPlayerInfo.class, remap = false)
 public interface SaroTexturesAccessor {
-    @Accessor("field_187107_a")
+    @Accessor("playerTextures")
     Map<MinecraftProfileTexture.Type, ResourceLocation> p2rcompat$textures();
 
-    @Accessor("field_178864_d")
+    @Accessor("playerTexturesLoaded")
     void p2rcompat$setTexturesLoaded(boolean loaded);
 }

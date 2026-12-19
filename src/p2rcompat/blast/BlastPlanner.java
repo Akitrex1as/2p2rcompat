@@ -116,9 +116,9 @@ public final class BlastPlanner {
         Fused(Entity entity, float size) {
             this.entity = entity;
             this.size = size;
-            lx = entity.field_70165_t;
-            ly = entity.field_70163_u;
-            lz = entity.field_70161_v;
+            lx = entity.posX;
+            ly = entity.posY;
+            lz = entity.posZ;
         }
     }
 
@@ -127,7 +127,7 @@ public final class BlastPlanner {
     @SubscribeEvent
     public void join(EntityJoinWorldEvent event) {
         World world = event.getWorld();
-        if (world.field_72995_K) return;
+        if (world.isRemote) return;
         Entity e = event.getEntity();
         float size = sizeOf(e);
         if (size > 0.0F && !fused.containsKey(e)) {
@@ -138,10 +138,10 @@ public final class BlastPlanner {
     @SubscribeEvent
     public void unload(WorldEvent.Unload event) {
         World world = event.getWorld();
-        fused.values().removeIf(f -> f.entity.field_70170_p == world);
+        fused.values().removeIf(f -> f.entity.world == world);
         index.remove(world);
         waves.removeIf(w -> w.world == world);
-        skyQueue.removeIf(c -> c.func_177412_p() == world);
+        skyQueue.removeIf(c -> c.getWorld() == world);
         active = !fused.isEmpty();
     }
 
@@ -227,18 +227,18 @@ public final class BlastPlanner {
         for (Iterator<Fused> it = fused.values().iterator(); it.hasNext(); ) {
             Fused f = it.next();
             Entity e = f.entity;
-            if (e.field_70128_L) {
+            if (e.isDead) {
                 if (f.plan != null) unindex(f.plan);
                 it.remove();
                 continue;
             }
-            double cx = e.field_70165_t, cy = e.field_70163_u + e.field_70131_O / 16.0F, cz = e.field_70161_v;
-            double moved = Math.abs(e.field_70165_t - f.lx) + Math.abs(e.field_70163_u - f.ly) + Math.abs(e.field_70161_v - f.lz);
-            f.lx = e.field_70165_t;
-            f.ly = e.field_70163_u;
-            f.lz = e.field_70161_v;
+            double cx = e.posX, cy = e.posY + e.height / 16.0F, cz = e.posZ;
+            double moved = Math.abs(e.posX - f.lx) + Math.abs(e.posY - f.ly) + Math.abs(e.posZ - f.lz);
+            f.lx = e.posX;
+            f.ly = e.posY;
+            f.lz = e.posZ;
             if (f.plan == null) {
-                f.plan = new BlastPlan(e.field_70170_p, e, f.size, cx, cy, cz);
+                f.plan = new BlastPlan(e.world, e, f.size, cx, cy, cz);
                 index(f.plan);
             } else if (moved < 0.01 && far(f.plan, cx, cy, cz)) {
                 // came to rest somewhere else: plan again from here
@@ -286,8 +286,8 @@ public final class BlastPlanner {
     /** Redoes one chunk now if it is waiting. */
     static void skyNow(net.minecraft.world.chunk.Chunk chunk) {
         if (skyQueue.remove(chunk)) {
-            chunk.func_76603_b();
-            chunk.func_76630_e();
+            chunk.generateSkylightMap();
+            chunk.markDirty();
         }
     }
 
@@ -296,8 +296,8 @@ public final class BlastPlanner {
             if (System.nanoTime() > until) return;
             net.minecraft.world.chunk.Chunk c = it.next();
             it.remove();
-            c.func_76603_b();
-            c.func_76630_e();
+            c.generateSkylightMap();
+            c.markDirty();
         }
     }
 
@@ -348,7 +348,7 @@ public final class BlastPlanner {
     }
 
     private static int fuseOf(Entity e) {
-        if (e instanceof EntityTNTPrimed) return ((EntityTNTPrimed) e).func_184536_l();
+        if (e instanceof EntityTNTPrimed) return ((EntityTNTPrimed) e).getFuse();
         try {
             if (funFuse == null) funFuse = e.getClass().getMethod("getFuse");
             return (Integer) funFuse.invoke(e);
@@ -367,7 +367,7 @@ public final class BlastPlanner {
         int n = 0;
         for (int cx = x0; cx <= x1; cx++) {
             for (int cz = z0; cz <= z1; cz++) {
-                long key = ChunkPos.func_77272_a(cx, cz);
+                long key = ChunkPos.asLong(cx, cz);
                 List<BlastPlan> l = map.get(key);
                 if (l == null) map.put(key, l = new ArrayList<>(2));
                 l.add(p);
@@ -394,10 +394,10 @@ public final class BlastPlanner {
     /** A block changed (ChunkBlockChangeMixin): plans whose rays may pass it take note. */
     public static void onChange(World world, BlockPos pos, IBlockState before, IBlockState after) {
         if (Thread.currentThread() != serverThread) return;
-        if (before != null && after != null && before.func_177230_c() == after.func_177230_c()) return;
+        if (before != null && after != null && before.getBlock() == after.getBlock()) return;
         Long2ObjectOpenHashMap<List<BlastPlan>> map = INSTANCE.index.get(world);
         if (map == null) return;
-        List<BlastPlan> l = map.get(ChunkPos.func_77272_a(pos.func_177958_n() >> 4, pos.func_177952_p() >> 4));
+        List<BlastPlan> l = map.get(ChunkPos.asLong(pos.getX() >> 4, pos.getZ() >> 4));
         if (l == null) return;
         for (int i = 0, n = l.size(); i < n; i++) {
             BlastPlan p = l.get(i);
@@ -410,7 +410,7 @@ public final class BlastPlanner {
     /** Explosion.doExplosionA is starting: hands it the finished list if there is one; true if it did. */
     public static boolean prefill(ExplosionAccess ex) {
         World world = ex.p2rcompat$world();
-        if (world.field_72995_K) return false;
+        if (world.isRemote) return false;
         Entity e = ex.p2rcompat$exploder();
         Fused f = e == null ? null : INSTANCE.fused.remove(e);
         BlastPlan p = f == null ? null : f.plan;
@@ -436,7 +436,7 @@ public final class BlastPlanner {
         }
         List<BlockPos> list = ex.p2rcompat$blocks();
         for (LongIterator it = p.blocks().iterator(); it.hasNext(); ) {
-            list.add(BlockPos.func_177969_a(it.nextLong()));
+            list.add(BlockPos.fromLong(it.nextLong()));
         }
         return true;
     }
@@ -446,18 +446,18 @@ public final class BlastPlanner {
 
     /** In doExplosionA's rays: a chunk nobody has loaded stops the ray like bedrock instead of being generated. */
     public static IBlockState rayBlock(World world, BlockPos pos) {
-        int y = pos.func_177956_o();
-        if (!world.field_72995_K && y >= 0 && y < 256
-                && world.func_72863_F().func_186026_b(pos.func_177958_n() >> 4, pos.func_177952_p() >> 4) == null) {
-            return Blocks.field_150357_h.func_176223_P();
+        int y = pos.getY();
+        if (!world.isRemote && y >= 0 && y < 256
+                && world.getChunkProvider().getLoadedChunk(pos.getX() >> 4, pos.getZ() >> 4) == null) {
+            return Blocks.BEDROCK.getDefaultState();
         }
-        return world.func_180495_p(pos);
+        return world.getBlockState(pos);
     }
 
     /** Explosion.doExplosionB is starting on the server: drops air from the list, hands large blasts to a wave. */
     public static void beforeBreaking(ExplosionAccess ex) {
         World world = ex.p2rcompat$world();
-        if (world.field_72995_K) return;
+        if (world.isRemote) return;
         List<BlockPos> list = ex.p2rcompat$blocks();
         List<Entity> later = ex.p2rcompat$deferredEntities();
         if (!ex.p2rcompat$damagesTerrain()) {
@@ -478,7 +478,7 @@ public final class BlastPlanner {
         } else if (fx) {
             double x = ex.p2rcompat$x(), y = ex.p2rcompat$y(), z = ex.p2rcompat$z(), far = 0.0;
             for (BlockPos p : list) {
-                double dx = p.func_177958_n() + 0.5 - x, dy = p.func_177956_o() + 0.5 - y, dz = p.func_177952_p() + 0.5 - z;
+                double dx = p.getX() + 0.5 - x, dy = p.getY() + 0.5 - y, dz = p.getZ() + 0.5 - z;
                 far = Math.max(far, dx * dx + dy * dy + dz * dz);
             }
             lastRadius = (float) Math.sqrt(far);
@@ -504,14 +504,14 @@ public final class BlastPlanner {
 
         @Override
         public boolean test(BlockPos pos) {
-            int x = pos.func_177958_n() >> 4, z = pos.func_177952_p() >> 4;
+            int x = pos.getX() >> 4, z = pos.getZ() >> 4;
             if (x != cx || z != cz || chunk == null) {
                 cx = x;
                 cz = z;
-                chunk = world.func_72863_F().func_186026_b(x, z);
+                chunk = world.getChunkProvider().getLoadedChunk(x, z);
             }
             if (chunk == null) return true;
-            return air && chunk.func_177435_g(pos).func_185904_a() == Material.field_151579_a;
+            return air && chunk.getBlockState(pos).getMaterial() == Material.AIR;
         }
     }
 

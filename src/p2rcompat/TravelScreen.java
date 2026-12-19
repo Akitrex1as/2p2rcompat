@@ -19,13 +19,13 @@ public final class TravelScreen {
 
     /** Called every tick of the screen with the world it waits for and the ticks so far; returns the new count. */
     public static int tick(int dimension, int waited) {
-        Minecraft mc = Minecraft.func_71410_x();
-        if (mc.field_71439_g == null || mc.field_71439_g.field_70170_p == null
-                || mc.field_71439_g.field_70170_p.field_73011_w.getDimension() != dimension) {
+        Minecraft mc = Minecraft.getMinecraft();
+        if (mc.player == null || mc.player.world == null
+                || mc.player.world.provider.getDimension() != dimension) {
             return 0;
         }
         if (waited == PATIENCE) {
-            mc.func_147108_a((GuiScreen) null);
+            mc.displayGuiScreen((GuiScreen) null);
             // Galacticraft opens the screen again every tick while this is set
             TickHandlerClient.teleportingGui = null;
         }

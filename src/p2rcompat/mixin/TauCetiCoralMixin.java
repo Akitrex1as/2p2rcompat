@@ -18,14 +18,14 @@ import java.util.Random;
 public abstract class TauCetiCoralMixin {
 
     /** getItemDropped */
-    @Inject(method = "func_180660_a", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "getItemDropped", at = @At("HEAD"), cancellable = true)
     private void p2rcompat$dropSelf(IBlockState state, Random random, int fortune, CallbackInfoReturnable<Item> cir) {
-        cir.setReturnValue(Item.func_150898_a((Block) (Object) this));
+        cir.setReturnValue(Item.getItemFromBlock((Block) (Object) this));
     }
 
     /** damageDropped: the drop keeps the coral's type (the block returned 0, brain coral, for every type). */
-    @Inject(method = "func_180651_a", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "damageDropped", at = @At("HEAD"), cancellable = true)
     private void p2rcompat$keepType(IBlockState state, CallbackInfoReturnable<Integer> cir) {
-        cir.setReturnValue(((Block) (Object) this).func_176201_c(state));
+        cir.setReturnValue(((Block) (Object) this).getMetaFromState(state));
     }
 }

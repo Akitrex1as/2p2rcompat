@@ -12,7 +12,7 @@ import p2rcompat.AtlasTablet;
 @Mixin(targets = "hunternif.mc.atlas.item.ItemEmptyAtlas", remap = false)
 public abstract class EmptyAtlasNameMixin extends Item {
 
-    public String func_77653_i(ItemStack stack) {
-        return AtlasTablet.active() ? AtlasTablet.emptyName() : super.func_77653_i(stack);
+    public String getItemStackDisplayName(ItemStack stack) {
+        return AtlasTablet.active() ? AtlasTablet.emptyName() : super.getItemStackDisplayName(stack);
     }
 }

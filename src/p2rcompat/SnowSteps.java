@@ -44,16 +44,16 @@ public final class SnowSteps {
 
     /** A bottom stair or a bottom single slab, without a tile entity of its own. */
     public static boolean isStep(IBlockState state) {
-        Block block = state.func_177230_c();
+        Block block = state.getBlock();
         try {
             if (block instanceof BlockStairs) {
-                return !block.hasTileEntity(state) && state.func_177227_a().contains(BlockStairs.field_176308_b)
-                        && state.func_177229_b(BlockStairs.field_176308_b) == BlockStairs.EnumHalf.BOTTOM;
+                return !block.hasTileEntity(state) && state.getPropertyKeys().contains(BlockStairs.HALF)
+                        && state.getValue(BlockStairs.HALF) == BlockStairs.EnumHalf.BOTTOM;
             }
             if (block instanceof BlockSlab) {
-                return !block.hasTileEntity(state) && !((BlockSlab) block).func_176552_j()
-                        && state.func_177227_a().contains(BlockSlab.field_176554_a)
-                        && state.func_177229_b(BlockSlab.field_176554_a) == BlockSlab.EnumBlockHalf.BOTTOM;
+                return !block.hasTileEntity(state) && !((BlockSlab) block).isDouble()
+                        && state.getPropertyKeys().contains(BlockSlab.HALF)
+                        && state.getValue(BlockSlab.HALF) == BlockSlab.EnumBlockHalf.BOTTOM;
             }
         } catch (RuntimeException e) {
             return false;
@@ -63,8 +63,8 @@ public final class SnowSteps {
 
     /** SRM's snow that holds another block. */
     public static boolean holds(IBlockState state) {
-        return state.func_177230_c() instanceof ModSnowBlock && state.func_177227_a().contains(ModSnowBlock.TILE)
-                && state.func_177229_b(ModSnowBlock.TILE);
+        return state.getBlock() instanceof ModSnowBlock && state.getPropertyKeys().contains(ModSnowBlock.TILE)
+                && state.getValue(ModSnowBlock.TILE);
     }
 
     /** The block under the snow at pos, or null when not known (yet). Never creates a tile entity. */
@@ -75,25 +75,25 @@ public final class SnowSteps {
         }
         TileEntity tile;
         if (world instanceof World) {
-            Chunk chunk = ((World) world).func_72863_F().func_186026_b(pos.func_177958_n() >> 4, pos.func_177952_p() >> 4);
-            tile = chunk == null ? null : chunk.func_177424_a(pos, Chunk.EnumCreateEntityType.CHECK);
+            Chunk chunk = ((World) world).getChunkProvider().getLoadedChunk(pos.getX() >> 4, pos.getZ() >> 4);
+            tile = chunk == null ? null : chunk.getTileEntity(pos, Chunk.EnumCreateEntityType.CHECK);
         } else if (world instanceof ChunkCache) {
-            tile = ((ChunkCache) world).func_190300_a(pos, Chunk.EnumCreateEntityType.CHECK);
+            tile = ((ChunkCache) world).getTileEntity(pos, Chunk.EnumCreateEntityType.CHECK);
         } else {
-            tile = world.func_175625_s(pos);
+            tile = world.getTileEntity(pos);
         }
         if (tile instanceof SnowTile) {
             IBlockState state = ((SnowTile) tile).getState();
-            return state == null || state.func_177230_c() == Blocks.field_150350_a ? null : state;
+            return state == null || state.getBlock() == Blocks.AIR ? null : state;
         }
         return null;
     }
 
     /** SRM's placeLayersOn starts: the block at pos is what goes under the snow. */
     public static void placing(World world, BlockPos pos) {
-        IBlockState state = world.func_180495_p(pos);
-        PENDING.set(state.func_177230_c() instanceof ModSnowBlock || !ModSnowBlock.canContainState(state) ? null
-                : new Object[] {pos.func_185334_h(), state});
+        IBlockState state = world.getBlockState(pos);
+        PENDING.set(state.getBlock() instanceof ModSnowBlock || !ModSnowBlock.canContainState(state) ? null
+                : new Object[] {pos.toImmutable(), state});
     }
 
     public static void placed() {
@@ -103,7 +103,7 @@ public final class SnowSteps {
     /** Light opacity of SRM's snow: the held block's, opaque while the client has not got the tile entity yet. */
     public static int opacity(IBlockState state, IBlockAccess world, BlockPos pos) {
         if (!holds(state) || world == null || pos == null) {
-            return state.func_185891_c();
+            return state.getLightOpacity();
         }
         IBlockState inside = contained(world, pos);
         return inside == null ? 255 : inside.getLightOpacity(world, pos);
@@ -111,10 +111,10 @@ public final class SnowSteps {
 
     /** SRM melts snow when the block light at it is above 11; inside a block that stops light, ask the neighbours. */
     public static int meltLight(World world, EnumSkyBlock type, BlockPos pos) {
-        int light = world.func_175642_b(type, pos);
-        if (holds(world.func_180495_p(pos))) {
+        int light = world.getLightFor(type, pos);
+        if (holds(world.getBlockState(pos))) {
             for (EnumFacing f : EnumFacing.values()) {
-                light = Math.max(light, world.func_175642_b(type, pos.func_177972_a(f)) - 1);
+                light = Math.max(light, world.getLightFor(type, pos.offset(f)) - 1);
             }
         }
         return light;
@@ -122,7 +122,7 @@ public final class SnowSteps {
 
     /** For the stairs' corner check: a neighbour under snow counts as the block it holds. */
     public static IBlockState unwrap(IBlockAccess world, BlockPos pos) {
-        IBlockState state = world.func_180495_p(pos);
+        IBlockState state = world.getBlockState(pos);
         if (holds(state)) {
             IBlockState inside = contained(world, pos);
             if (inside != null) {
@@ -134,9 +134,9 @@ public final class SnowSteps {
 
     /** The client got the held block: light again if it lets light through (it was taken as opaque meanwhile). */
     public static void received(World world, BlockPos pos, IBlockState inside) {
-        if (world != null && pos != null && inside != null && inside.func_177230_c() != Blocks.field_150350_a
+        if (world != null && pos != null && inside != null && inside.getBlock() != Blocks.AIR
                 && inside.getLightOpacity(world, pos) < 255) {
-            world.func_175664_x(pos);
+            world.checkLight(pos);
         }
     }
     private static final EnumFacing[] AROUND = {EnumFacing.NORTH, EnumFacing.EAST, EnumFacing.SOUTH, EnumFacing.WEST};
@@ -150,21 +150,21 @@ public final class SnowSteps {
      * <p>While it snows, the snow also drifts into pits next to it (drift).
      */
     public static void spread(World world, BlockPos pos, IBlockState state, Random random) {
-        if (world.func_180495_p(pos) != state) {
+        if (world.getBlockState(pos) != state) {
             return;
         }
-        BlockPos side = pos.func_177972_a(AROUND[random.nextInt(4)]);
-        if (!world.func_175667_e(side)) {
+        BlockPos side = pos.offset(AROUND[random.nextInt(4)]);
+        if (!world.isBlockLoaded(side)) {
             return;
         }
-        if (world.func_72896_J() && drift(world, side)) {
+        if (world.isRaining() && drift(world, side)) {
             return;
         }
         if (!ModConfig.placeSnowInBlock || random.nextInt(4) != 0) {
             return;
         }
-        IBlockState plant = world.func_180495_p(side);
-        if (!(plant.func_177230_c() instanceof BlockBush) || !ModSnowBlock.canContainState(plant) || !snowy(world, side)) {
+        IBlockState plant = world.getBlockState(side);
+        if (!(plant.getBlock() instanceof BlockBush) || !ModSnowBlock.canContainState(plant) || !snowy(world, side)) {
             return;
         }
         ModSnowBlock.placeLayersOn(world, side, 1, false, false, 2);
@@ -178,25 +178,25 @@ public final class SnowSteps {
      * ends of narrow trenches fill, the foot of a slope or a cliff does not.
      */
     private static boolean drift(World world, BlockPos side) {
-        if (!world.func_175623_d(side) || !snowy(world, side)) {
+        if (!world.isAirBlock(side) || !snowy(world, side)) {
             return false;
         }
-        BlockPos floor = side.func_177977_b();
-        for (int i = 0; i < 16 && world.func_175623_d(floor); i++) {
-            floor = floor.func_177977_b();
+        BlockPos floor = side.down();
+        for (int i = 0; i < 16 && world.isAirBlock(floor); i++) {
+            floor = floor.down();
         }
-        IBlockState under = world.func_180495_p(floor);
-        if (under.func_177230_c().isAir(under, world, floor)) {
+        IBlockState under = world.getBlockState(floor);
+        if (under.getBlock().isAir(under, world, floor)) {
             return false;
         }
-        BlockPos target = under.func_177230_c() == Blocks.field_150431_aC
-                && under.func_177229_b(BlockSnow.field_176315_a) < 8 ? floor : floor.func_177984_a();
-        if (target.func_177956_o() >= side.func_177956_o() || !snowy(world, target)) {
+        BlockPos target = under.getBlock() == Blocks.SNOW_LAYER
+                && under.getValue(BlockSnow.LAYERS) < 8 ? floor : floor.up();
+        if (target.getY() >= side.getY() || !snowy(world, target)) {
             return false;
         }
         int walls = 0;
         for (EnumFacing f : AROUND) {
-            if (!world.func_175623_d(target.func_177972_a(f))) {
+            if (!world.isAirBlock(target.offset(f))) {
                 walls++;
             }
         }
@@ -205,8 +205,8 @@ public final class SnowSteps {
 
     /** Snow lies here: cold enough to snow, open to the sky, no lamp near. */
     private static boolean snowy(World world, BlockPos pos) {
-        return world.func_180494_b(pos).func_180626_a(pos) < 0.15F && world.func_175678_i(pos)
-                && world.func_175642_b(EnumSkyBlock.BLOCK, pos) < 10;
+        return world.getBiome(pos).getTemperature(pos) < 0.15F && world.canSeeSky(pos)
+                && world.getLightFor(EnumSkyBlock.BLOCK, pos) < 10;
     }
 
     /**
@@ -218,8 +218,8 @@ public final class SnowSteps {
         if (!ModConfig.placeSnowInBlock) {
             return;
         }
-        BlockPos below = pos.func_177977_b();
-        if (!world.func_175667_e(below) || !isStep(world.func_180495_p(below)) || !snowy(world, below)) {
+        BlockPos below = pos.down();
+        if (!world.isBlockLoaded(below) || !isStep(world.getBlockState(below)) || !snowy(world, below)) {
             return;
         }
         ModSnowBlock.placeLayersOn(world, below, 1, false, false, 3);

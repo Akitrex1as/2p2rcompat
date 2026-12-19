@@ -14,12 +14,14 @@ layout; stubs_extra/ wins over stubs/). Real libraries (mixin, asm, guava, ...) 
 import os, shutil, subprocess, sys, zipfile
 
 from fetch_libs import fetch
+from reobf import reobf
 from settings import HERE, installed_jar, javac
 
 MANIFEST = ("Manifest-Version: 1.0\nFMLCorePlugin: p2rcompat.P2RCompatPlugin\nFMLCorePluginContainsFMLMod: true\n"
             "ForceLoadAsMod: true\n")
 JAR = os.path.join(HERE, "dist", "2P2Rcompat-1.0.0.jar")
-CLASSES = os.path.join(HERE, "classes")
+CLASSES = os.path.join(HERE, "classes")                        # as the game needs them
+READABLE = os.path.join(HERE, "classes_readable")              # as javac made them, see reobf.py
 
 
 def run(*cmd):
@@ -34,22 +36,26 @@ def files_in(folder, ending=""):
 
 
 def compile_java():
-    """src/ -> src2/ (prep_src.py) -> classes/."""
+    """src/ -> src2/ (prep_src.py) -> classes_readable/ -> classes/ (reobf.py)."""
     code, out = run(sys.executable, os.path.join(HERE, "prep_src.py"))
     if code:
         sys.exit(out)
-    shutil.rmtree(CLASSES, ignore_errors=True)
-    os.makedirs(CLASSES)
+    shutil.rmtree(READABLE, ignore_errors=True)
+    os.makedirs(READABLE)
     listing = os.path.join(HERE, "files.txt")
     with open(listing, "w", encoding="utf8") as f:
         f.write("\n".join('"%s"' % p.replace("\\", "/") for p in files_in(os.path.join(HERE, "src2"), ".java")))
-    stubs = os.pathsep.join([os.path.join(HERE, "stubs_extra"), os.path.join(HERE, "stubs")])
+    stubs = [os.path.join(HERE, "stubs_extra"), os.path.join(HERE, "stubs")]
     code, out = run(javac(), "--release", "8", "-proc:none", "-nowarn", "-Xlint:-options", "-encoding", "UTF-8",
-                    "-sourcepath", stubs, "-implicit:none", "-cp", os.pathsep.join(fetch()),
-                    "-d", CLASSES, "@" + listing)
+                    "-sourcepath", os.pathsep.join(stubs), "-implicit:none", "-cp", os.pathsep.join(fetch()),
+                    "-d", READABLE, "@" + listing)
     if code:
         print(out)
         sys.exit("javac: помилки, jar не зібрано")
+    shutil.rmtree(CLASSES, ignore_errors=True)
+    problems = reobf(READABLE, stubs, CLASSES)
+    if problems:
+        sys.exit("\n".join(problems))
     print("скомпільовано класів:", len(files_in(CLASSES, ".class")))
 
 

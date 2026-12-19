@@ -50,7 +50,7 @@ public final class TerrainBlend {
     private static long key(int x, int z) { return ((long) x << 32) ^ (z & 0xffffffffL); }
 
     public static boolean isRealistic(World w) {
-        return w != null && w.field_73011_w.getDimension() == 0 && TYPE.equals(w.func_175624_G().func_77127_a());
+        return w != null && w.provider.getDimension() == 0 && TYPE.equals(w.getWorldType().getName());
     }
 
     /** called at the end of ChunkGeneratorOverworld.generateHeightmap(x4, 0, z4) with its density array (5x5x33) */
@@ -80,7 +80,7 @@ public final class TerrainBlend {
         inner = true;
         try {
             BlendAccess a = (BlendAccess) oldGen;
-            a.p2r$setBiomes(oldBiomes.func_76937_a(a.p2r$biomes(), x4 - 2, z4 - 2, 10, 10));
+            a.p2r$setBiomes(oldBiomes.getBiomesForGeneration(a.p2r$biomes(), x4 - 2, z4 - 2, 10, 10));
             a.p2r$gen(x4, 0, z4);
             double[] oh = a.p2r$heights();
             for (int i = 0; i < 5; i++) for (int j = 0; j < 5; j++) {
@@ -98,7 +98,7 @@ public final class TerrainBlend {
     private static boolean ready(World w) {
         if (w == world && old != null) return true;
         world = w; old = null; oldGen = null; oldBiomes = null;
-        File dir = w.func_72860_G().func_75765_b();
+        File dir = w.getSaveHandler().getWorldDirectory();
         File f = new File(dir, FILE);
         try {
             if (!f.exists()) freeze(new File(dir, "region"), f);
@@ -107,9 +107,9 @@ public final class TerrainBlend {
                 String[] p = line.trim().split("\\s+");
                 if (p.length == 2) s.add(key(Integer.parseInt(p[0]), Integer.parseInt(p[1])));
             }
-            long seed = w.func_72905_C();
+            long seed = w.getSeed();
             oldGen = new ChunkGeneratorOverworld(w, seed, false, "");
-            oldBiomes = new BiomeProvider(new WorldInfo(new WorldSettings(seed, GameType.SURVIVAL, true, false, WorldType.field_77137_b), "blend"));
+            oldBiomes = new BiomeProvider(new WorldInfo(new WorldSettings(seed, GameType.SURVIVAL, true, false, WorldType.DEFAULT), "blend"));
             old = s;
             System.out.println("[2P2Rcompat] terrain blend: " + s.size() + " old chunks, seam width " + (int) RANGE + " blocks");
             return true;

@@ -70,13 +70,13 @@ public final class SpaceRuins implements IWorldGenerator {
     }
 
     public static void register() {
-        LootTableList.func_186375_a(LOOT);
+        LootTableList.register(LOOT);
     }
 
     static IBlockState state(String id, int meta) {
         Block b = ForgeRegistries.BLOCKS.getValue(new ResourceLocation(id));
-        if (b == null || b == Blocks.field_150350_a) return null;
-        return b.func_176203_a(meta);
+        if (b == null || b == Blocks.AIR) return null;
+        return b.getStateFromMeta(meta);
     }
 
     /** world name -> dimension id, for /p2rruin */
@@ -90,7 +90,7 @@ public final class SpaceRuins implements IWorldGenerator {
 
     @Override
     public void generate(Random rand, int chunkX, int chunkZ, World world, IChunkGenerator gen, IChunkProvider provider) {
-        Object[] stoneId = STONE.get(world.field_73011_w.getDimension());
+        Object[] stoneId = STONE.get(world.provider.getDimension());
         if (stoneId == null || rand.nextInt(CHANCE) != 0) return;
         int roll = rand.nextInt(20);
         int kind = roll < 7 ? 0 : roll < 12 ? 1 : roll < 15 ? 2 : roll < 18 ? 3 : 4;
@@ -98,10 +98,10 @@ public final class SpaceRuins implements IWorldGenerator {
         // inside the 2x2 chunks that are loaded while this chunk populates
         int off = kind >= 3 ? 0 : rand.nextInt(4);
         int x = chunkX * 16 + 8 + off, z = chunkZ * 16 + 8 + off;
-        BlockPos top = world.func_175672_r(new BlockPos(x + (kind == 3 ? 12 : 7), 0, z + (kind == 3 ? 4 : 7)));
-        int y = top.func_177956_o();
-        if (y < 8 || y > 220 || world.func_180495_p(top).func_185904_a().func_76224_d()) return;
-        if (build(world, rand, kind, x, y, z, world.field_73011_w.getDimension())
+        BlockPos top = world.getTopSolidOrLiquidBlock(new BlockPos(x + (kind == 3 ? 12 : 7), 0, z + (kind == 3 ? 4 : 7)));
+        int y = top.getY();
+        if (y < 8 || y > 220 || world.getBlockState(top).getMaterial().isLiquid()) return;
+        if (build(world, rand, kind, x, y, z, world.provider.getDimension())
                 && net.minecraftforge.fml.common.Loader.isModLoaded("antiqueatlasautomarker")) {
             try {
                 RuinMarkers.mark(world, kind, x + (kind == 3 ? 12 : 7), z + (kind == 3 ? 4 : 7));
@@ -126,8 +126,8 @@ public final class SpaceRuins implements IWorldGenerator {
         IBlockState plate = state("quark:iron_plate", 0);
         IBlockState aluminium = state("galacticraftcore:basic_block_core", 11);
         if (stone == null || floor == null || top == null) return false;
-        if (glass == null) glass = Blocks.field_150359_w.func_176223_P();
-        if (grating == null) grating = Blocks.field_150411_aY.func_176223_P();
+        if (glass == null) glass = Blocks.GLASS.getDefaultState();
+        if (grating == null) grating = Blocks.IRON_BARS.getDefaultState();
         if (plate == null) plate = floor;
         if (aluminium == null) aluminium = top;
         if (kind == 0) outpost(world, rand, x, y, z, stone, floor, top, glass, light);
@@ -138,31 +138,31 @@ public final class SpaceRuins implements IWorldGenerator {
         return true;
     }
 
-    static void set(World w, int x, int y, int z, IBlockState s) { w.func_180501_a(new BlockPos(x, y, z), s, 2); }
+    static void set(World w, int x, int y, int z, IBlockState s) { w.setBlockState(new BlockPos(x, y, z), s, 2); }
 
     /** Quark's iron ladder (it has its own "facing" property), or the vanilla ladder if Quark's is missing */
     @SuppressWarnings({"rawtypes", "unchecked"})
     static IBlockState ironLadder(EnumFacing facing) {
         IBlockState s = state("quark:iron_ladder", 0);
         if (s != null) {
-            for (Object o : s.func_177227_a()) {
+            for (Object o : s.getPropertyKeys()) {
                 net.minecraft.block.properties.IProperty p = (net.minecraft.block.properties.IProperty) o;
-                if ("facing".equals(p.func_177701_a()) && p.func_177700_c().contains(facing)) return s.func_177226_a(p, facing);
+                if ("facing".equals(p.getName()) && p.getAllowedValues().contains(facing)) return s.withProperty(p, facing);
             }
         }
-        return Blocks.field_150468_ap.func_176223_P().func_177226_a(BlockLadder.field_176382_a, facing);
+        return Blocks.LADDER.getDefaultState().withProperty(BlockLadder.FACING, facing);
     }
 
     static void chest(World w, Random r, int x, int y, int z) {
         BlockPos p = new BlockPos(x, y, z);
-        w.func_180501_a(p, Blocks.field_150486_ae.func_176223_P(), 2);
-        TileEntity te = w.func_175625_s(p);
-        if (te instanceof TileEntityChest) ((TileEntityChest) te).func_189404_a(LOOT, r.nextLong());
+        w.setBlockState(p, Blocks.CHEST.getDefaultState(), 2);
+        TileEntity te = w.getTileEntity(p);
+        if (te instanceof TileEntityChest) ((TileEntityChest) te).setLootTable(LOOT, r.nextLong());
     }
 
     /** a 7x7 station: decoration floor, broken stone walls with glass windows, half a roof of panels, a chest and a lamp */
     static void outpost(World w, Random r, int x0, int y, int z0, IBlockState stone, IBlockState deco, IBlockState deco2, IBlockState glass, IBlockState light) {
-        IBlockState air = Blocks.field_150350_a.func_176223_P();
+        IBlockState air = Blocks.AIR.getDefaultState();
         for (int dx = 0; dx < 7; dx++) for (int dz = 0; dz < 7; dz++) {
             set(w, x0 + dx, y - 1, z0 + dz, deco);
             for (int dy = 0; dy < 4; dy++) set(w, x0 + dx, y + dy, z0 + dz, air);
@@ -181,7 +181,7 @@ public final class SpaceRuins implements IWorldGenerator {
     /** a probe crash: a small crater with scattered panels of the probe and a half-buried chest */
     static void crash(World w, Random r, int x0, int y, int z0, IBlockState stone, IBlockState deco) {
         IBlockState metal = deco;
-        IBlockState air = Blocks.field_150350_a.func_176223_P();
+        IBlockState air = Blocks.AIR.getDefaultState();
         int cx = x0 + 4, cz = z0 + 4;
         for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) {
             int d2 = dx * dx + dz * dz;
@@ -202,7 +202,7 @@ public final class SpaceRuins implements IWorldGenerator {
 
     /** a bunker: a hatch on the surface, a ladder shaft and a 5x5 room six blocks down with a chest and a lamp */
     static void bunker(World w, Random r, int x0, int y, int z0, IBlockState stone, IBlockState deco, IBlockState hatch, IBlockState light) {
-        IBlockState air = Blocks.field_150350_a.func_176223_P();
+        IBlockState air = Blocks.AIR.getDefaultState();
         int floor = y - 7;
         if (floor < 5) return;
         for (int dx = 0; dx < 7; dx++) for (int dz = 0; dz < 7; dz++)

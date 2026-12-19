@@ -11,22 +11,22 @@ import p2rcompat.BlendAccess;
 import p2rcompat.TerrainBlend;
 
 /** Overworld density field: blended with the old (default) terrain near the chunks made before a switch to the
- *  realistic world type (see TerrainBlend). generateHeightmap = func_185978_a, heightMap = field_185998_q. */
+ *  realistic world type (see TerrainBlend). */
 @Mixin(targets = {"net.minecraft.world.gen.ChunkGeneratorOverworld"}, remap = false)
 public abstract class ChunkGenOverworldMixin implements BlendAccess {
-    @Shadow private double[] field_185998_q;
-    @Shadow private World field_185995_n;
-    @Shadow private Biome[] field_185981_C;
+    @Shadow private double[] heightMap;
+    @Shadow private World world;
+    @Shadow private Biome[] biomesForGeneration;
 
-    @Shadow private void func_185978_a(int x, int y, int z) { throw new AssertionError(); }
+    @Shadow private void generateHeightmap(int x, int y, int z) { throw new AssertionError(); }
 
-    @Inject(method = {"func_185978_a"}, at = {@At("RETURN")})
+    @Inject(method = {"generateHeightmap"}, at = {@At("RETURN")})
     private void p2rcompat$blend(int x, int y, int z, CallbackInfo ci) {
-        TerrainBlend.blend(this, field_185995_n, x, z, field_185998_q);
+        TerrainBlend.blend(this, world, x, z, heightMap);
     }
 
-    @Override public Biome[] p2r$biomes() { return field_185981_C; }
-    @Override public void p2r$setBiomes(Biome[] biomes) { field_185981_C = biomes; }
-    @Override public void p2r$gen(int x4, int y, int z4) { func_185978_a(x4, y, z4); }
-    @Override public double[] p2r$heights() { return field_185998_q; }
+    @Override public Biome[] p2r$biomes() { return biomesForGeneration; }
+    @Override public void p2r$setBiomes(Biome[] biomes) { biomesForGeneration = biomes; }
+    @Override public void p2r$gen(int x4, int y, int z4) { generateHeightmap(x4, y, z4); }
+    @Override public double[] p2r$heights() { return heightMap; }
 }

@@ -16,7 +16,7 @@ import p2rcompat.emissive.EmissiveTextures;
 @Mixin(value = RenderChunk.class, remap = false)
 public abstract class RenderChunkMixin {
 
-    @Redirect(method = "func_178581_b", at = @At(value = "INVOKE",
+    @Redirect(method = "rebuildChunk", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/block/Block;canRenderInLayer(Lnet/minecraft/block/state/IBlockState;Lnet/minecraft/util/BlockRenderLayer;)Z"))
     private boolean p2rcompat$addEmissivePass(Block block, IBlockState state, BlockRenderLayer layer) {
         return block.canRenderInLayer(state, layer) || EmissiveTextures.needsPass(block, layer);

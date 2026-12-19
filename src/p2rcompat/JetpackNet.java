@@ -53,8 +53,8 @@ public final class JetpackNet {
     /** Death message "death.attack.p2rcompat_jetpack"; through armour, counts as an explosion. */
     private static final DamageSource JETPACK_BLAST = new DamageSource("p2rcompat_jetpack") {
         {
-            func_76348_h();
-            func_94540_d();
+            setDamageBypassesArmor();
+            setExplosion();
         }
     };
 
@@ -116,9 +116,9 @@ public final class JetpackNet {
     public static final class Handler implements IMessageHandler<Msg, IMessage> {
         @Override
         public IMessage onMessage(Msg msg, MessageContext ctx) {
-            EntityPlayerMP player = ctx.getServerHandler().field_147369_b;
+            EntityPlayerMP player = ctx.getServerHandler().player;
             if (player != null) {
-                player.func_184102_h().func_152344_a(() -> apply(player, msg));
+                player.getServer().addScheduledTask(() -> apply(player, msg));
             }
             return null;
         }
@@ -128,21 +128,21 @@ public final class JetpackNet {
         float kw = Math.max(MIN_KW, Math.min(MAX_KW, msg.power));
         // the client reports every 10 ticks; more than 20 in one report is not believed
         int ticks = Math.max(0, Math.min(20, msg.ticks));
-        ItemStack chest = player.func_184582_a(EntityEquipmentSlot.CHEST);
+        ItemStack chest = player.getItemStackFromSlot(EntityEquipmentSlot.CHEST);
         if (msg.crash > CRASH_SAFE && msg.crash < 200.0F) {
             crash(player, chest, msg.crash);
         }
-        if (chest != null && !chest.func_190926_b() && chest.func_77973_b() instanceof IJetpackArmor) {
-            IJetpackArmor jetpack = (IJetpackArmor) chest.func_77973_b();
+        if (chest != null && !chest.isEmpty() && chest.getItem() instanceof IJetpackArmor) {
+            IJetpackArmor jetpack = (IJetpackArmor) chest.getItem();
             boolean engine = msg.state == JetpackFlight.ENGINE && jetpack.canFly(chest, player);
             if (jetpack.isActivated(chest) != engine) {
                 jetpack.switchState(chest, engine);
             }
             if (engine || msg.state == JetpackFlight.GLIDE) {
-                player.field_70143_R = 0.0F;
+                player.fallDistance = 0.0F;
             }
-            if (kw != 0.0F && ticks > 0 && chest.func_77973_b() instanceof IItemElectric) {
-                IItemElectric battery = (IItemElectric) chest.func_77973_b();
+            if (kw != 0.0F && ticks > 0 && chest.getItem() instanceof IItemElectric) {
+                IItemElectric battery = (IItemElectric) chest.getItem();
                 if (kw > 0.0F) {
                     battery.discharge(chest, DRAIN_PER_KW * kw * ticks, true);
                 } else {
@@ -151,19 +151,19 @@ public final class JetpackNet {
                 }
             }
         }
-        if (msg.impact > SAFE_SPEED && msg.impact < 200.0F && !player.field_70128_L) {
+        if (msg.impact > SAFE_SPEED && msg.impact < 200.0F && !player.isDead) {
             float damage = Math.round((msg.impact - SAFE_SPEED) * 4.0F) / 4.0F;
-            player.func_70097_a(DamageSource.field_76379_h, damage);
+            player.attackEntityFrom(DamageSource.FALL, damage);
         }
     }
 
     /** A crash at this speed (m/s): the drive's field breaks open (see the class comment). */
     private static void crash(EntityPlayerMP player, ItemStack chest, float speed) {
-        if (chest == null || chest.func_190926_b() || !(chest.func_77973_b() instanceof IJetpackArmor)
-                || !(chest.func_77973_b() instanceof IItemElectric)) {
+        if (chest == null || chest.isEmpty() || !(chest.getItem() instanceof IJetpackArmor)
+                || !(chest.getItem() instanceof IItemElectric)) {
             return;
         }
-        IItemElectric battery = (IItemElectric) chest.func_77973_b();
+        IItemElectric battery = (IItemElectric) chest.getItem();
         float max = battery.getMaxElectricityStored(chest);
         float stored = battery.getElectricityStored(chest);
         if (max <= 0.0F || stored <= 0.0F) {
@@ -174,18 +174,18 @@ public final class JetpackNet {
         float risk = severity * charge;
         // the field collapses either way: the whole charge is gone
         battery.discharge(chest, stored, true);
-        IJetpackArmor jetpack = (IJetpackArmor) chest.func_77973_b();
+        IJetpackArmor jetpack = (IJetpackArmor) chest.getItem();
         if (jetpack.isActivated(chest)) {
             jetpack.switchState(chest, false);
         }
-        if (player.field_70170_p.field_73012_v.nextFloat() >= risk) {
+        if (player.world.rand.nextFloat() >= risk) {
             return;
         }
         // the drive explodes: the jetpack is gone, the blast breaks blocks and hurts everyone near (the wearer is
         // the exploder, so the blast itself passes over them: their wound is the battery on their back, below)
-        player.func_184201_a(EntityEquipmentSlot.CHEST, ItemStack.field_190927_a);
-        player.field_70170_p.func_72885_a(player, player.field_70165_t, player.field_70163_u + 0.9,
-                player.field_70161_v, 1.0F + (TNT - 1.0F) * risk, false, true);
-        player.func_70097_a(JETPACK_BLAST, player.func_110138_aP() * (WEARER_HURT + 0.5F * risk));
+        player.setItemStackToSlot(EntityEquipmentSlot.CHEST, ItemStack.EMPTY);
+        player.world.newExplosion(player, player.posX, player.posY + 0.9,
+                player.posZ, 1.0F + (TNT - 1.0F) * risk, false, true);
+        player.attackEntityFrom(JETPACK_BLAST, player.getMaxHealth() * (WEARER_HURT + 0.5F * risk));
     }
 }

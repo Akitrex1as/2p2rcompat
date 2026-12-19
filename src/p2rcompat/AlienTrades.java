@@ -32,7 +32,7 @@ public final class AlienTrades {
             for (EntityAlienVillager.ITradeList trade : (EntityAlienVillager.ITradeList[]) field.get(null)) {
                 trades.add(new EntityVillager.ITradeList() {
                     @Override
-                    public void func_190888_a(IMerchant merchant, MerchantRecipeList recipes, Random random) {
+                    public void addMerchantRecipe(IMerchant merchant, MerchantRecipeList recipes, Random random) {
                         trade.modifyMerchantRecipeList(recipes, random);
                     }
                 });

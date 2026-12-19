@@ -19,12 +19,12 @@ import p2rcompat.blast.BlastPlanner;
 @Mixin(targets = "net.minecraft.world.chunk.Chunk", remap = false)
 public abstract class ChunkBlockChangeMixin {
 
-    @Shadow @Final private World field_76637_e;
+    @Shadow @Final private World world;
 
-    @Inject(method = "func_177436_a", at = @At("RETURN"))
+    @Inject(method = "setBlockState", at = @At("RETURN"))
     private void p2rcompat$blockChanged(BlockPos pos, IBlockState state, CallbackInfoReturnable<IBlockState> cir) {
-        if (BlastPlanner.isActive() && cir.getReturnValue() != null && !field_76637_e.field_72995_K) {
-            BlastPlanner.onChange(field_76637_e, pos, cir.getReturnValue(), state);
+        if (BlastPlanner.isActive() && cir.getReturnValue() != null && !world.isRemote) {
+            BlastPlanner.onChange(world, pos, cir.getReturnValue(), state);
         }
     }
 }
