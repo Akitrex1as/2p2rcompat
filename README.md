@@ -47,4 +47,4 @@ python build.py
 
 Прочитай [CONTRIBUTING.md](CONTRIBUTING.md). Знайшов помилку, але не пишеш код – створи [issue](https://github.com/Akitrex1as/2p2rcompat/issues), це теж допомога.
 
-Звідки взято чужі матеріали, написано в [CREDITS.md](CREDITS.md). Значну частину коду написано за допомогою ШІ (Claude).
+Ліцензія коду – [MIT](LICENSE). Чужі текстури й шейдер мають свої ліцензії, вони описані в [CREDITS.md](CREDITS.md). Значну частину коду написано за допомогою ШІ (Claude).
