@@ -45,6 +45,6 @@ python build.py
 
 ## Як допомогти
 
-Прочитай [CONTRIBUTING.md](CONTRIBUTING.md). Знайшов помилку, але не пишеш код – створи [issue](https://github.com/Akitrex1as/2p2rcompat/issues), це теж допомога.
+Прочитай [CONTRIBUTING.md](CONTRIBUTING.md), а покрокові приклади є у [вікі](https://github.com/Akitrex1as/2p2rcompat/wiki). Рецепти, налаштування й список модів – у [репозиторії збірки](https://github.com/Akitrex1as/2p2r-pack). Знайшов помилку, але не пишеш код – створи [issue](https://github.com/Akitrex1as/2p2rcompat/issues), це теж допомога.
 
 Ліцензія коду – [MIT](LICENSE). Чужі текстури й шейдер мають свої ліцензії, вони описані в [CREDITS.md](CREDITS.md). Значну частину коду написано за допомогою ШІ (Claude).
