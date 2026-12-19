@@ -14,7 +14,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ServerData;
 
 /**
- * Client side of the 2P2R picture store (picstore.py on akiros, port 25580). SignPicture's own services (goo.gl,
+ * Client side of the 2P2R picture store (a small web server next to the game server, port 25580). SignPicture's own services (goo.gl,
  * bit.ly, Gyazo and Imgur with built-in keys) are all dead, so links and uploaded files go here instead.
  */
 public final class PicStore {
