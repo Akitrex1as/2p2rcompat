@@ -17,7 +17,7 @@ import net.minecraft.nbt.NBTTagCompound;
  * only pull along the line of gravity, up or down. Tilting the field off that line needs a second field to steer it,
  * and that is this module: a whole Gravity Mechanism (GalaxySpace's gravity block) packed small around a gyroscope that
  * steers the field. With it the jetpack moves sideways and flies, but the sideways part of the field costs three times
- * as much to hold and its work is drawn at 50 % (JetpackFlight). Its schematic comes from the End, so by the time anyone
+ * as much to hold and its work is drawn at 50 % (JetpackPhysics). Its schematic comes from the End, so by the time anyone
  * can build it they have reached the elytra; it is for the worlds elytra do not fly on.
  */
 public final class OrientationModule extends ItemModule {

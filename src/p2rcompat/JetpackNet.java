@@ -35,7 +35,7 @@ public final class JetpackNet {
 
     /**
      * Battery units a tick per kW the drive draws (1 unit = 209 J). Hovering on Earth draws 20.9 kW (see
-     * JetpackFlight.power), 5 units a tick as GalaxySpace's own jetpack: the 100000 units last 17 minutes of hover.
+     * JetpackPhysics.power), 5 units a tick as GalaxySpace's own jetpack: the 100000 units last 17 minutes of hover.
      */
     static final float DRAIN_PER_KW = 0.2395F;
     /** Most a client may report (kW): the overload limit is 60 kW; and most it may recharge, the 10 kW of recovery. */

@@ -30,6 +30,7 @@ final class ClientSetup {
         JetpackFlight.lookAround = new KeyBinding("key.p2rcompat.jetpack_look", LEFT_ALT, "key.categories.movement");
         ClientRegistry.registerKeyBinding(JetpackFlight.lookAround);
         MinecraftForge.EVENT_BUS.register(new JetpackFlight());
+        MinecraftForge.EVENT_BUS.register(new JetpackTooltip());
         MinecraftForge.EVENT_BUS.register(new JetpackPose());
         MinecraftForge.EVENT_BUS.register(new JetpackFx.Deferred());
         MinecraftForge.EVENT_BUS.register(BlastFxClient.INSTANCE);
