@@ -5,6 +5,7 @@ public class BakedQuad {
     protected BakedQuad() {}
     public int[] getVertexData() { return null; }
     public net.minecraft.util.EnumFacing getFace() { return null; }
+    public int getTintIndex() { return 0; }
     public net.minecraft.client.renderer.texture.TextureAtlasSprite getSprite() { return null; }
     public net.minecraft.client.renderer.vertex.VertexFormat getFormat() { return null; }
     public boolean shouldApplyDiffuseLighting() { return false; }

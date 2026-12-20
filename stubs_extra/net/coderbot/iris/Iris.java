@@ -12,4 +12,5 @@ public class Iris {
     private static WorldRenderingPipeline createPipeline(String dimensionName) {
         return null;
     }
+    public static net.coderbot.iris.pipeline.PipelineManager getPipelineManager() { return null; }
 }

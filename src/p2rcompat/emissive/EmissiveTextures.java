@@ -48,7 +48,7 @@ public final class EmissiveTextures {
     /** Light level 15 as a lightmap coordinate: sky light in the upper half, block light in the lower. */
     private static final int FULL_BRIGHT = 240 << 16 | 240;
     /** Ints per vertex of DefaultVertexFormats.BLOCK: x, y, z, colour, u, v, light. */
-    private static final int BLOCK_STRIDE = 7;
+    static final int BLOCK_STRIDE = 7;
     private static final int WHITE = -1;
     /**
      * Shaders work out the light themselves and would leave the glow dark in a cave. For them the opacity of the vertices
@@ -58,7 +58,7 @@ public final class EmissiveTextures {
     private static final Pattern LIGHT_LEVEL = Pattern.compile("\"emissive\"\\s*:\\s*\\{[^}]*\"light\"\\s*:\\s*(\\d+)");
 
     /** Every list of quads a model has: null holds the faces that no neighbour can hide. */
-    private static final EnumFacing[] SIDES = {
+    static final EnumFacing[] SIDES = {
             null, EnumFacing.DOWN, EnumFacing.UP, EnumFacing.NORTH, EnumFacing.SOUTH, EnumFacing.WEST, EnumFacing.EAST
     };
 
@@ -77,6 +77,7 @@ public final class EmissiveTextures {
         EMISSIVE_NAMES.clear();
         GLOWING_BLOCKS.clear();
         LIGHT.clear();
+        LitModel.forget();
 
         Map<String, String> suffixes = new HashMap<>();
         List<ResourceLocation> found = new ArrayList<>();
@@ -218,6 +219,11 @@ public final class EmissiveTextures {
         return name == null ? null : Minecraft.getMinecraft().getTextureMapBlocks().getAtlasSprite(name);
     }
 
+    /** The opacity that tells the shaders a light level, in its place in a vertex colour. */
+    static int glowMark(int level) {
+        return GLOW_MARK + GLOW_MARK_STEP * level << 24;
+    }
+
     /** The glowing copy of a quad, or null when its texture has no emissive part. */
     static BakedQuad emissiveQuad(BakedQuad quad) {
         TextureAtlasSprite sprite = quad.getSprite();
@@ -234,7 +240,7 @@ public final class EmissiveTextures {
         int light = level == null ? FULL_BRIGHT : level * 16 << 16 | level * 16;
         int colour = WHITE;
         if (PlanetSky.readsGlowMarks()) {
-            colour = GLOW_MARK + GLOW_MARK_STEP * (level == null ? 15 : level) << 24 | 0xFFFFFF;
+            colour = glowMark(level == null ? 15 : level) | 0xFFFFFF;
         }
         for (int vertex = 0; vertex < 4; vertex++) {
             int in = vertex * stride;

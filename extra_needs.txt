@@ -778,3 +778,10 @@ asmodeuscore/core/proxy/ClientProxy smallInfoOnMap
 net/minecraft/client/gui/GuiScreen height
 micdoodle8/mods/galacticraft/core/event/EventHandlerGC onSoundPlayed
 net/minecraft/util/SoundEvent <init> (Lnet/minecraft/util/ResourceLocation;)V
+# BubbleColumnsMixin
+net/minecraft/entity/projectile/EntityThrowable getThrower
+net/minecraft/entity/projectile/EntityArrow getIsCritical
+# LitModel
+net/minecraft/client/renderer/block/model/BakedQuad getTintIndex
+# LitItemMixin
+net/minecraft/client/renderer/RenderItem renderModel

@@ -12,6 +12,21 @@ final class PackEdits {
     private PackEdits() {
     }
 
+    /** Takes the light level out of the opacity of a face, see EmissiveTextures. */
+    private static final String HELD_GLOW_READ =
+            "    vec4 p2rTint = glColor;\n"
+                    + "    float p2rGlow = 0.0;\n"
+                    + "    if (p2rTint.a > 0.775 && p2rTint.a < 0.965) {\n"
+                    + "        p2rGlow = floor((p2rTint.a * 255.0 - 198.5) / 3.0) / 15.0;\n"
+                    + "        p2rTint.a = 1.0;\n"
+                    + "    }\n"
+                    + "    color *= p2rTint;\n";
+    private static final String HELD_GLOW_USE =
+            "        if (p2rGlow > 0.0) {\n"
+                    + "            emission = 1.6 * p2rGlow;\n"
+                    + "            lmCoordM = vec2(0.0);\n"
+                    + "        }\n\n";
+
     /** File, the one place to find in it, what to put there. */
     static final String[][] EDITS = {
             // Weak block light (a redstone torch in the hand, the far edge of a torch's light) was several times darker than
@@ -44,6 +59,19 @@ final class PackEdits {
                             + "        p2rGlow = floor((glColorRaw.a * 255.0 - 198.5) / 3.0) / 15.0;\n"
                             + "        glColorRaw.a = 1.0;\n"
                             + "    }\n"},
+            // Held and dropped items have the same marks on faces that glow, see LitItemModel.
+            {"program/gbuffers_hand.glsl",
+                    "        color *= glColor;\n",
+                    HELD_GLOW_READ},
+            {"program/gbuffers_hand.glsl",
+                    "        #ifdef IRIS_INLINE_GLINT\n",
+                    HELD_GLOW_USE + "        #ifdef IRIS_INLINE_GLINT\n"},
+            {"program/gbuffers_entities.glsl",
+                    "    color *= glColor;\n",
+                    HELD_GLOW_READ},
+            {"program/gbuffers_entities.glsl",
+                    "        #ifdef IRIS_INLINE_GLINT\n",
+                    HELD_GLOW_USE + "        #ifdef IRIS_INLINE_GLINT\n"},
             // The pack knows the redstone torch of newer versions of the game. The yellow, orange and white heart of 1.12's was
             // left dark or dim in the middle of a glowing flame.
             {"lib/materials/specificMaterials/terrain/redstoneTorch.glsl",
