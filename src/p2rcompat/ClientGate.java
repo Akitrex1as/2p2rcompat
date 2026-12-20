@@ -31,6 +31,9 @@ public final class ClientGate {
     }
 
     public static void init() {
+        // Only the dedicated server checks clients. In single player the integrated server would turn away its own
+        // player whenever the local Cleanroom is older than the minimum (seen on the 0.7.18 source instance).
+        if (net.minecraftforge.fml.common.FMLCommonHandler.instance().getSide().isClient()) return;
         String min = DEFAULT_MIN;
         File f = new File(Loader.instance().getConfigDir(), "2p2rcompat-clients.properties");
         if (f.isFile()) {
