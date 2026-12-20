@@ -17,7 +17,7 @@ from names import CLEANROOM, Names, load_tsrg, params
 from settings import HERE, LIB, installed_jar, need_minecraft
 
 MC = need_minecraft()
-OWN = installed_jar() or sys.exit("У теці mods немає 2P2Rcompat")
+OWN = installed_jar() or sys.exit("There is no 2P2Rcompat in the mods folder")
 CLIENT = os.path.join(LIB, "minecraft-1.12.2-client.jar")
 fetch(with_stubs=True)
 NAMES = Names()
@@ -164,12 +164,12 @@ def index_jar(path, notch=False):
             info["mlist"].append(key)
         REAL[name] = info
 
-print("індексую справжні класи…", flush=True)
+print("indexing the real classes…", flush=True)
 index_jar(CLIENT, notch=True)
 index_jar(CLEANROOM)
 for j in glob.glob(os.path.join(MC, "mods", "*.jar")):
     if "2P2Rcompat" not in j: index_jar(j)
-print("класів у індексі:", len(REAL))
+print("classes in the index:", len(REAL))
 
 # ---------------------------------------------------------------- collect what 2P2Rcompat uses
 own = zipfile.ZipFile(OWN)
@@ -267,7 +267,7 @@ if os.path.exists(_ex):
             need[owner]["methods"][(nm, want)] = len(line) > 3 and line[3] == "static"
             for t in re.findall(r"L([\w/$]+);", want): add_type("L" + t + ";")
             continue
-        print("extra_needs: не знайдено", owner, nm)
+        print("extra_needs: not found", owner, nm)
 
 # own classes extending external ones call super constructors and need overridable methods only implicitly
 # pull in parents of every needed class so assignments to supertypes compile
@@ -479,6 +479,6 @@ for top, members in tops.items():
     with open(path, "w", encoding="utf8") as f:
         f.write(NAMES.to_readable("package %s;\n\n" % pkg + "\n".join(decl(top, 0)) + "\n"))
     count += 1
-print("заготовок:", count, "класів (разом із вкладеними):", len(need))
+print("stubs:", count, "classes (with nested ones):", len(need))
 missing = sorted(n for n in need if n not in REAL)
-print("не знайдено в справжніх jar:", len(missing), missing[:15])
+print("not found in the real jars:", len(missing), missing[:15])

@@ -1,5 +1,5 @@
-**Що змінилось і навіщо:**
+**What changed and why:**
 
-**Як перевірено в грі:**
+**How it was checked in the game:**
 
-- [ ] `python build.py` збирає мод без помилок
+- [ ] `python build.py` builds the mod without errors

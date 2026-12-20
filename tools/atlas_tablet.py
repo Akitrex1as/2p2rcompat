@@ -85,7 +85,7 @@ def main():
             continue
         p = os.path.join(OUT, *rel.split("/")); os.makedirs(os.path.dirname(p), exist_ok=True)
         out.save(p, optimize=True); n += 1
-    print("текстур:", n, "->", OUT)
+    print("textures:", n, "->", OUT)
     if len(sys.argv) > 1: preview(z, sys.argv[1])
 
 def preview(z, dst):

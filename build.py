@@ -51,12 +51,12 @@ def compile_java():
                     "-d", READABLE, "@" + listing)
     if code:
         print(out)
-        sys.exit("javac: помилки, jar не зібрано")
+        sys.exit("javac: errors, the jar was not built")
     shutil.rmtree(CLASSES, ignore_errors=True)
     problems = reobf(READABLE, stubs, CLASSES)
     if problems:
         sys.exit("\n".join(problems))
-    print("скомпільовано класів:", len(files_in(CLASSES, ".class")))
+    print("classes compiled:", len(files_in(CLASSES, ".class")))
 
 
 def pack():
@@ -69,7 +69,7 @@ def pack():
                 name = os.path.relpath(path, base).replace(os.sep, "/")
                 if name != "META-INF/MANIFEST.MF":
                     z.write(path, name)
-    print("jar:", JAR, os.path.getsize(JAR), "байт")
+    print("jar:", JAR, os.path.getsize(JAR), "bytes")
 
 
 def compare(installed):
@@ -86,9 +86,9 @@ def compare(installed):
     a, b = zipfile.ZipFile(installed), zipfile.ZipFile(JAR)
     old = {n for n in a.namelist() if n.endswith(".class")}
     new = {n for n in b.namelist() if n.endswith(".class")}
-    print("порівняння з установленим: нових класів", sorted(new - old), "| зниклих", sorted(old - new))
+    print("compared with the installed jar: new classes", sorted(new - old), "| gone", sorted(old - new))
     changed = [n for n in sorted(old & new) if members(a.read(n)) != members(b.read(n))]
-    print("класів зі зміненими полями чи методами:", changed or "немає")
+    print("classes with changed fields or methods:", changed or "none")
 
 
 if "--stubs" in sys.argv:

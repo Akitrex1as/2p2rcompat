@@ -27,15 +27,15 @@ def fetch(with_stubs=False):
             path.append(target)
         if os.path.isfile(target) or section == "stubs" and not with_stubs:
             continue
-        print("завантажую", name, flush=True)
+        print("downloading", name, flush=True)
         request = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
         data = urllib.request.urlopen(request, timeout=120).read()
         if hashlib.sha1(data).hexdigest() != sha1:
-            sys.exit("%s: завантажився не той файл (SHA-1 не збігається): %s" % (name, url))
+            sys.exit("%s: the wrong file was downloaded (SHA-1 differs): %s" % (name, url))
         with open(target, "wb") as f:
             f.write(data)
     return path
 
 
 if __name__ == "__main__":
-    print(len(fetch(True)), "бібліотек у lib/")
+    print(len(fetch(True)), "libraries in lib/")

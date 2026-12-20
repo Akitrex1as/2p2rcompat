@@ -37,7 +37,7 @@ def javac():
     found = shutil.which("javac")
     if found:
         return found
-    sys.exit("Не знайдено JDK %d. Встанови його (https://adoptium.net) або впиши шлях у local.properties: jdk=..." % MIN_JAVA)
+    sys.exit("JDK %d not found. Install it (https://adoptium.net) or put its path into local.properties: jdk=..." % MIN_JAVA)
 
 
 def minecraft():
@@ -49,7 +49,7 @@ def minecraft():
 def need_minecraft():
     path = minecraft()
     if not path:
-        sys.exit("Для цього потрібна встановлена збірка 2P2R. Впиши її теку в local.properties: minecraft=...")
+        sys.exit("This needs the 2P2R pack installed. Put its folder into local.properties: minecraft=...")
     return path
 
 

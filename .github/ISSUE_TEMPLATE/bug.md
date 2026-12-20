@@ -1,13 +1,13 @@
 ---
-name: Помилка
-about: Щось не працює або гра вилетіла
+name: Bug
+about: Something doesn't work or the game crashed
 ---
-**Що сталося:**
+**What happened:**
 
-**Що мало статися:**
+**What should have happened:**
 
-**Як повторити:**
+**How to repeat it:**
 
-**Світ:** одиночний чи сервер
+**World:** single-player or the server
 
-Якщо гра вилетіла, додай `logs/latest.log` або файл із `crash-reports`. Перед цим переглянь його: у лозі можуть бути твоє ім'я користувача комп'ютера й адреси.
+If the game crashed, attach `logs/latest.log` or the file from `crash-reports`. Look through it first: the log may contain your computer's user name and addresses.

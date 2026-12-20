@@ -216,7 +216,7 @@ class Reobf:
             known = self.names.methods[k].get(name, {}) if k in self.names.methods else {}
             similar = [p for p in known if count_params(p) == count_params(desc)]
             if similar:
-                self.problems.append("%s: у %s нема %s%s, є %s" % (c.name, k, name, desc, ", ".join(sorted(similar))))
+                self.problems.append("%s: %s has no %s%s, it has %s" % (c.name, k, name, desc, ", ".join(sorted(similar))))
                 return
 
     def lambda_method(self, interface, name):
@@ -256,12 +256,12 @@ class Reobf:
     def member_of_targets(self, c, name):
         for target in self.targets[c.name]:
             if target not in self.stubs and target not in self.names.methods and not re.search(r"\$\d+$", target):
-                self.problems.append("%s: немає заготовки цілі %s (допиши її в extra_needs.txt)" % (c.name, target))
+                self.problems.append("%s: no stub of the target %s (add it to extra_needs.txt)" % (c.name, target))
             for k in self.family(target):
                 found = set(self.names.methods[k].get(name, {}).values()) if k in self.names.methods else set()
                 if name in self.names.fields.get(k, {}): found.add(self.names.fields[k][name])
                 if len(found) > 1:
-                    self.problems.append("%s: у %s кілька %s, допиши параметри: %s" % (
+                    self.problems.append("%s: %s has several %s, add the parameters: %s" % (
                         c.name, k, name, ", ".join(sorted(self.names.methods[k].get(name, {})))))
                 if found: return min(found)
 

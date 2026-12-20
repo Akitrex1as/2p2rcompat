@@ -19,7 +19,7 @@ def both(name):
 cls = sys.argv[1]; flt = sys.argv[2] if len(sys.argv) > 2 else ""
 while cls:
     r = REAL.get(cls)
-    if not r: print("немає", cls); break
+    if not r: print("not found:", cls); break
     print("==", cls, "extends", r["super"])
     for n, (a, d) in sorted(r["fields"].items()):
         if flt in both(n) or flt in d: print("  F %s %s%s" % (both(n), d, " static" if a & 8 else ""))

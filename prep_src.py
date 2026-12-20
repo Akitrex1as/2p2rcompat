@@ -17,4 +17,4 @@ for dp, dn, fn in os.walk(dst):
             t2 = re.sub(r"\((?!Object\))([A-Z][\w.]*(?:<[^>]*>)?)\)this\b", r"(\1)(Object)this", t)
         if t2 != t:
             open(p, "w", encoding="utf8").write(t2); n += 1
-print("виправлено файлів:", n)
+print("files fixed:", n)

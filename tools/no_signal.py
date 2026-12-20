@@ -66,7 +66,7 @@ def main():
         img.alpha_composite(sh, (x0 + scale, y0 + scale))     # Minecraft's shadow: one font pixel down-right
         img.alpha_composite(fg, (x0, y0))
         img.convert("RGB").save(os.path.join(OUTDIR, "no_signal_%d.png" % f), optimize=True)
-    print(FRAMES, "кадрів, масштаб шрифту", scale, "->", OUTDIR)
+    print(FRAMES, "frames, font scale", scale, "->", OUTDIR)
 
 if __name__ == "__main__":
     main()
