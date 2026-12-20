@@ -16,6 +16,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * Glass panes standing on each other showed a line at every joint: the game's pane models draw the top and bottom edge
  * even where the next pane covers it. assets/minecraft/models/block/pane_*.json now lets the game skip those edges, and
  * this class keeps them where the next pane has fewer arms, so no arm is left without its edge.
+ * The same models also stop mirroring the texture on one face: connected textures put the frame in the middle of a pane
+ * there, half a block from the edge of the glass.
  */
 @Mixin(targets = "net.minecraft.block.BlockPane", remap = false)
 public abstract class StackedPaneMixin {

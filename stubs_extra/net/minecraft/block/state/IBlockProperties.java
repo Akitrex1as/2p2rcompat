@@ -9,6 +9,5 @@ public interface IBlockProperties {
     default net.minecraft.util.math.AxisAlignedBB getCollisionBoundingBox(net.minecraft.world.IBlockAccess a0, net.minecraft.util.math.BlockPos a1) { return null; }
     net.minecraft.block.material.Material getMaterial();
     boolean isFullBlock();
-    boolean isOpaqueCube();
     int getLightValue();
 }

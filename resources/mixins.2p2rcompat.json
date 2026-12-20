@@ -52,7 +52,6 @@
     "NothiriumNearFirstMixin",
     "NothiriumNoRestartMixin",
     "NothiriumWorkerPriorityMixin",
-    "PaneFrameMixin",
     "PulsarViewCacheMixin",
     "ProviderFogHandlerMixin",
     "PartialFaceDynamicLightMixin",
