@@ -9,6 +9,7 @@ import java.io.OutputStream;
 import java.lang.reflect.Field;
 import java.util.Properties;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.resources.I18n;
 import net.minecraft.client.settings.KeyBinding;
 import net.minecraftforge.client.settings.KeyModifier;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
@@ -47,6 +48,17 @@ public final class KeyDefaults {
             {"FpsReducer.key.guiOpen", 207, KeyModifier.SHIFT, 207, KeyModifier.NONE},                  // End -> Shift+End
     };
 
+    /**
+     * The same for Demonica, whose keys sat on Hwyla's O, the sensor goggles' K and JEI's R. It names its keys by the
+     * translated text, so after a change of language the game no longer knows them and they are back on those three:
+     * they move at every start, not once.
+     */
+    private static final Object[][] SHADER_MOVES = {
+            {"iris.keybind.toggleShaders", 25, KeyModifier.NONE, 37, KeyModifier.NONE},                 // K -> P
+            {"iris.keybind.shaderPackSelection", 25, KeyModifier.SHIFT, 24, KeyModifier.NONE},          // O -> Shift+P
+            {"iris.keybind.reload", 0, KeyModifier.NONE, 19, KeyModifier.NONE},                         // R -> none
+    };
+
     private boolean done;
 
     @SubscribeEvent
@@ -79,16 +91,10 @@ public final class KeyDefaults {
         int moved = 0;
         for (KeyBinding kb : mc.gameSettings.keyBindings) {
             for (Object[] m : MOVES) {
-                if (!m[0].equals(kb.getKeyDescription())) continue;
-                setDefault(kb, (Integer) m[1], (KeyModifier) m[2]);
-                if (seen >= LAYOUT) continue;
-                for (int i = 3; i + 1 < m.length; i += 2) {
-                    if (kb.getKeyCode() == (Integer) m[i] && kb.getKeyModifier() == m[i + 1]) {
-                        kb.setKeyModifierAndCode((KeyModifier) m[2], (Integer) m[1]);
-                        moved++;
-                        break;
-                    }
-                }
+                if (m[0].equals(kb.getKeyDescription()) && move(kb, m, seen < LAYOUT)) moved++;
+            }
+            for (Object[] m : SHADER_MOVES) {
+                if (I18n.format((String) m[0]).equals(kb.getKeyDescription()) && move(kb, m, true)) moved++;
             }
         }
         if (moved > 0) {
@@ -105,6 +111,18 @@ public final class KeyDefaults {
             }
             System.out.println("[2P2Rcompat] Клавіші збірки (версія " + LAYOUT + "): перепризначено " + moved);
         }
+    }
+
+    /** Gives the key its pack default and, if asked, moves it there from an old value. */
+    private static boolean move(KeyBinding kb, Object[] m, boolean fromOldValues) {
+        setDefault(kb, (Integer) m[1], (KeyModifier) m[2]);
+        for (int i = 3; fromOldValues && i + 1 < m.length; i += 2) {
+            if (kb.getKeyCode() == (Integer) m[i] && kb.getKeyModifier() == m[i + 1]) {
+                kb.setKeyModifierAndCode((KeyModifier) m[2], (Integer) m[1]);
+                return true;
+            }
+        }
+        return false;
     }
 
     private static void setDefault(KeyBinding kb, int code, KeyModifier mod) {
