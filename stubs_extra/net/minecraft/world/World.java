@@ -39,6 +39,7 @@ public abstract class World implements net.minecraft.world.IBlockAccess {
     public int getLightFor(net.minecraft.world.EnumSkyBlock a0, net.minecraft.util.math.BlockPos a1) { return 0; }
     public float getRainStrength(float a0) { return 0; }
     public float getThunderStrength(float a0) { return 0; }
+    public float getCelestialAngle(float a0) { return 0; }
     public boolean isRaining() { return false; }
     public boolean canSnowAt(net.minecraft.util.math.BlockPos a0, boolean a1) { return false; }
     public float getBlockDensity(net.minecraft.util.math.Vec3d a0, net.minecraft.util.math.AxisAlignedBB a1) { return 0; }
@@ -55,4 +56,6 @@ public abstract class World implements net.minecraft.world.IBlockAccess {
     public java.util.List<net.minecraft.tileentity.TileEntity> loadedTileEntityList;
     public java.util.List<net.minecraft.entity.Entity> loadedEntityList;
     public net.minecraft.entity.Entity getEntityByID(int a0) { return null; }
+    public boolean isUpdateScheduled(net.minecraft.util.math.BlockPos a0, net.minecraft.block.Block a1) { return false; }
+    public void scheduleUpdate(net.minecraft.util.math.BlockPos a0, net.minecraft.block.Block a1, int a2) { }
 }

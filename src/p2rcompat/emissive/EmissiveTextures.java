@@ -28,13 +28,14 @@ import java.util.Scanner;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import p2rcompat.shader.PlanetSky;
 
 /**
  * Draws the OptiFine-format emissive textures (texture_e.png) of resource packs on placed blocks: OptiFine itself does
  * not work in this pack. The glow is a second copy of the block's faces, drawn bright in the cutout pass.
  *
- * <p>The way of a texture: TextureMapMixin stitches what {@link #collect} finds; RenderChunkMixin and
- * NothiriumEmissiveMixin let glowing blocks into the cutout pass ({@link #needsPass}); there BlockRendererDispatcherMixin
+ * <p>The way of a texture: TextureMapMixin stitches what {@link #collect} finds; RenderChunkMixin,
+ * NothiriumEmissiveMixin and CeleritasEmissiveMixin let glowing blocks into the cutout pass ({@link #needsPass}); there BlockRendererDispatcherMixin
  * swaps their model for an {@link EmissiveModel} ({@link #wrap}).
  *
  * <p>The maps are concurrent because chunks are built on several threads.
@@ -49,6 +50,11 @@ public final class EmissiveTextures {
     /** Ints per vertex of DefaultVertexFormats.BLOCK: x, y, z, colour, u, v, light. */
     private static final int BLOCK_STRIDE = 7;
     private static final int WHITE = -1;
+    /**
+     * Shaders work out the light themselves and would leave the glow dark in a cave. For them the opacity of the vertices
+     * carries the light level: 200 + 3 * level, a value no other block face has. PackEdits reads it and makes it opaque.
+     */
+    private static final int GLOW_MARK = 200, GLOW_MARK_STEP = 3;
     private static final Pattern LIGHT_LEVEL = Pattern.compile("\"emissive\"\\s*:\\s*\\{[^}]*\"light\"\\s*:\\s*(\\d+)");
 
     /** Every list of quads a model has: null holds the faces that no neighbour can hide. */
@@ -226,13 +232,17 @@ public final class EmissiveTextures {
         int[] to = new int[BLOCK_STRIDE * 4];
         Integer level = LIGHT.get(sprite.getIconName());
         int light = level == null ? FULL_BRIGHT : level * 16 << 16 | level * 16;
+        int colour = WHITE;
+        if (PlanetSky.readsGlowMarks()) {
+            colour = GLOW_MARK + GLOW_MARK_STEP * (level == null ? 15 : level) << 24 | 0xFFFFFF;
+        }
         for (int vertex = 0; vertex < 4; vertex++) {
             int in = vertex * stride;
             int out = vertex * BLOCK_STRIDE;
             to[out] = from[in];
             to[out + 1] = from[in + 1];
             to[out + 2] = from[in + 2];
-            to[out + 3] = WHITE;
+            to[out + 3] = colour;
             // place in the atlas -> place inside the sprite -> the same place inside the emissive sprite
             float u = sprite.getUnInterpolatedU(Float.intBitsToFloat(from[in + uv]));
             float v = sprite.getUnInterpolatedV(Float.intBitsToFloat(from[in + uv + 1]));

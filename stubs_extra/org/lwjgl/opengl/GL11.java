@@ -11,6 +11,7 @@ public class GL11 {
     public static final int GL_ONE = 1;
     public static final int GL_SRC_ALPHA = 0x302;
     public static final int GL_ONE_MINUS_SRC_ALPHA = 0x303;
+    public static final int GL_EXP = 0x800;
     public static final int GL_CULL_FACE = 0xB44;
     public static final int GL_LIGHTING = 0xB50;
     public static final int GL_ALPHA_TEST = 0xBC0;
@@ -20,6 +21,7 @@ public class GL11 {
     public static void glPopAttrib() { }
     public static void glPushMatrix() { }
     public static void glPopMatrix() { }
+    public static void glColor4f(float a0, float a1, float a2, float a3) { }
     public static void glRotatef(float a0, float a1, float a2, float a3) { }
     public static void glEnable(int a0) { }
     public static void glDisable(int a0) { }

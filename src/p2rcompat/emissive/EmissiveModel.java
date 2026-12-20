@@ -4,9 +4,6 @@ import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.block.model.IBakedModel;
-import net.minecraft.client.renderer.block.model.ItemCameraTransforms;
-import net.minecraft.client.renderer.block.model.ItemOverrideList;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.util.BlockRenderLayer;
 import net.minecraft.util.EnumFacing;
 import net.minecraftforge.client.ForgeHooksClient;
@@ -18,14 +15,13 @@ import java.util.List;
  * Stands in for a block's model during the emissive pass: gives the glow of the faces from all passes, and the faces
  * themselves only if the block draws in this pass anyway.
  */
-final class EmissiveModel implements IBakedModel {
+final class EmissiveModel extends WrappedModel {
 
-    private final IBakedModel model;
     private final IBlockState state;
     private final boolean drawsInLayer;
 
     EmissiveModel(IBakedModel model, IBlockState state) {
-        this.model = model;
+        super(model);
         this.state = state;
         this.drawsInLayer = state.getBlock().canRenderInLayer(state, EmissiveTextures.LAYER);
     }
@@ -66,32 +62,5 @@ final class EmissiveModel implements IBakedModel {
     @Override
     public boolean isAmbientOcclusion(IBlockState state) {
         return drawsInLayer && model.isAmbientOcclusion(state);
-    }
-
-    // The rest is the block's own model.
-
-    @Override
-    public boolean isGui3d() {
-        return model.isGui3d();
-    }
-
-    @Override
-    public boolean isBuiltInRenderer() {
-        return model.isBuiltInRenderer();
-    }
-
-    @Override
-    public TextureAtlasSprite getParticleTexture() {
-        return model.getParticleTexture();
-    }
-
-    @Override
-    public ItemCameraTransforms getItemCameraTransforms() {
-        return model.getItemCameraTransforms();
-    }
-
-    @Override
-    public ItemOverrideList getOverrides() {
-        return model.getOverrides();
     }
 }

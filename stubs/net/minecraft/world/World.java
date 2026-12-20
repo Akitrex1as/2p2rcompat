@@ -41,6 +41,7 @@ public abstract class World implements net.minecraft.world.IBlockAccess {
     public void neighborChanged(net.minecraft.util.math.BlockPos a0, net.minecraft.block.Block a1, net.minecraft.util.math.BlockPos a2) { }
     public int getHeight() { return 0; }
     public float getThunderStrength(float a0) { return 0; }
+    public float getCelestialAngle(float a0) { return 0; }
     public boolean spawnEntity(net.minecraft.entity.Entity a0) { return false; }
     public float getBlockDensity(net.minecraft.util.math.Vec3d a0, net.minecraft.util.math.AxisAlignedBB a1) { return 0; }
     public net.minecraft.world.storage.ISaveHandler getSaveHandler() { return null; }

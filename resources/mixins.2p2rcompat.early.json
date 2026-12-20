@@ -27,6 +27,8 @@
     "ResearchTabMixin",
     "SaroPlayerInfoAccessor",
     "SaroTexturesAccessor",
+    "ShaderFogMixin",
+    "ShaderPackMixin",
     "StackedPaneMixin"
   ]
 }

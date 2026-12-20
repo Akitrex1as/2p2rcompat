@@ -31,6 +31,8 @@ public abstract class PollutantEscapeMixin {
     private void p2rcompat$escapeOnRandomTick(World world, BlockPos pos, IBlockState state, Random rand, CallbackInfo ci) {
         if (GasEscape.escapePollutant((Block) (Object) this, world, pos)) {
             ci.cancel();
+        } else {
+            GasEscape.wakeSmoke((Block) (Object) this, world, pos);
         }
     }
 }

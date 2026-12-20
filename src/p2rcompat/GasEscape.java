@@ -2,10 +2,12 @@ package p2rcompat;
 
 import java.util.IdentityHashMap;
 import java.util.Map;
+import java.util.Optional;
 import micdoodle8.mods.galacticraft.api.world.IGalacticraftWorldProvider;
 import micdoodle8.mods.galacticraft.core.util.OxygenUtil;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
+import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
@@ -20,6 +22,9 @@ import net.minecraftforge.fluids.IFluidBlock;
  * <p>The same goes for AdPother's smoke (carbon and sulfur clouds), which otherwise rises to its cloud height and
  * stays there. Its dust is not a gas: in a vacuum it has nothing to float in, so it is gone on its next tick anywhere
  * outside breathable air (a sealed, oxygen-filled base keeps it, as on Earth). User request, 2026-12-07.
+ *
+ * <p>Titan has air, so its smoke stays, but AdPother stops it at height 127 in every biome, halfway up Titan's hills.
+ * There it rises to just under the clouds instead ({@link #smokeFacing}).
  */
 public final class GasEscape {
 
@@ -28,7 +33,38 @@ public final class GasEscape {
     /** Per AdPother block class: 0 not smoke, 1 smoke (carbon, sulfur, ...), 2 dust. */
     private static final Map<Class<?>, Integer> KIND = new IdentityHashMap<>();
 
+    private static final String TITAN = "moon.titan";
+    /** Titan's clouds are at 180. */
+    private static final int TITAN_SMOKE_HEIGHT = 175;
+    /** AdPother counts smoke this far above and below its height as pollution of the air (cloudHeight in its config). */
+    private static final int SMOKE_LAYER = 16;
+
     private GasEscape() {
+    }
+
+    /** Whether this block is smoke that rises higher than AdPother's config says. */
+    public static boolean risesHigher(Block block, World world) {
+        return kind(block) == 1 && TITAN.equals(world.provider.getDimensionType().getName());
+    }
+
+    /** Where smoke on Titan moves next; empty when it is at its height. */
+    public static Optional<EnumFacing> smokeFacing(BlockPos pos) {
+        if (pos.getY() == TITAN_SMOKE_HEIGHT) {
+            return Optional.empty();
+        }
+        return Optional.of(pos.getY() < TITAN_SMOKE_HEIGHT ? EnumFacing.UP : EnumFacing.DOWN);
+    }
+
+    public static boolean inSmokeLayer(BlockPos pos) {
+        return Math.abs(pos.getY() - TITAN_SMOKE_HEIGHT) <= SMOKE_LAYER;
+    }
+
+    /** Smoke that came to rest at the old height gets no more scheduled ticks by itself. */
+    public static void wakeSmoke(Block block, World world, BlockPos pos) {
+        if (!world.isRemote && risesHigher(block, world) && smokeFacing(pos).isPresent()
+                && !world.isUpdateScheduled(pos, block)) {
+            world.scheduleUpdate(pos, block, 20);
+        }
     }
 
     /** Called from the gas block's scheduled tick; true when the block was removed and the tick should stop. */

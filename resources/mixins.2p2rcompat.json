@@ -22,6 +22,8 @@
     "ChunkGenOverworldMixin",
     "GasEscapeMixin",
     "PollutantEscapeMixin",
+    "PollutantHeightMixin",
+    "PollutantLayerMixin",
     "SnowStepsMixin",
     "JetpackFuelMixin",
     "JetpackModulesMixin",
@@ -48,6 +50,7 @@
     "GuiTeleportingMixin",
     "GuiBookCategoryMixin",
     "HighSpeedRailModelMixin",
+    "CeleritasEmissiveMixin",
     "NothiriumEmissiveMixin",
     "NothiriumNearFirstMixin",
     "NothiriumNoRestartMixin",
@@ -79,7 +82,18 @@
     "DSFrostOffsetMixin",
     "DSFrostSnowMixin",
     "DSFrostSnowPaneMixin",
-    "SnowFogMixin"
+    "SnowFogMixin",
+    "OrbitHazeMixin",
+    "PlanetNightMixin",
+    "SaturnNightMixin",
+    "VenusSunMixin",
+    "VenusStationSkyMixin",
+    "MarsMoonsMixin",
+    "SunGlowMixin",
+    "StarMapMixin",
+    "StarMapListMixin",
+    "StarMapStarsMixin",
+    "SpaceSoundMixin"
   ],
   "server": [
     "ChunkDataServerGettersMixin"
