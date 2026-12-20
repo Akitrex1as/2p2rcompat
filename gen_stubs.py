@@ -198,6 +198,7 @@ for c in OWNCLS.values():
             e["fields"][nm] = (op in (0xb2, 0xb3), desc)
         elif kind in ("method", "imethod"):
             if kind == "imethod": e["iface"] = True
+            if nm == "getClass": continue  # final in Object: javac knows it, a stub must not declare it
             if nm == "<init>": e["ctors"].add(desc)
             else: e["methods"][(nm, desc)] = op == 0xb8
         for t in re.findall(r"L([\w/$]+);", desc or ""): add_type("L" + t + ";")

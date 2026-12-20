@@ -742,3 +742,6 @@ net/minecraft/block/BlockPane WEST
 net/minecraft/block/state/IBlockState getActualState
 net/minecraft/util/EnumFacing getAxis
 net/minecraft/util/EnumFacing$Axis Y
+# PaneFrameMixin
+team/chisel/ctm/client/util/CTMLogic isConnected
+net/minecraft/block/state/IBlockState isOpaqueCube
